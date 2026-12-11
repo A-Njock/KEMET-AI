@@ -14,7 +14,7 @@ import { usePageMeta } from '../lib/seo';
 
 // The landing page: a sphere of points grows into the GANP logo standing in water; scrolling orbits glass cards
 // around it, then folds it into a turning cube with "GANP" on its face, and the features come in with a slim footer.
-// No loading screen: the sphere shows from the first frame. The previous landing page is kept in HomeClassic.tsx.
+// No loading screen: the sphere shows from the first frame. The previous landing page is kept in archive/src/pages/HomeClassic.tsx.
 
 const INTRO_DELAY = 250; // ms from the scene's first frame to the sphere starting to become the logo
 const REDUCED_REVEAL = 400; // ms: with reduced motion the page appears as the curtain finishes fading

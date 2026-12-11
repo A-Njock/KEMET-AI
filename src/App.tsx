@@ -4,8 +4,6 @@ import Solutions from './pages/Solutions';
 import Outils from './pages/Outils';
 import Formations from './pages/Formations';
 import AIEngineering from './pages/AIEngineering';
-import Immobilier from './pages/Immobilier';
-import AchatVente from './pages/AchatVente';
 import Chatbot from './pages/Chatbot';
 import About from './pages/About';
 import ScrollToTop from './components/ScrollToTop';
@@ -22,11 +20,12 @@ function App() {
         <Route path="/donnees-ia" element={<Navigate to="/ai-engineering#data" replace />} />
         <Route path="/outils" element={<Outils />} />
         <Route path="/formations" element={<Formations />} />
-        <Route path="/immobilier" element={<Immobilier />} />
-        <Route path="/achat-vente" element={<AchatVente />} />
+        {/* The old "coming soon" marketplace pages are archived (archive/src/pages): their links land on the home page */}
+        <Route path="/immobilier" element={<Navigate to="/" replace />} />
+        <Route path="/achat-vente" element={<Navigate to="/" replace />} />
         <Route path="/chatbot" element={<Chatbot />} />
         <Route path="/about" element={<About />} />
-        {/* "Pourquoi nous ?" is hidden until there are real client stories; the page stays in pages/WhyUs.tsx */}
+        {/* "Pourquoi nous ?" is hidden until there are real client stories; the page is kept in archive/src/pages/WhyUs.tsx */}
         <Route path="/pourquoi-nous" element={<Navigate to="/solutions" replace />} />
       </Routes>
     </Router>
