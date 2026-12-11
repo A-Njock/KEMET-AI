@@ -1,0 +1,448 @@
+/* Notre Vision: one pinned screen scrubbed by the scroll (structure after uberdesigner's "alpha project").
+   Sizes in design px: 1 u = min(100vw / 1440, 100svh / 760) on desktop, min(100vw / 415, 100svh / 760) below 1024 px. */
+.scroll {
+  --u: min(100vw / 1440, 100svh / 760);
+  /* Colours (theme.ts sets data-palette; 'night' is the default below) */
+  --bg: #070b1f;
+  --text: #fff;
+  --text-soft: rgba(255, 255, 255, 0.82);
+  --accent: #d8727c;
+  --italic: #f2d6da;
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --card-fill: rgba(255, 255, 255, 0.05);
+  --card-tint: rgba(255, 255, 255, 0.12);
+  --card-shadow: rgba(0, 8, 30, 0.25);
+  --rail-idle: rgba(255, 255, 255, 0.45);
+  --rail-track: rgba(255, 255, 255, 0.18);
+  --shade: linear-gradient(180deg, rgba(0, 0, 0, 0.28), transparent 22%, transparent 55%, rgba(0, 0, 0, 0.6));
+  --mark-glow: rgba(216, 114, 124, 0.4);
+  position: relative;
+  height: 380vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Paper: like the landing page, navy ink on #F4F1EA with wine accents */
+.scroll[data-palette='paper'] {
+  --bg: #f4f1ea;
+  --text: #0c1b4a;
+  --text-soft: rgba(12, 27, 74, 0.78);
+  --accent: #8c2f45;
+  --italic: #8c2f45;
+  --glass-edge: rgba(12, 27, 74, 0.12);
+  --card-fill: rgba(255, 255, 255, 0.45);
+  --card-tint: rgba(255, 255, 255, 0.35);
+  --card-shadow: rgba(12, 27, 74, 0.1);
+  --rail-idle: rgba(12, 27, 74, 0.42);
+  --rail-track: rgba(12, 27, 74, 0.15);
+  --shade: linear-gradient(180deg, rgba(244, 241, 234, 0.55), transparent 22%, transparent 55%, rgba(244, 241, 234, 0.7));
+  --mark-glow: rgba(140, 47, 69, 0.22);
+}
+
+@media (max-width: 1023px) {
+  .scroll {
+    --u: min(100vw / 415, 100svh / 760);
+  }
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Optional art in the middle of step 01 (Nos Solutions: the landing's particle cube); large screens only */
+.art {
+  position: absolute;
+  left: 45%;
+  top: 44%;
+  width: 34vh;
+  height: 34vh;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+/* The GANP mark, gathering out of the glow at the end */
+.mark {
+  position: absolute;
+  left: 45%; /* the same spot and size as the art (.art), on every page */
+  top: 44%;
+  width: 27vh;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  filter: drop-shadow(0 0 calc(40 * var(--u)) var(--mark-glow));
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--shade);
+}
+
+.content {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.probe {
+  position: absolute;
+  width: calc(100 * var(--u));
+  height: 0;
+  visibility: hidden;
+}
+
+/* ---------- Copy blocks: three, stacked at the bottom of the screen ---------- */
+.block {
+  position: absolute;
+  left: calc(56 * var(--u));
+  right: calc(56 * var(--u));
+  bottom: calc(44 * var(--u));
+  display: grid;
+  grid-template-columns: minmax(0, calc(820 * var(--u))) calc(420 * var(--u));
+  justify-content: space-between;
+  align-items: end;
+  gap: calc(40 * var(--u));
+  will-change: opacity, transform;
+}
+
+.block + .block {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+}
+
+.index {
+  display: block;
+  margin-bottom: calc(18 * var(--u));
+  font-family: Figtree, system-ui, sans-serif;
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+}
+
+.line1 {
+  font-family: Figtree, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: calc(64 * var(--u));
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.line2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: calc(80 * var(--u));
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--italic);
+}
+
+.word {
+  display: inline-block;
+  white-space: pre;
+  opacity: var(--reveal, 0);
+  transform: translate3d(0, calc((1 - var(--reveal, 0)) * 28 * var(--u)), 0);
+  filter: blur(calc((1 - var(--reveal, 0)) * 7px));
+  transition: opacity 0.58s linear, transform 0.58s linear, filter 0.58s linear;
+}
+
+.detail {
+  opacity: var(--detail, 0);
+  transform: translate3d(0, calc((1 - var(--detail, 0)) * 18 * var(--u)), 0);
+  filter: blur(calc((1 - var(--detail, 0)) * 5px));
+}
+
+.detail p {
+  font-size: calc(17 * var(--u));
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.detail .signature {
+  margin-top: calc(22 * var(--u));
+  font-size: calc(15 * var(--u));
+  color: var(--accent);
+}
+
+/* The hero's intro, played once on arrival */
+.intro .word {
+  animation: rise 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.35s + var(--i) * 0.11s);
+}
+
+.intro .detail {
+  animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards;
+}
+
+/* Point 1's cards are on screen from the start; they rise in with the intro */
+.cards.cardsFirst {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cardsFirst .card {
+  opacity: 0;
+  transform: translate3d(0, calc(24 * var(--u)), 0);
+}
+
+.cardsFirst.introCards .card {
+  animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: 0.9s;
+}
+
+.cardsFirst.introCards .cardRight {
+  animation-delay: 1.05s;
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* ---------- Glass cards (final screen) ---------- */
+.cards {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.card {
+  position: absolute;
+  width: calc(340 * var(--u));
+  border: 1px solid var(--glass-edge);
+  border-radius: calc(26 * var(--u));
+  background: var(--card-fill);
+  box-shadow: 0 calc(16 * var(--u)) calc(50 * var(--u)) var(--card-shadow);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--card-tint);
+}
+
+.card canvas {
+  position: absolute;
+  z-index: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+.cardLeft {
+  left: calc(56 * var(--u));
+  top: 20%;
+}
+
+.cardRight {
+  right: calc(200 * var(--u));
+  top: 40%;
+}
+
+.cardText {
+  position: relative;
+  z-index: 2;
+  padding: calc(24 * var(--u)) calc(24 * var(--u)) calc(34 * var(--u));
+}
+
+.cardText h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: calc(28 * var(--u));
+  line-height: 1.15;
+  font-weight: 500;
+  margin-bottom: calc(10 * var(--u));
+}
+
+.cardText p {
+  font-size: calc(16 * var(--u));
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+/* ---------- The three points: a rail that fills as the visitor moves through them ---------- */
+.rail {
+  position: absolute;
+  z-index: 4;
+  right: calc(48 * var(--u));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  pointer-events: auto;
+}
+
+.railItem {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(14 * var(--u));
+  color: var(--rail-idle);
+  font-size: calc(14 * var(--u));
+  letter-spacing: 0.02em;
+  transition: color 0.3s ease;
+  cursor: pointer;
+}
+
+.railItem:hover,
+.railItem[data-active='true'] {
+  color: var(--text);
+}
+
+.seg {
+  position: relative;
+  width: 2px;
+  height: calc(56 * var(--u));
+  background: var(--rail-track);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.segFill {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--fill, 0) * 100%);
+  background: var(--accent);
+}
+
+/* ---------- Phones and tablets ---------- */
+@media (max-width: 1023px) {
+  .block {
+    left: calc(18 * var(--u));
+    right: calc(18 * var(--u));
+    bottom: calc(24 * var(--u));
+    grid-template-columns: 1fr;
+    gap: calc(18 * var(--u));
+  }
+
+  .line1 {
+    font-size: calc(38 * var(--u));
+  }
+
+  .line2 {
+    font-size: calc(46 * var(--u));
+  }
+
+  .detail {
+    max-width: calc(440 * var(--u));
+  }
+
+  .detail p {
+    font-size: calc(15.5 * var(--u));
+  }
+
+  .card {
+    width: calc(300 * var(--u));
+  }
+
+  .cardLeft {
+    left: calc(18 * var(--u));
+    top: 13%;
+  }
+
+  .cardRight {
+    right: calc(18 * var(--u));
+    top: 34%;
+  }
+
+  .cardText h3 {
+    font-size: calc(24 * var(--u));
+  }
+
+  .cardText p {
+    font-size: calc(15 * var(--u));
+  }
+
+  .rail {
+    left: calc(18 * var(--u));
+    right: calc(18 * var(--u));
+    top: 84px;
+    transform: none;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .railItem {
+    flex: 1;
+  }
+
+  .railLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .seg {
+    width: 100%;
+    height: 2px;
+  }
+
+  .segFill {
+    inset: 0 auto 0 0;
+    height: 100%;
+    width: calc(var(--fill, 0) * 100%);
+  }
+
+  .index {
+    font-size: calc(12 * var(--u));
+    margin-bottom: calc(10 * var(--u));
+  }
+
+  /* No room for the mark between the cards on phones; the glow stays */
+  .mark,
+  .art {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    transition: none;
+  }
+
+  .intro .word,
+  .intro .detail {
+    animation-duration: 0.01ms;
+    animation-delay: 0s;
+  }
+}

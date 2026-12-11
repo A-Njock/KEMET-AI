@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import Header from '../components/Header';
 import { useTranslation } from 'react-i18next';
 import { chatbot, submitFeedback } from '../lib/api';
+import { usePageMeta } from '../lib/seo';
 
 interface Source {
   article: string;
@@ -110,6 +111,7 @@ function shouldShowRating(messages: Message[]): boolean {
 
 export default function Chatbot() {
   const { t, i18n } = useTranslation();
+  usePageMeta('chatbot');
   const isFr = i18n.language.startsWith('fr');
   const language = isFr ? 'fr' : 'en';
 
@@ -197,15 +199,15 @@ export default function Chatbot() {
         <div className="flex-1 overflow-y-auto py-4 sm:py-8">
           {messages.length === 0 && (
             <div className="text-center py-8 sm:py-16 animate-fade-in-up">
-              <h2 className="font-display text-2xl sm:text-4xl font-semibold text-navy mb-3">{t('chatbot_title')}</h2>
-              <p className="text-slate text-sm sm:text-base max-w-sm mx-auto">{t('chatbot_start')}</p>
+              <h2 className="font-display text-3xl sm:text-5xl font-semibold text-navy mb-4">{t('chatbot_title')}</h2>
+              <p className="text-slate text-base sm:text-lg max-w-md mx-auto">{t('chatbot_start')}</p>
 
               <div className="mt-6 sm:mt-10 flex flex-wrap justify-center gap-2 sm:gap-3 max-w-lg mx-auto px-1">
                 {(isFr ? suggestedFr : suggestedEn).map((q) => (
                   <button
                     key={q}
                     onClick={() => setInput(q)}
-                    className="px-3 py-2 sm:px-4 bg-white border border-[#DDE2EE] rounded-full text-xs sm:text-sm text-slate hover:border-royal hover:text-royal transition-all duration-200 text-left"
+                    className="px-3 py-2 sm:px-4 bg-white border border-[#DDE2EE] rounded-full text-sm sm:text-base text-slate hover:border-royal hover:text-royal transition-all duration-200 text-left"
                   >
                     {q}
                   </button>
@@ -221,14 +223,14 @@ export default function Chatbot() {
                 className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'} animate-slide-up`}
               >
                 {msg.role === 'assistant' && (
-                  <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-royal flex items-center justify-center">
-                    <img src="/ganp-logo.png" alt="GANP" className="w-5 h-5 invert brightness-0" />
+                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#DDE2EE] flex items-center justify-center">
+                    <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain" />
                   </div>
                 )}
 
                 <div className="flex flex-col gap-2 max-w-[85vw] sm:max-w-xl">
                   <div
-                    className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-sm leading-relaxed ${
+                    className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-relaxed ${
                       msg.role === 'assistant'
                         ? 'bg-white border border-[#DDE2EE] text-navy shadow-card'
                         : 'bg-royal text-white'
@@ -245,19 +247,19 @@ export default function Chatbot() {
                     {/* Legal sources */}
                     {msg.sources && msg.sources.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-[#DDE2EE]">
-                        <p className="text-[10px] font-bold text-royal uppercase tracking-widest mb-3">
+                        <p className="text-xs font-bold text-royal uppercase tracking-widest mb-3">
                           {isFr ? 'Sources juridiques' : 'Legal Sources'}
                         </p>
                         <div className="space-y-2">
                           {msg.sources.map((source, i) => (
                             <div key={i} className="flex flex-col px-3 py-2 bg-ivory rounded-lg border border-[#DDE2EE]">
                               <div className="flex items-center gap-2 mb-0.5">
-                                <span className="w-4 h-4 rounded-full bg-royal-pale flex items-center justify-center text-[9px] font-bold text-royal border border-royal/20">
+                                <span className="w-4 h-4 rounded-full bg-royal-pale flex items-center justify-center text-[11px] font-bold text-royal border border-royal/20">
                                   {i + 1}
                                 </span>
-                                <span className="text-xs font-semibold text-navy">{source.article}</span>
+                                <span className="text-sm font-semibold text-navy">{source.article}</span>
                               </div>
-                              <span className="text-[10px] text-slate italic pl-6 truncate">{source.law}</span>
+                              <span className="text-xs text-slate italic pl-6 truncate">{source.law}</span>
                             </div>
                           ))}
                         </div>
@@ -269,14 +271,14 @@ export default function Chatbot() {
                   {msg.role === 'assistant' && msg.showRating && (
                     <div className="flex items-center gap-2 pl-1">
                       {msg.rated ? (
-                        <span className="text-[11px] text-slate/60 italic">
+                        <span className="text-[13px] text-slate/60 italic">
                           {msg.rated === 'up'
                             ? (isFr ? 'Merci pour votre retour !' : 'Thanks for your feedback!')
-                            : (isFr ? 'Noté — nous allons améliorer cela.' : 'Noted — we\'ll work on improving this.')}
+                            : (isFr ? 'Noté, nous allons améliorer cela.' : 'Noted, we\'ll work on improving this.')}
                         </span>
                       ) : (
                         <>
-                          <span className="text-[11px] text-slate/60">
+                          <span className="text-[13px] text-slate/60">
                             {isFr ? 'Cette réponse vous a-t-elle aidé ?' : 'Was this response helpful?'}
                           </span>
                           <button
@@ -315,8 +317,8 @@ export default function Chatbot() {
 
             {loading && (
               <div className="flex gap-3 justify-start animate-fade-in">
-                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-royal flex items-center justify-center">
-                  <img src="/ganp-logo.png" alt="GANP" className="w-5 h-5 invert brightness-0 animate-pulse" />
+                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#DDE2EE] flex items-center justify-center">
+                  <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain animate-pulse" />
                 </div>
                 <div className="bg-white border border-[#DDE2EE] rounded-2xl px-5 py-4 shadow-card flex items-center gap-2">
                   <div className="flex space-x-1">
@@ -324,7 +326,7 @@ export default function Chatbot() {
                     <div className="w-2 h-2 bg-royal rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
                     <div className="w-2 h-2 bg-royal rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
                   </div>
-                  <span className="text-xs text-slate font-medium ml-1">
+                  <span className="text-sm text-slate font-medium ml-1">
                     {isFr ? 'Analyse en cours...' : 'Analyzing...'}
                   </span>
                 </div>
@@ -336,7 +338,7 @@ export default function Chatbot() {
 
         {/* Input */}
         <div className="pb-6">
-          <p className="text-[10px] text-center text-slate/50 mb-3 max-w-lg mx-auto">
+          <p className="text-xs text-center text-slate/60 mb-3 max-w-lg mx-auto">
             {t('disclaimer_text')}
           </p>
           <form onSubmit={handleSubmit} className="bg-white border border-[#DDE2EE] rounded-2xl shadow-card flex items-end p-2">
@@ -351,7 +353,7 @@ export default function Chatbot() {
               onKeyDown={handleKeyDown}
               placeholder={t('chatbot_placeholder')}
               rows={1}
-              className="flex-1 bg-transparent text-navy px-4 py-3 max-h-[150px] resize-none focus:outline-none placeholder-slate/40 text-sm"
+              className="flex-1 bg-transparent text-navy px-4 py-3 max-h-[150px] resize-none focus:outline-none placeholder-slate/40 text-base sm:text-[17px]"
               disabled={loading}
               style={{ minHeight: '48px' }}
             />

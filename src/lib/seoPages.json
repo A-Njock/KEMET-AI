@@ -1,0 +1,84 @@
+{
+  "site": "https://kemet-ai.vercel.app",
+  "image": "/og-image.png",
+  "pages": {
+    "home": {
+      "path": "/",
+      "fr": {
+        "title": "GANP · L'IA qui parle votre langue, au Cameroun",
+        "description": "GANP conçoit l'IA, la déploie dans votre entreprise et forme vos équipes. Agents IA et chatbots, automatisation, données. Prix en FCFA, en français et en anglais."
+      },
+      "en": {
+        "title": "GANP · AI that speaks your language, in Cameroon",
+        "description": "GANP builds AI, deploys it in your business and trains your teams. AI agents and chatbots, automation, data. Prices in FCFA, in French and English."
+      }
+    },
+    "solutions": {
+      "path": "/solutions",
+      "fr": {
+        "title": "Nos Solutions · GANP",
+        "description": "Agents IA et chatbots, automatisation des tâches et des documents, rapports et prévisions en langage courant. Diagnostic IA à partir de 500 000 FCFA."
+      },
+      "en": {
+        "title": "Our Solutions · GANP",
+        "description": "AI agents and chatbots, task and document automation, reports and forecasts in plain language. AI diagnostic from 500,000 FCFA."
+      }
+    },
+    "ai-engineering": {
+      "path": "/ai-engineering",
+      "prerender": "en",
+      "fr": {
+        "title": "Ingénierie et données IA · RAG, évaluation, ajustement, langues africaines · GANP",
+        "description": "Assistants et agents IA (RAG), évaluation et ajustement des modèles, déploiement et suivi, voix. Et pour les entreprises qui construisent des modèles : annotation, évaluation des réponses (RLHF), données en langues africaines. Commencez par un pilote cadré."
+      },
+      "en": {
+        "title": "AI Engineering and AI Data · RAG, evaluation, fine-tuning, African languages · GANP",
+        "description": "AI assistants and agents (RAG), model evaluation and fine-tuning, deployment and monitoring, speech. And for companies that build models: annotation, response rating (RLHF), data in African languages. Start with a scoped pilot."
+      }
+    },
+    "outils": {
+      "path": "/outils",
+      "fr": {
+        "title": "Produits · Anndal et Diwasa · GANP",
+        "description": "Des outils concrets, gratuits pour commencer : Anndal répond à vos questions sur le droit camerounais en citant les articles, Diwasa aide à repérer tôt les signes d'alerte de santé."
+      },
+      "en": {
+        "title": "Products · Anndal and Diwasa · GANP",
+        "description": "Practical tools, free to start: Anndal answers your questions on Cameroonian law and cites the articles, Diwasa helps spot health warning signs early."
+      }
+    },
+    "formations": {
+      "path": "/formations",
+      "fr": {
+        "title": "Nos Formations IA · GANP",
+        "description": "Des formations IA pour tous, particuliers, étudiants et entreprises, en français ou en anglais, en salle ou en ligne. Laissez votre email, nous vous écrivons dès qu'une session ouvre."
+      },
+      "en": {
+        "title": "AI Training · GANP",
+        "description": "AI courses for everyone, individuals, students and businesses, in French or English, in a room or online. Leave your email and we will write to you when a session opens."
+      }
+    },
+    "about": {
+      "path": "/about",
+      "fr": {
+        "title": "À propos · Notre vision · GANP",
+        "description": "Une IA digne de confiance, expliquée simplement, et des équipes formées pour s'en servir. La vision de GANP pour les entreprises du Cameroun."
+      },
+      "en": {
+        "title": "About · Our vision · GANP",
+        "description": "Trustworthy AI, explained simply, and teams trained to use it. GANP's vision for businesses in Cameroon."
+      }
+    },
+    "chatbot": {
+      "path": "/chatbot",
+      "fr": {
+        "title": "Anndal · Questions sur le droit camerounais · GANP",
+        "description": "Posez votre question sur le droit camerounais : Anndal répond en citant les articles de loi. Gratuit. Ne remplace pas un avocat."
+      },
+      "en": {
+        "title": "Anndal · Questions on Cameroonian law · GANP",
+        "description": "Ask your question on Cameroonian law: Anndal answers and cites the articles. Free. Not a substitute for a lawyer."
+      }
+    }
+  }
+}

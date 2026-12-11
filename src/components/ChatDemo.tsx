@@ -68,7 +68,7 @@ export default function ChatDemo() {
           </div>
           <div className="flex-1 flex items-center justify-center gap-2">
             <img src="/ganp-logo.png" alt="" className="w-4 h-4 object-contain" />
-            <span className="text-xs font-semibold text-navy tracking-wide">Ganp-Chat</span>
+            <span className="text-xs font-semibold text-navy tracking-wide">Anndal</span>
             <span className="w-1.5 h-1.5 rounded-full bg-green-500 ml-0.5" />
           </div>
         </div>
@@ -143,7 +143,7 @@ export default function ChatDemo() {
                     {conv.sources.map((s, i) => (
                       <div key={i} className="flex items-center gap-1.5 bg-royal-pale rounded-lg px-2.5 py-1.5">
                         <span className="text-[9px] font-bold text-royal">{s.article}</span>
-                        <span className="text-[9px] text-slate truncate">— {s.law}</span>
+                        <span className="text-[9px] text-slate truncate">· {s.law}</span>
                       </div>
                     ))}
                   </div>

@@ -1,0 +1,108 @@
+/* Glass cards orbiting the logo while it stands (Motion → M5). Above the hero copy, below the nav. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  pointer-events: none;
+  perspective: calc(1100 * var(--u));
+}
+
+.probe {
+  position: absolute;
+  width: calc(100 * var(--u));
+  visibility: hidden;
+}
+
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--card-w);
+  height: var(--card-h);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--round);
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.card img {
+  width: calc(46 * var(--mark-scale));
+  height: auto;
+}
+
+/* Phones: a column of single-line pills under the logo (LogoRing.tsx) */
+@media (max-width: 699px) {
+  .card[data-mark] {
+    display: none;
+  }
+
+  .card {
+    width: calc(190 * var(--u));
+    height: calc(40 * var(--u));
+  }
+
+  .label {
+    white-space: nowrap;
+    padding: 0 calc(10 * var(--u)) !important; /* room for the longest phrase (the base rule comes later) */
+  }
+}
+
+/* Phones and tablets: the logo cards are small round pills, so all eight fit around the ring */
+@media (max-width: 1023px) {
+  .card[data-mark] {
+    width: calc(var(--card-h) * 1.5);
+  }
+
+  .label {
+    font-size: 11.5px !important;
+  }
+}
+
+.label {
+  padding: 0 calc(18 * var(--u));
+  font-size: max(calc(15.5 * var(--mark-scale)), 14px);
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Anndal and Diwasa: their own logos, as links */
+.tool {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tool:hover {
+  border-color: color-mix(in srgb, var(--rose) 55%, transparent);
+  background-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Pinned inside the card's own box, so the logo fits the big desktop cards and the small phone pills alike */
+.card img.toolLogo {
+  position: absolute;
+  left: 11%;
+  top: 12%;
+  width: 78%;
+  height: 76%;
+  object-fit: contain;
+}
+
+/* Logo frames (the GANP mark, Anndal, Diwasa) are short pills cut to the logo, on every screen; the text
+   cards keep their full length */
+.card[data-mark],
+.card.tool {
+  width: calc(var(--card-h) * 1.5);
+}
+
+/* Phones and tablets: the two tool pills are a little taller, so their logos stay readable */
+@media (max-width: 1023px) {
+  .card.tool {
+    height: calc(58 * var(--u));
+    width: calc(58 * var(--u) * 1.5);
+  }
+}

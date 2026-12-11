@@ -1,0 +1,41 @@
+// After `vite build`: give every route its own HTML file with the right title, description, canonical and share
+// tags (from src/lib/seoPages.json, in French, the site's default language, unless the page asks for English),
+// plus sitemap.xml and robots.txt.
+// Vercel serves these real files before its catch-all rewrite to index.html, so search engines and link previews
+// see each page's own tags without running JavaScript.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+
+const seo = JSON.parse(readFileSync('src/lib/seoPages.json', 'utf8'));
+const base = readFileSync('dist/index.html', 'utf8');
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+const swap = (html, re, value) => {
+  if (!re.test(html)) throw new Error(`seo-pages: tag not found in dist/index.html: ${re}`);
+  return html.replace(re, value);
+};
+
+for (const page of Object.values(seo.pages)) {
+  // French by default; a page aimed at foreign visitors sets "prerender": "en" to ship its English tags instead
+  const lang = page.prerender === 'en' ? 'en' : 'fr';
+  const { title, description } = page[lang];
+  const url = seo.site + page.path;
+  let html = base;
+  html = swap(html, /<html lang="[^"]*"/, `<html lang="${lang}"`);
+  html = swap(html, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  html = swap(html, /<meta name="description" content="[^"]*"/, `<meta name="description" content="${esc(description)}"`);
+  html = swap(html, /<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${url}"`);
+  html = swap(html, /<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${esc(title)}"`);
+  html = swap(html, /<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${esc(description)}"`);
+  html = swap(html, /<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${url}"`);
+  const dir = page.path === '/' ? 'dist' : `dist${page.path}`;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(`${dir}/index.html`, html);
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const urls = Object.values(seo.pages)
+  .map((p) => `  <url><loc>${seo.site}${p.path}</loc><lastmod>${today}</lastmod></url>`)
+  .join('\n');
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${seo.site}/sitemap.xml\n`);
+console.log(`seo-pages: ${Object.keys(seo.pages).length} pages, sitemap.xml, robots.txt`);

@@ -1,0 +1,305 @@
+/* The tool cards (same frames as the former stat boxes) and their preview. */
+.root {
+  position: relative;
+}
+
+.cards {
+  display: flex;
+  align-items: stretch;
+  gap: var(--app-gap);
+}
+
+/* Glass frame: unchanged from the stat boxes (128 × ~102 design px at 1440) */
+.card {
+  flex: 0 0 calc(168 * var(--tu));
+  min-height: calc(128 * var(--tu));
+  justify-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* logo and name centred in the frame */
+  gap: calc(8 * var(--u));
+  padding: calc(14 * var(--u)) calc(16 * var(--u));
+  border: 1px solid var(--glass-line);
+  border-radius: var(--qr-radius);
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  color: var(--white);
+  font: inherit;
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* A full logo gets the whole frame: less inner padding, same frame size */
+.card:has(.logo) {
+  padding: calc(10 * var(--u)) calc(8 * var(--u));
+}
+
+.card:hover,
+.card[data-open="true"] {
+  border-color: rgba(216, 114, 124, 0.7);
+  background-color: rgba(129, 129, 129, 0.3);
+}
+
+.logo,
+.logoPlaceholder {
+  width: calc(36 * var(--tu));
+  height: calc(36 * var(--tu));
+  border-radius: calc(9 * var(--u));
+}
+
+.logo {
+  width: 100%;
+  height: calc(100 * var(--tu)); /* the full logo, name included, fills the frame */
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.placeholder .logo {
+  width: calc(220 * var(--u));
+  height: calc(120 * var(--u));
+}
+
+.tagline {
+  margin-top: calc(2 * var(--u));
+  font-size: calc(13 * var(--tu));
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.tagline span {
+  font-style: normal;
+  color: var(--peach);
+}
+
+.logoPlaceholder {
+  display: grid;
+  place-items: center;
+  background: var(--brand-gradient);
+  font-size: calc(14 * var(--tu));
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.name {
+  font-size: calc(17 * var(--tu));
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Preview: below the cards, right-aligned with them */
+.preview {
+  position: absolute;
+  top: calc(100% + 12 * var(--u));
+  right: 0;
+  z-index: 5;
+  width: calc(420 * var(--u));
+  padding: calc(10 * var(--u));
+  border: 1px solid var(--glass-line);
+  border-radius: calc(18 * var(--u));
+  background: rgba(12, 27, 74, 0.72);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: pop 0.18s var(--ease-out) both;
+}
+
+.shot {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: calc(10 * var(--u));
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  background:
+    radial-gradient(circle at 30% 20%, rgba(44, 95, 112, 0.55), transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(216, 114, 124, 0.45), transparent 60%);
+  font-size: calc(15 * var(--tu));
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.placeholder .logoPlaceholder {
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  font-size: calc(20 * var(--tu));
+}
+
+.info {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  padding: calc(12 * var(--u)) calc(6 * var(--u)) calc(4 * var(--u));
+}
+
+.previewName {
+  font-size: calc(16 * var(--tu));
+  font-weight: 600;
+}
+
+.blurb {
+  margin-top: calc(4 * var(--u));
+  font-size: calc(13 * var(--tu));
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.open,
+.soon {
+  flex: none;
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border-radius: var(--round);
+  font-size: calc(13 * var(--tu));
+  white-space: nowrap;
+}
+
+.open {
+  background: var(--brand-gradient);
+  color: #ffffff; /* white on the accent in either theme */
+}
+
+.soon {
+  border: 1px solid var(--glass-line);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* With a mouse the preview is only a picture: the card itself is what you click */
+@media (hover: hover) and (pointer: fine) {
+  .preview,
+  .preview * {
+    pointer-events: none !important;
+  }
+}
+
+/* Phones and tablets: compact rounded squares under the nav (the desktop frames, smaller); the preview opens below
+   them, nearly full width */
+@media (max-width: 1023px) {
+  .cards {
+    gap: calc(8 * var(--u));
+  }
+
+  .card {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: calc(8 * var(--u));
+    padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)) calc(6 * var(--u));
+    border-radius: calc(12 * var(--u));
+    min-height: 0;
+  }
+
+  .logo,
+  .logoPlaceholder {
+    width: calc(28 * var(--u));
+    height: calc(28 * var(--u));
+  }
+
+  .logo {
+    width: auto;
+    height: calc(50 * var(--u));
+    max-width: calc(110 * var(--u));
+  }
+
+  /* With a logo, the frame only holds the logo */
+  .card:has(.logo) {
+    padding: calc(8 * var(--u)) calc(12 * var(--u));
+  }
+
+  .logoPlaceholder {
+    border-radius: var(--round);
+    font-size: calc(11 * var(--tu));
+  }
+
+  .name {
+    font-size: calc(14 * var(--tu));
+  }
+
+  /* The cards sit at the left page edge here, so the preview spans the screen between both edges */
+  .preview {
+    left: 0;
+    right: auto;
+    width: calc(100vw - 2 * var(--edge));
+    max-width: calc(480 * var(--u));
+  }
+
+  .previewName {
+    font-size: calc(15 * var(--tu));
+  }
+
+  .blurb,
+  .open,
+  .soon {
+    font-size: calc(12.5 * var(--tu));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview {
+    animation-name: fade;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(calc(8 * var(--u))) scale(0.98);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Light theme: navy text, and a light preview panel */
+:global(html[data-theme="light"]) .tagline {
+  color: color-mix(in srgb, var(--ink, #0c1b4a) 85%, transparent);
+}
+
+:global(html[data-theme="light"]) .preview {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--ink, #0c1b4a) 18%, transparent);
+}
+
+:global(html[data-theme="light"]) .shot {
+  background: color-mix(in srgb, var(--ink, #0c1b4a) 5%, transparent);
+}
+
+:global(html[data-theme="light"]) .placeholder,
+:global(html[data-theme="light"]) .soon {
+  color: color-mix(in srgb, var(--ink, #0c1b4a) 75%, transparent);
+}
+
+:global(html[data-theme="light"]) .blurb {
+  color: color-mix(in srgb, var(--ink, #0c1b4a) 72%, transparent);
+}
+
+/* Light theme: the logo frames are barely-there glass, so the scene shows through */
+:global(html[data-theme="light"]) .card {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: color-mix(in srgb, var(--ink, #0c1b4a) 9%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+:global(html[data-theme="light"]) .card:hover,
+:global(html[data-theme="light"]) .card[data-open="true"] {
+  background-color: rgba(255, 255, 255, 0.32);
+  border-color: color-mix(in srgb, var(--rose) 55%, transparent);
+}

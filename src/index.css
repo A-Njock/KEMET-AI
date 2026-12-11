@@ -55,6 +55,10 @@ body::before {
   transform: translateY(0);
 }
 
+/* A scroll box without a visible scrollbar (Nos Formations course row: arrows and swipe move it) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* Gold shimmer text */
 .shimmer-text {
   background: linear-gradient(90deg,
@@ -177,4 +181,292 @@ body::before {
     linear-gradient(rgba(184, 137, 42, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(184, 137, 42, 0.04) 1px, transparent 1px);
   background-size: 60px 60px;
+}
+
+/* ---------- Site header (components/Header.tsx): the landing page's nav (src/landing/Nav.module.css + landing.css
+   tokens) on every page, same positions and sizes. 1 u = min(100vw / 1440, 100svh / 760) on computers,
+   min(100vw / 415, 100svh / 760) below 1024 px. ---------- */
+.site-header {
+  --u: min(100vw / 1440, 100svh / 760);
+  --tu: max(var(--u), 0.9px);
+  --sh-body: calc(18 * var(--tu));
+  --sh-pad-y: calc(12 * var(--u));
+  --sh-pad-x: calc(20 * var(--u));
+  --sh-ink: #0c1b4a;
+  --sh-glass: rgba(255, 255, 255, 0.55);
+  --sh-line: rgba(12, 27, 74, 0.14);
+  --sh-wine: #8c2f45;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(28 * var(--u)) calc(41 * var(--u)) calc(20 * var(--u)) calc(36.91 * var(--u));
+  color: var(--sh-ink);
+  font-family: Figtree, system-ui, sans-serif;
+  line-height: 1.3;
+  transition: background-color 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
+}
+
+/* Over a dark band (the navy top of some pages): light text and glass */
+.site-header[data-dark='true'] {
+  --sh-ink: #ffffff;
+  --sh-glass: rgba(255, 255, 255, 0.1);
+  --sh-line: rgba(255, 255, 255, 0.22);
+}
+
+/* Scrolled down a normal page: a white strip, so the header stays readable over the content */
+.site-header[data-solid='true'] {
+  padding-top: calc(14 * var(--u));
+  padding-bottom: calc(14 * var(--u));
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 rgba(12, 27, 74, 0.08);
+}
+
+.sh-logo {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  flex: none;
+}
+
+.sh-logo img {
+  width: auto;
+  height: calc(34 * var(--u));
+}
+
+.sh-logo span {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: calc(30 * var(--tu));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* The links in one glass pill, centred on the page */
+.sh-links {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: calc(32 * var(--u));
+  padding: calc(12 * var(--u) - 1px) calc(24 * var(--u) - 1px);
+  border: 1px solid var(--sh-line);
+  border-radius: 999px;
+  background: var(--sh-glass);
+  backdrop-filter: blur(8px);
+  font-size: var(--sh-body);
+  white-space: nowrap;
+}
+
+.sh-links a {
+  opacity: 0.8;
+  text-decoration: underline 1.5px transparent;
+  text-underline-offset: 6px;
+  transition: opacity 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.sh-links a:hover {
+  opacity: 1;
+}
+
+/* The page the visitor is on */
+.sh-links a[aria-current='page'] {
+  opacity: 1;
+  text-decoration-color: currentColor;
+}
+
+.sh-right {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  flex: none;
+}
+
+.sh-pill,
+.sh-cta {
+  padding: calc(var(--sh-pad-y) - 1px) calc(var(--sh-pad-x) - 1px);
+  border: 1px solid var(--sh-line);
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--sh-body);
+  white-space: nowrap;
+  color: var(--sh-ink);
+  background: var(--sh-glass);
+  backdrop-filter: blur(8px);
+}
+
+.sh-cta {
+  border-color: var(--sh-wine);
+  background: var(--sh-wine);
+  color: #ffffff;
+  transition: filter 0.2s ease;
+}
+
+.sh-cta:hover {
+  filter: brightness(1.12);
+}
+
+/* Menu button and panel: only below 1024 px, where the pill of links is hidden */
+.sh-menu-button,
+.sh-menu {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .site-header {
+    --u: min(100vw / 415, 100svh / 760);
+    --sh-body: calc(15 * var(--u));
+    --sh-pad-y: calc(10 * var(--u));
+    --sh-pad-x: calc(16 * var(--u));
+    padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u));
+  }
+
+  .site-header[data-solid='true'] {
+    padding-top: calc(12 * var(--u));
+    padding-bottom: calc(12 * var(--u));
+  }
+
+  .sh-logo img {
+    height: calc(28 * var(--u));
+  }
+
+  .sh-links {
+    display: none;
+  }
+
+  .sh-menu-button {
+    display: grid;
+    place-items: center;
+    width: calc(var(--sh-body) * 1.3 + 2 * var(--sh-pad-y));
+    aspect-ratio: 1;
+    padding: 0;
+  }
+
+  .sh-burger,
+  .sh-burger::before,
+  .sh-burger::after {
+    display: block;
+    width: 16px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  }
+
+  .sh-burger {
+    position: relative;
+  }
+
+  .sh-burger::before,
+  .sh-burger::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .sh-burger::before {
+    top: -5px;
+  }
+
+  .sh-burger::after {
+    top: 5px;
+  }
+
+  .sh-burger[data-open='true'] {
+    background: transparent;
+  }
+
+  .sh-burger[data-open='true']::before {
+    transform: translateY(5px) rotate(45deg);
+  }
+
+  .sh-burger[data-open='true']::after {
+    transform: translateY(-5px) rotate(-45deg);
+  }
+
+  .sh-menu[data-open='true'] {
+    position: absolute;
+    top: calc(100% - 4px);
+    right: calc(20 * var(--u));
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid rgba(12, 27, 74, 0.12);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 18px 50px rgba(12, 27, 74, 0.16);
+    color: #0c1b4a;
+    animation: sh-drop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sh-menu a,
+  .sh-menu-lang {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: var(--sh-body);
+    text-align: left;
+    color: inherit;
+    background: none;
+  }
+
+  .sh-menu a:hover,
+  .sh-menu a[aria-current='page'],
+  .sh-menu-lang:hover {
+    background: rgba(12, 27, 74, 0.06);
+  }
+
+  .sh-menu-lang {
+    display: none;
+    margin-top: 4px;
+    border-top: 1px solid rgba(12, 27, 74, 0.12);
+    border-radius: 0 0 12px 12px;
+    color: rgba(12, 27, 74, 0.6);
+  }
+}
+
+/* Phones: the language switch moves into the menu panel, so the row keeps logo, contact button and menu */
+@media (max-width: 699px) {
+  .sh-lang:not(.sh-keep) {
+    display: none;
+  }
+
+  .sh-menu-lang {
+    display: block;
+  }
+}
+
+@keyframes sh-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Produits: the preview panel's content rises in when another tool is chosen (the example card a beat later) */
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.stage-in {
+  animation: stage-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.stage-in-late {
+  animation: stage-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-in,
+  .stage-in-late {
+    animation: none;
+  }
 }

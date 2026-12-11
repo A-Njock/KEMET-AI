@@ -1,150 +1,142 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { WHATSAPP } from '../lib/contact';
 
 interface HeaderProps {
   theme?: 'light' | 'dark';
   simple?: boolean;
   chatMode?: boolean;
+  dark?: boolean; // the page starts with a dark band: light text until the header turns solid on scroll
+  overlay?: boolean; // the header stays transparent while scrolling (pages with their own full-screen scene)
 }
 
-export default function Header({ simple = false, chatMode = false }: HeaderProps) {
+// One header for the whole site. Its sizes, pills and wine CTA mirror the landing page's nav
+// (src/landing/Nav.module.css); the styles live in src/index.css under .site-header.
+export default function Header({ simple = false, chatMode = false, dark = false, overlay = false }: HeaderProps) {
   const { t, i18n } = useTranslation();
+  const fr = i18n.language.startsWith('fr');
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const isCurrent = (to: string) => pathname === to || pathname.startsWith(to + '/');
+  const navLinks = [
+    { to: '/solutions', label: t('nav_solutions') },
+    { to: '/ai-engineering', label: t('nav_data') },
+    { to: '/outils', label: t('nav_tools') },
+    { to: '/formations', label: t('nav_trainings') },
+    { to: '/about', label: t('nav_about') },
+  ];
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const toggleLanguage = () => {
-    const newLang = i18n.language.startsWith('fr') ? 'en' : 'fr';
-    i18n.changeLanguage(newLang);
-  };
+  // The menu panel closes on Escape, on a tap outside, and when the screen grows to desktop width
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onMq = () => mq.matches && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    mq.addEventListener('change', onMq);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+      mq.removeEventListener('change', onMq);
+    };
+  }, [open]);
+
+  const toggleLanguage = () => i18n.changeLanguage(fr ? 'en' : 'fr');
+  const solid = isScrolled && !overlay;
+  const onDark = dark && !solid;
 
   return (
-    <header
-      className={`fixed w-full z-50 transition-all duration-500 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-[#DDE2EE] shadow-sm py-3'
-          : 'bg-transparent py-5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 flex justify-between items-center">
-
-        {/* Logo */}
-        <Link to="/" className="group flex items-center gap-3">
-          <div className="w-9 h-9 flex-shrink-0">
-            <img src="/ganp-logo.png" alt="GANP" className="w-full h-full object-contain" />
-          </div>
-          <span className="font-display text-2xl font-semibold text-navy tracking-tight">
-            {chatMode ? <>GANP<span className="font-sans">-</span>CHAT</> : 'GANP'}
-          </span>
-        </Link>
-
-        {/* Desktop Navigation */}
-        {!simple && (
-          <nav className="hidden md:flex items-center gap-8">
-            {[
-              { to: '/solutions', label: t('nav_solutions') },
-              { to: '/outils', label: t('nav_tools') },
-              { to: '/formations', label: t('nav_trainings') },
-              { to: '/about', label: t('nav_about') },
-            ].map(({ to, label }) => (
-              <Link
-                key={to}
-                to={to}
-                className="text-slate hover:text-royal text-sm font-medium tracking-wide transition-colors duration-200 relative group"
-              >
-                {label}
-                <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-royal group-hover:w-full transition-all duration-300" />
-              </Link>
-            ))}
-          </nav>
-        )}
-
-        {/* Right actions */}
-        <div className="flex items-center gap-3">
-          {/* CTA Button — desktop */}
-          {!simple && (
-            <Link
-              to="/chatbot"
-              className="hidden md:inline-flex items-center gap-2 px-4 py-2 bg-royal text-white text-sm font-semibold rounded-lg hover:bg-royal-light transition-all duration-200 shadow-btn hover:shadow-btn-hover"
-            >
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-              Ganp-Chat
-            </Link>
-          )}
-
-          {/* Main Menu button — chatMode only */}
-          {chatMode && (
+    <header ref={rootRef} className="site-header" data-dark={onDark} data-solid={solid}>
+      {/* Logo: on the chatbot page, Anndal's symbol and lettering, then "by GANP.AI" linking to the landing page */}
+      {chatMode ? (
+        <div className="flex items-center gap-2 sm:gap-3">
+          <img src="/tools/anndal-symbol.svg" alt="" className="h-8 sm:h-12 w-auto flex-shrink-0" />
+          {/* Phones: "by GANP.AI" sits under the lettering; wider screens: beside it */}
+          <div className="flex flex-col sm:flex-row sm:items-end gap-0.5 sm:gap-3">
+            <img src="/tools/anndal-wordmark.svg" alt="Anndal" className="h-4 sm:h-6 w-auto self-start" />
             <Link
               to="/"
-              className="px-3 py-1.5 border border-[#DDE2EE] rounded-full text-xs font-semibold text-slate hover:border-royal hover:text-royal transition-all duration-200 tracking-wide"
+              className="text-xs sm:text-base font-semibold leading-none text-royal hover:text-royal-light underline-offset-4 hover:underline transition-colors"
             >
-              {i18n.language.startsWith('fr') ? 'Menu' : 'Main Menu'}
+              by GANP.AI
             </Link>
-          )}
-
-          {/* Language toggle */}
-          <button
-            onClick={toggleLanguage}
-            className="px-3 py-1.5 border border-[#DDE2EE] rounded-full text-xs font-semibold text-slate hover:border-royal hover:text-royal transition-all duration-200 tracking-widest"
-          >
-            {i18n.language.startsWith('fr') ? 'EN' : 'FR'}
-          </button>
-
-          {/* Mobile menu button */}
-          {!simple && (
-            <button
-              className="md:hidden p-2 text-navy"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
-                {isMobileMenuOpen
-                  ? <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  : <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                }
-              </svg>
-            </button>
-          )}
-        </div>
-
-        {/* Mobile menu */}
-        {isMobileMenuOpen && (
-          <div className="absolute top-full left-0 w-full bg-white border-b border-[#DDE2EE] shadow-card md:hidden animate-fade-in">
-            <div className="flex flex-col px-6 py-6 gap-5">
-              {[
-                { to: '/solutions', label: t('nav_solutions') },
-                { to: '/outils', label: t('nav_tools') },
-                { to: '/formations', label: t('nav_trainings') },
-                { to: '/about', label: t('nav_about') },
-              ].map(({ to, label }) => (
-                <Link
-                  key={to}
-                  to={to}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="text-navy text-base font-medium hover:text-royal transition-colors"
-                >
-                  {label}
-                </Link>
-              ))}
-              <Link
-                to="/chatbot"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="btn-primary w-full text-center justify-center"
-              >
-                Ganp-Chat
-              </Link>
-            </div>
           </div>
+        </div>
+      ) : (
+        <Link to="/" className="sh-logo" aria-label="GANP">
+          <img src="/ganp-logo-multicolor.png" width={42} height={34} alt="" />
+          <span>GANP</span>
+        </Link>
+      )}
+
+      {/* Page links: a centred glass pill, as on the landing page */}
+      {!simple && (
+        <nav className="sh-links" aria-label={fr ? 'Navigation principale' : 'Main navigation'}>
+          {navLinks.map(({ to, label }) => (
+            <Link key={to} to={to} aria-current={isCurrent(to) ? 'page' : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      <div className="sh-right">
+        {chatMode && (
+          <Link to="/" className="sh-pill">
+            {fr ? 'Menu' : 'Main Menu'}
+          </Link>
+        )}
+
+        <button type="button" className={`sh-pill sh-lang${chatMode ? ' sh-keep' : ''}`} onClick={toggleLanguage} aria-label={fr ? 'Switch to English' : 'Passer en français'}>
+          {fr ? 'EN' : 'FR'}
+        </button>
+
+        {!chatMode && (
+          <a className="sh-cta" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+            {fr ? 'Contactez-nous' : 'Contact us'}
+          </a>
+        )}
+
+        {!simple && (
+          <button
+            type="button"
+            className="sh-pill sh-menu-button"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={fr ? 'Menu' : 'Menu'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="sh-burger" data-open={open} />
+          </button>
         )}
       </div>
+
+      {!simple && (
+        <nav id="site-menu" className="sh-menu" data-open={open} hidden={!open}>
+          {navLinks.map(({ to, label }) => (
+            <Link key={to} to={to} aria-current={isCurrent(to) ? 'page' : undefined} onClick={() => setOpen(false)}>
+              {label}
+            </Link>
+          ))}
+          <button type="button" className="sh-menu-lang" onClick={toggleLanguage}>
+            {fr ? 'English' : 'Français'}
+          </button>
+        </nav>
+      )}
     </header>
   );
 }

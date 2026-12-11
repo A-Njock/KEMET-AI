@@ -1,0 +1,226 @@
+/* GANP landing tokens, adapted from the Moorline template. Every size is a design pixel times --u: the desktop design
+   is 1440 × 900, the phone layout 415 wide. Scoped to .landing so the rest of the site keeps its Tailwind styles. */
+
+.landing {
+  /* Colors */
+  --bg: #0c1b4a; /* page and canvas: the site navy */
+  --foot-h: 48px; /* the slim footer strip at the bottom of the final screen */
+  --black: #000000; /* preloader, text on the white button */
+  --white: #ffffff;
+  --blue: #d8727c; /* logo rose: kicker border, dot, focus ring */
+  --teal: #2c5f70; /* logo gradient stops */
+  --plum: #6a527c;
+  --rose: #d8727c;
+  --peach: #d9a07e;
+  --gold: #b8892a; /* site gold, secondary accent */
+  --brand-gradient: linear-gradient(100deg, var(--teal) 0%, var(--plum) 38%, var(--rose) 74%, var(--peach) 100%);
+  --muted: rgba(255, 255, 255, 0.5); /* "Loading" */
+  --glass: rgba(129, 129, 129, 0.2); /* nav pill, QR box, logo cards, feature cards */
+  --glass-line: rgba(255, 255, 255, 0.2); /* their 1 px borders */
+  --vignette: radial-gradient(circle at 50% 53%, transparent 20%, rgba(12, 27, 74, 0) 60%, rgba(8, 18, 52, 0.35) 100%);
+
+  /* Fonts: the site's own, Figtree (UI) and Cormorant Garamond (headlines) */
+  --font-sans: "Figtree", system-ui, sans-serif;
+  --font-pixel: "Cormorant Garamond", Georgia, serif;
+  --pixel-square: normal;
+
+  /* Scale: desktop design pixels */
+  --u: min(calc(100vw / 1440), calc(100svh / 760));
+  /* Text unit: follows --u but never below 90% of the design size, so text stays readable in smaller windows */
+  --tu: max(var(--u), 0.9px);
+
+  /* Layout */
+  --edge: calc(40 * var(--u)); /* page edge for copy and cards */
+  --round: 999px;
+
+  /* Nav */
+  --logo-x: calc(36.91 * var(--u));
+  --logo-y: calc(32 * var(--u));
+  --logo-h: calc(34 * var(--u)); /* logo.svg is 134 × 34 */
+  --nav-top: calc(28 * var(--u));
+  --nav-pad-y: calc(12 * var(--u));
+  --nav-pad-x: calc(24 * var(--u));
+  --nav-gap: calc(32 * var(--u));
+  --demo-right: calc(41 * var(--u));
+  --pill-pad-x: calc(20 * var(--u)); /* buttons */
+  --pill-pad-y: calc(12 * var(--u)); /* "Request Demo" */
+  --pill-pad-y-lg: calc(16 * var(--u)); /* hero buttons */
+
+  /* Hero */
+  --hero-bottom: calc(40 * var(--u)); /* title block's bottom, from the screen's bottom */
+  --title-w: calc(760 * var(--u));
+  --title-gap: calc(20 * var(--u)); /* kicker → headline */
+  --kicker-pad-y: calc(12 * var(--u));
+  --kicker-pad-x: calc(16 * var(--u));
+  --kicker-gap: calc(8 * var(--u));
+  --dot: calc(10 * var(--u));
+  --copy-w: calc(331 * var(--u));
+  --copy-bottom: calc(49 * var(--u)); /* paragraph + buttons column, from the bottom */
+  --copy-gap: calc(20 * var(--u));
+  --btn-gap: calc(8 * var(--u));
+  --app-top: calc(137 * var(--u)); /* "Easy to Start with our App" block */
+  --app-w: calc(190 * var(--u));
+  --app-gap: calc(12 * var(--u));
+  --qr-box: calc(72 * var(--u));
+  --qr: calc(48 * var(--u));
+  --qr-radius: calc(12 * var(--u));
+  --app-col-gap: calc(8 * var(--u));
+  --app-pad-top: calc(2 * var(--u));
+  --app-pad-bottom: calc(1 * var(--u));
+  --store-icon: calc(30 * var(--u));
+  --store-gap: calc(4 * var(--u));
+  --hero-shift: calc(34 * var(--u)); /* the hero copy rises this far as it fades out on scroll */
+
+  /* Logo ring */
+  --card-w: calc(233 * var(--u));
+  --card-h: calc(125 * var(--u));
+  --mark-scale: var(--u); /* marks show at their file size × this */
+
+  /* Features */
+  --feat-top: calc(118 * var(--u)); /* headline's top */
+  --intro-top: calc(144 * var(--u));
+  --intro-w: calc(319 * var(--u));
+  --feat-gap: calc(28 * var(--u)); /* between cards */
+  --feat-h: calc(260 * var(--u));
+  --feat-pad: calc(24 * var(--u));
+  --feat-radius: calc(28 * var(--u));
+  --feat-text-gap: calc(12 * var(--u));
+
+  /* Preloader */
+  --loader-mark-w: calc(96 * var(--u));
+  --loader-bottom: calc(40 * var(--u));
+  --loader-gap: calc(2 * var(--u));
+
+  /* Type */
+  --display: min(calc(84 * var(--tu)), 84px); /* Cormorant headlines (features screen); stops growing past the 1440 design */
+  --hero-display: calc(80 * var(--tu)); /* the hero headline */
+  --display-leading: 0.9;
+  --body: calc(18 * var(--tu)); /* nav, buttons, paragraphs, card numbers */
+  --small: calc(16 * var(--tu)); /* kicker, features intro, card text */
+  --card-title: calc(21 * var(--tu));
+  --card-leading: calc(23 * var(--tu)); /* card text */
+  --app-leading: calc(18 * var(--tu)); /* "Easy to Start with our App" */
+  --loader-label: calc(18 * var(--u));
+  --loader-count: calc(28 * var(--u));
+  --leading: 1.3; /* Geist's own line height (Figma "auto") */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* reveals */
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1); /* preloader slide */
+}
+
+@media (max-width: 1023px) {
+  .landing {
+    /* Phone and tablet design pixels: no Figma frame, laid out from the desktop design */
+    --u: min(calc(100vw / 415), calc(100svh / 760));
+    --edge: calc(20 * var(--u));
+    --logo-x: calc(20 * var(--u));
+    --logo-y: calc(24 * var(--u));
+    --logo-h: calc(28 * var(--u));
+    --nav-top: calc(20 * var(--u));
+    --demo-right: calc(20 * var(--u));
+    --pill-pad-x: calc(16 * var(--u));
+    --pill-pad-y: calc(10 * var(--u));
+    --pill-pad-y-lg: calc(14 * var(--u));
+    --hero-bottom: calc(24 * var(--u));
+    --title-w: calc(360 * var(--u));
+    --title-gap: calc(16 * var(--u));
+    --copy-w: auto;
+    --card-w: calc(124 * var(--u));
+    --card-h: calc(44 * var(--u));
+    --mark-scale: calc(0.62 * var(--u));
+    --feat-top: calc(96 * var(--u));
+    --intro-top: calc(16 * var(--u)); /* phones: below the headline */
+    --intro-w: auto;
+    --feat-gap: calc(12 * var(--u));
+    --feat-h: calc(196 * var(--u));
+    --feat-pad: calc(20 * var(--u));
+    --feat-radius: calc(24 * var(--u));
+    --feat-text-gap: calc(8 * var(--u));
+    --display: calc(54 * var(--u));
+    --hero-display: calc(54 * var(--u));
+    --body: calc(15 * var(--u));
+    --small: calc(13 * var(--u));
+    --card-title: calc(16 * var(--u));
+    --card-leading: calc(18 * var(--u));
+  }
+}
+
+/* Page-level rules, only while the landing page is mounted (Home sets html[data-landing]) */
+html[data-landing] {
+  background: #0c1b4a;
+  color-scheme: dark;
+  scroll-behavior: auto;
+}
+
+html[data-landing] body {
+  background: #0c1b4a;
+  overflow-x: clip;
+}
+
+html[data-landing] body::before {
+  display: none; /* the site's noise overlay would sit over the canvas */
+}
+
+html[data-landing][data-loading="true"] {
+  overflow: hidden;
+}
+
+.landing {
+  color: var(--white);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: var(--leading);
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(.landing) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing a:focus-visible,
+.landing button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* The scroll length of the scene (everything on screen is fixed) */
+.landing-scroll {
+  height: 360svh;
+  pointer-events: none;
+}
+
+/* ---------- Light theme (html[data-theme="light"], set from theme.ts): the scene is printed as ink on paper ---------- */
+html[data-landing][data-theme="light"] {
+  background: var(--paper, #f9f7f3);
+  color-scheme: light;
+}
+
+html[data-landing][data-theme="light"] body {
+  background: var(--paper, #f9f7f3);
+}
+
+html[data-theme="light"] .landing {
+  --white: var(--ink, #0c1b4a); /* text and light elements take the ink colour */
+  --black: #ffffff;
+  --muted: color-mix(in srgb, var(--ink, #0c1b4a) 60%, transparent);
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-line: color-mix(in srgb, var(--ink, #0c1b4a) 14%, transparent);
+  --vignette: radial-gradient(circle at 50% 53%, transparent 30%, transparent 62%, color-mix(in srgb, var(--ink, #0c1b4a) 6%, transparent) 100%);
+}
+
+/* Accent 'wine': one flat deep wine, the warm end of the logo's own dots, instead of the teal-rose gradient */
+html[data-accent="wine"] .landing {
+  --brand-gradient: #8c2f45;
+  --blue: #8c2f45;
+  --rose: #8c2f45;
+  --peach: #8c2f45; /* "Learn more" links and the "by Ganp.AI" signature */
+}
+
+/* Accent 'orange': one flat signal orange */
+html[data-accent="orange"] .landing {
+  --brand-gradient: #ff4f1f;
+  --blue: #ff4f1f;
+  --rose: #ff4f1f;
+}

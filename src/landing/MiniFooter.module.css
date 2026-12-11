@@ -1,0 +1,85 @@
+/* Slim glass strip along the bottom of the final screen, --foot-h tall. The features cards stop above it. */
+.root {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--foot-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding: 0 var(--edge);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 27, 74, 0.6);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+:global(.landing) .root a {
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s ease;
+}
+
+:global(.landing) .root a:hover {
+  color: var(--white);
+}
+
+.links {
+  display: flex;
+  gap: calc(28 * var(--u));
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.social svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Shown with the features screen (its parent carries data-inview) */
+:global([data-inview="true"]) > .root {
+  pointer-events: auto;
+  animation: fadeIn 0.6s ease 0.4s forwards;
+}
+
+@media (max-width: 1023px) {
+  .links {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-inview="true"]) > .root {
+    animation-delay: 0s;
+  }
+}
+
+/* Ends on no filter or transform, so the glass cards above still blur the canvas */
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Light theme: a pale glass strip with navy text */
+:global(html[data-theme="light"]) .root {
+  border-top-color: color-mix(in srgb, var(--ink, #0c1b4a) 10%, transparent);
+  background: rgba(255, 255, 255, 0.6);
+  color: color-mix(in srgb, var(--ink, #0c1b4a) 65%, transparent);
+}
+
+:global(html[data-theme="light"] .landing) .root a {
+  color: color-mix(in srgb, var(--ink, #0c1b4a) 65%, transparent);
+}
+
+:global(html[data-theme="light"] .landing) .root a:hover {
+  color: var(--ink, #0c1b4a);
+}

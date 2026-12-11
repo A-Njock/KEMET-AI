@@ -1,0 +1,297 @@
+/* Hidden until App sets data-visible near the end of the scroll; its reveal plays while data-inview is set */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.root[data-visible="true"] {
+  visibility: visible;
+}
+
+.head {
+  display: contents;
+}
+
+/* Headline: left 40, top 118, 616 wide (two lines) */
+.h2 {
+  position: absolute;
+  left: var(--edge);
+  top: var(--feat-top);
+  width: var(--title-w);
+  font-family: var(--font-pixel);
+  font-variation-settings: var(--pixel-square);
+  font-weight: 500;
+  font-size: var(--display);
+  line-height: var(--display-leading);
+}
+
+.h2 [data-word] {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.h2 [data-char] {
+  display: inline-block;
+}
+
+/* The tool cards (ToolCards.tsx) where the intro paragraph was: right 40, top 144 */
+.tools {
+  position: absolute;
+  right: var(--edge);
+  top: var(--intro-top);
+  z-index: 2; /* the preview opens over the cards row */
+}
+
+.root[data-inview="true"] .tools {
+  pointer-events: auto;
+}
+
+/* Three glass cards in a row along the bottom: 40 from the edges, 28 apart, at least 260 tall */
+.cards {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: calc(var(--edge) + var(--foot-h));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--feat-gap);
+  list-style: none;
+  visibility: hidden;
+}
+
+.root[data-inview="true"] .cards {
+  visibility: visible;
+}
+
+.root[data-inview="true"] .card {
+  pointer-events: auto;
+}
+
+.card {
+  min-height: var(--feat-h);
+  gap: var(--feat-text-gap);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--feat-pad) - 1px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--feat-radius);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+}
+
+.num {
+  font-size: var(--body);
+  text-align: right;
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card {
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.card:hover {
+  border-color: rgba(216, 114, 124, 0.6);
+  background-color: rgba(129, 129, 129, 0.28);
+}
+
+.arrow {
+  align-self: flex-start;
+  font-size: var(--small);
+  color: var(--peach);
+}
+
+.arrow:hover,
+.itemLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The box's points: one per line, a small accent dot before each */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--small);
+  line-height: var(--card-leading);
+}
+
+.list li {
+  position: relative;
+  padding-left: calc(14 * var(--u));
+}
+
+.list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--card-leading) / 2 - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: var(--round);
+  background: var(--rose);
+}
+
+.itemLink {
+  color: inherit;
+  font-weight: 500;
+}
+
+/* Fills the card, so every title lines up under its number and every link sits at the bottom */
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--feat-text-gap);
+}
+
+.text .arrow {
+  margin-top: auto;
+}
+
+.title {
+  font-size: var(--card-title);
+  font-weight: 600;
+}
+
+
+/* Reveal (Motion → M6) */
+.h2 [data-char],
+.tools,
+.card {
+  opacity: 0;
+}
+
+.h2 [data-char] {
+  transform: translateY(calc(15 * var(--u)));
+  filter: blur(12px);
+}
+
+.tools {
+  transform: translateY(calc(30 * var(--u)));
+}
+
+.card {
+  transform: translateY(calc(30 * var(--u)));
+}
+
+.root[data-inview="true"] .h2 [data-char] {
+  animation: rise 0.72s var(--ease-out) calc(var(--i) * 0.032s) forwards;
+}
+
+.root[data-inview="true"] .tools {
+  animation: rise 0.8s var(--ease-out) 0.72s forwards;
+}
+
+.root[data-inview="true"] .card {
+  animation: rise 0.82s var(--ease-out) calc(0.98s + var(--k) * 0.13s) forwards;
+}
+
+/* Phones and tablets: headline and intro stacked at the top */
+@media (max-width: 1023px) {
+  .head {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    top: var(--feat-top);
+    display: flex;
+    flex-direction: column;
+    gap: var(--intro-top);
+  }
+
+  .h2,
+  .tools {
+    position: static;
+  }
+
+  /* The tool logos already sit under the nav on the first screen; here they would only crowd the three boxes */
+  .tools {
+    display: none;
+  }
+
+  /* Phones and tablets: one card per row; the points run on as one line, "Droit · Santé · …", at most four lines */
+  .cards {
+    grid-template-columns: 1fr;
+    gap: var(--feat-gap);
+  }
+
+  .list {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+
+  .list li {
+    display: inline;
+    padding-left: 0;
+  }
+
+  .list li::before {
+    display: none;
+  }
+
+  .list li + li::before {
+    content: " · ";
+    display: inline;
+    position: static;
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--rose);
+  }
+
+  .card {
+    height: auto;
+    min-height: 0; /* as tall as its content, so the three fit under the tool logos */
+    padding: calc(14 * var(--u)) calc(16 * var(--u));
+    gap: var(--feat-text-gap);
+  }
+
+  /* The number sits in the top corner, beside the title, instead of on a line of its own */
+  .card {
+    position: relative;
+  }
+
+  .num {
+    position: absolute;
+    top: calc(14 * var(--u));
+    right: calc(16 * var(--u));
+    font-size: var(--small);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h2 [data-char],
+  .tools,
+  .card {
+    transform: none;
+    filter: none;
+  }
+
+  .root[data-inview="true"] .h2 [data-char],
+  .root[data-inview="true"] .tools,
+  .root[data-inview="true"] .card {
+    animation-duration: 0.4s;
+    animation-delay: 0s;
+  }
+}
+
+/* Ends on filter: none: a leftover blur(0) would still make the element a backdrop root and stop the glass inside it
+   from blurring the canvas. (CSS Modules scope keyframe names, so each module has its own copy.) */
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

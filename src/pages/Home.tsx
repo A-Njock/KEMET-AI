@@ -1,244 +1,131 @@
-import { motion, type Variants } from 'framer-motion';
-import Card from '../components/Card';
-import Header from '../components/Header';
-import Gallery from '../components/Gallery';
-import Footer from '../components/Footer';
-import AnimateIn from '../components/AnimateIn';
-import Counter from '../components/Counter';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Cursor } from '../landing/Cursor';
+import { Features } from '../landing/Features';
+import { Hero } from '../landing/Hero';
+import { LogoRing } from '../landing/LogoRing';
+import { Nav } from '../landing/Nav';
+import { Scene } from '../landing/Scene';
+import { smoothstep } from '../landing/lib/random';
+import { createStore, type Store } from '../landing/lib/store';
+import '../landing/landing.css';
+import { ACCENT, INK, LANDING_THEME, PAPER } from '../landing/theme';
+import { usePageMeta } from '../lib/seo';
 
-const stagger: Variants = {
-  visible: { transition: { staggerChildren: 0.12 } },
-  hidden: {},
-};
+// The landing page: a sphere of points grows into the GANP logo standing in water; scrolling orbits glass cards
+// around it, then folds it into a turning cube with "GANP" on its face, and the features come in with a slim footer.
+// No loading screen: the sphere shows from the first frame. The previous landing page is kept in HomeClassic.tsx.
 
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } },
-};
+const INTRO_DELAY = 250; // ms from the scene's first frame to the sphere starting to become the logo
+const REDUCED_REVEAL = 400; // ms: with reduced motion the page appears as the curtain finishes fading
+const HERO_OUT = [0.1, 0.28]; // scroll progress over which the hero copy fades and lifts away
+const FEATURES_IN = [0.76, 0.9]; // …and over which the features screen (and the footer strip) come in
+
+// Fonts the page and the cube's wordmark need before the first frame
+const FONTS = ['400 1em "Figtree"', '700 1em "Figtree"', '500 1em "Cormorant Garamond"'];
 
 export default function Home() {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
+  usePageMeta('home');
   const isFr = i18n.language.startsWith('fr');
+  const store = useRef<Store>(createStore());
+  const [fontsReady, setFontsReady] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const featuresRef = useRef<HTMLElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const cards = [
-    {
-      title: t('solutions_card'),
-      desc: t('solutions_card_desc'),
-      to: '/solutions',
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
-      )
-    },
-    {
-      title: t('outils_card'),
-      desc: t('outils_card_desc'),
-      to: '/outils',
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-        </svg>
-      )
-    },
-    {
-      title: t('formations_card'),
-      desc: t('formations_card_desc'),
-      to: '/formations',
-      icon: (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <path d="M12 14l9-5-9-5-9 5 9 5z" />
-          <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-        </svg>
-      )
-    },
-  ];
+  // The scene mounts once the fonts are in (the cube's wordmark is drawn in Figtree). Scrolling stays locked until
+  // its first frame, a fraction of a second, so the logo's intro can't be scrolled past before it starts.
+  useEffect(() => {
+    const html = document.documentElement;
+    html.dataset.landing = 'true';
+    html.dataset.theme = LANDING_THEME;
+    html.dataset.accent = ACCENT;
+    const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
+    html.style.setProperty('--paper', hex(PAPER));
+    if (INK !== null) html.style.setProperty('--ink', hex(INK));
+    html.dataset.loading = 'true';
+    const restoration = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    let live = true;
+    Promise.all(FONTS.map((f) => document.fonts.load(f)))
+      .catch((err) => console.error('Fonts failed to load', err))
+      .then(() => {
+        if (live) setFontsReady(true);
+      });
+    return () => {
+      live = false;
+      history.scrollRestoration = restoration;
+      delete html.dataset.landing;
+      delete html.dataset.theme;
+      delete html.dataset.accent;
+      html.style.removeProperty('--paper');
+      html.style.removeProperty('--ink');
+      delete html.dataset.loading;
+      delete html.dataset.intro;
+    };
+  }, []);
+
+  // Scroll and pointer. Progress runs over the scene's scroll block only, so the footer can follow it.
+  useEffect(() => {
+    const s = store.current;
+    const hero = heroRef.current!;
+    const features = featuresRef.current!;
+    const block = scrollRef.current!;
+    function onScroll() {
+      const max = block.offsetHeight - window.innerHeight;
+      s.p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+      const out = smoothstep(HERO_OUT[0], HERO_OUT[1], s.p);
+      hero.style.opacity = String(1 - out);
+      hero.style.transform = out ? `translateY(calc(${-out} * var(--hero-shift)))` : '';
+      hero.style.visibility = out > 0.999 ? 'hidden' : '';
+      const fin = smoothstep(FEATURES_IN[0], FEATURES_IN[1], s.p);
+      features.dataset.visible = String(fin > 0.01);
+      features.dataset.inview = String(fin > 0.18);
+    }
+    function onPointer(e: PointerEvent) {
+      s.mx = e.clientX / window.innerWidth - 0.5;
+      s.my = e.clientY / window.innerHeight - 0.5;
+      s.px = e.clientX;
+      s.py = window.innerHeight - e.clientY;
+      s.hover = 1;
+    }
+    const onLeave = () => (s.hover = 0);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('pointermove', onPointer);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
+  const revealPage = useCallback(() => {
+    document.documentElement.dataset.intro = 'ready';
+  }, []);
+
+  // The scene drew its first frame: unlock scrolling and start the sphere → logo intro
+  const onSceneReady = useCallback(() => {
+    const s = store.current;
+    document.documentElement.dataset.loading = 'false';
+    s.introStart = performance.now() + INTRO_DELAY;
+    if (s.reduced) window.setTimeout(revealPage, REDUCED_REVEAL);
+  }, [revealPage]);
 
   return (
-    <div className="min-h-screen bg-ivory font-sans overflow-x-hidden">
-      <Header />
-
-      {/* ===== HERO ===== */}
-      <section className="relative min-h-screen flex items-center overflow-hidden">
-        <div className="absolute inset-0 hero-grid-pattern" />
-        {/* Gradient orbs */}
-        <motion.div
-          className="absolute top-0 right-0 w-[700px] h-[700px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(250,244,230,0.7) 0%, transparent 70%)' }}
-          animate={{ scale: [1, 1.05, 1], opacity: [0.7, 0.9, 0.7] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        />
-        <motion.div
-          className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(250,244,230,0.5) 0%, transparent 70%)' }}
-          animate={{ scale: [1, 1.08, 1], opacity: [0.5, 0.7, 0.5] }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        />
-
-        {/* Background logo — shifted right */}
-        <motion.div
-          className="absolute inset-0 flex items-center pointer-events-none"
-          style={{ justifyContent: 'flex-end', paddingRight: '20%' }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.07 }}
-          transition={{ duration: 1.5, delay: 0.4 }}
-        >
-          <motion.img
-            src="/ganp-logo.png"
-            alt=""
-            className="w-[480px] h-[480px] object-contain"
-            animate={{ y: [0, -10, 0] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </motion.div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 pt-20 sm:pt-28 pb-12 sm:pb-20 w-full">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-12 lg:gap-16">
-
-            {/* Left: text content */}
-            <motion.div
-              className="flex-1"
-              variants={stagger}
-              initial="hidden"
-              animate="visible"
-            >
-              {/* Headline */}
-              <motion.h1
-                variants={fadeUp}
-                className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-semibold leading-[1.05] text-navy mb-6"
-              >
-                {isFr ? (
-                  <>
-                    <span className="block">IA <span className="italic text-royal">Générative</span></span>
-                    <span className="flex items-baseline gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
-                      <span className="text-[0.48em] font-medium tracking-widest shrink-0">pour la</span>
-                      <span className="shrink-0">Productivité</span>
-                    </span>
-                    <span className="flex items-baseline gap-2 sm:gap-3 flex-wrap sm:flex-nowrap">
-                      <span className="text-[0.48em] font-medium tracking-widest shrink-0">de Nouvelle</span>
-                      <span className="shrink-0">Génération</span>
-                    </span>
-                  </>
-                ) : (
-                  <>Generative AI<br />for <span className="italic text-royal">Next<span className="not-italic" style={{ fontFamily: '"Josefin Sans", sans-serif', fontWeight: 100 }}>-</span>gen</span><br />Productivity</>
-                )}
-              </motion.h1>
-
-              {/* Subheadline */}
-              <motion.p variants={fadeUp} className="text-base md:text-xl text-slate max-w-xl leading-relaxed mb-8 sm:mb-10">
-                {t('hero_tagline')}
-              </motion.p>
-
-              {/* CTAs */}
-              <motion.div variants={fadeUp} className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <Link to="/solutions" className="btn-primary">
-                  {isFr ? 'Découvrir nos Solutions' : 'Explore Solutions'}
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </Link>
-                <Link to="/chatbot" className="btn-secondary">
-                  {isFr ? 'Essayer Ganp-Chat' : 'Try Ganp-Chat'}
-                </Link>
-              </motion.div>
-
-              {/* Stats */}
-              <motion.div
-                variants={fadeUp}
-                className="mt-16 pt-10 border-t border-[#DDE2EE] grid grid-cols-2 gap-8 max-w-xs"
-              >
-                {[
-                  { to: 3, suffix: '+', label: isFr ? "Années d'expertise" : 'Years of expertise' },
-                  { to: 50, suffix: '+', label: isFr ? 'Entreprises servies' : 'Businesses served' },
-                ].map(({ to, suffix, label }) => (
-                  <div key={label}>
-                    <p className="font-display text-4xl font-semibold text-navy">
-                      <Counter to={to} suffix={suffix} duration={1.6} />
-                    </p>
-                    <p className="text-slate text-sm mt-1">{label}</p>
-                  </div>
-                ))}
-              </motion.div>
-            </motion.div>
-
-          </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 0.6 }}
-        >
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-          >
-            <svg className="w-6 h-6 text-slate/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" />
-            </svg>
-          </motion.div>
-        </motion.div>
-      </section>
-
-      {/* ===== SERVICES ===== */}
-      <main className="max-w-7xl mx-auto px-6 lg:px-8 py-28">
-
-        <AnimateIn className="mb-16">
-          <p className="text-royal text-xs font-semibold tracking-[0.25em] uppercase mb-4">
-            {isFr ? 'Ce que nous offrons' : 'What We Offer'}
-          </p>
-          <h2 className="font-display text-4xl md:text-5xl font-semibold text-navy">
-            {isFr ? 'Solutions IA sur mesure' : 'Tailored AI Solutions'}
-          </h2>
-        </AnimateIn>
-
-        {/* Cards with stagger */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20"
-          variants={stagger}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-        >
-          {cards.map((props, idx) => (
-            <motion.div key={idx} variants={fadeUp} className="h-full">
-              <Card {...props} />
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Specialty areas */}
-        <AnimateIn className="mb-20">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-slate text-xs font-semibold tracking-widest uppercase">{t('plus_label')}</span>
-            <Link
-              to="/immobilier"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-[#DDE2EE] rounded-full text-sm font-medium text-navy hover:border-royal hover:text-royal transition-all duration-200"
-            >
-              {t('plus_immobilier')}
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-            </Link>
-            <Link
-              to="/achat-vente"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-[#DDE2EE] rounded-full text-sm font-medium text-navy hover:border-royal hover:text-royal transition-all duration-200"
-            >
-              {t('plus_achat_vente')}
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-            </Link>
-          </div>
-        </AnimateIn>
-
-        {/* Gallery */}
-        <AnimateIn>
-          <Gallery />
-        </AnimateIn>
-      </main>
-
-      <Footer />
+    <div className="landing">
+      {fontsReady && <Scene store={store} onReady={onSceneReady} onIntroEnd={revealPage} />}
+      <Hero ref={heroRef} isFr={isFr} />
+      <LogoRing store={store} />
+      <Features ref={featuresRef} />
+      <Nav />
+      <div ref={scrollRef} className="landing-scroll" aria-hidden="true" />
+      <Cursor />
     </div>
   );
 }

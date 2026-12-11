@@ -1,0 +1,278 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Links take clicks once the intro has revealed them */
+:global(html[data-intro="ready"]) .root a,
+:global(html[data-intro="ready"]) .root button {
+  pointer-events: auto;
+}
+
+/* Desktop: the title block and the copy column are placed on their own; phones stack them (below) */
+.bottom {
+  display: contents;
+}
+
+/* Kicker + headline: left 40, its bottom 40 from the screen's bottom (Figma top 540 at 900) */
+.title {
+  position: absolute;
+  left: var(--edge);
+  bottom: var(--hero-bottom);
+  width: var(--title-w);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--title-gap);
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--kicker-gap);
+  padding: calc(var(--kicker-pad-y) - 1px) calc(var(--kicker-pad-x) - 1px);
+  border: 1px solid var(--blue);
+  border-radius: var(--round);
+  backdrop-filter: blur(8px);
+  font-size: var(--small);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dot {
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--round);
+  background: var(--blue);
+}
+
+.h1 {
+  font-family: var(--font-pixel);
+  font-variation-settings: var(--pixel-square);
+  font-weight: 500;
+  font-size: var(--hero-display);
+  text-wrap: balance; /* two even lines, no lone last word */
+  line-height: var(--display-leading);
+  width: 100%;
+}
+
+.h1 [data-word] {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.h1 [data-char] {
+  display: inline-block;
+}
+
+/* Subheadline under the headline */
+.sub {
+  max-width: calc(520 * var(--u));
+  font-size: calc(20 * var(--tu));
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Paragraph + buttons: right 40, 331 wide, its bottom 49 from the screen's bottom (Figma top 694) */
+.copy {
+  position: absolute;
+  right: var(--edge);
+  bottom: var(--copy-bottom);
+  width: max-content; /* sized to its button(s), right edge on the page edge */
+  max-width: calc(50vw - var(--edge));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--copy-gap);
+}
+
+.para {
+  max-width: var(--copy-w);
+  font-size: var(--body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--btn-gap);
+}
+
+.primary,
+.light {
+  padding: var(--pill-pad-y-lg) var(--pill-pad-x);
+  border-radius: var(--round);
+  backdrop-filter: blur(8px);
+  font-size: var(--body);
+  white-space: nowrap;
+}
+
+.primary {
+  background: var(--brand-gradient);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--rose) 28%, transparent);
+}
+
+.light {
+  background: var(--white);
+  color: var(--black);
+}
+
+/* "Easy to Start with our App": QR box + label + store icons, right 40, top 137 */
+.app {
+  position: absolute;
+  right: var(--demo-right); /* right edge lines up with the nav's contact button */
+  top: var(--app-top);
+  width: max-content;
+}
+
+.appText {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--app-col-gap);
+  padding: var(--app-pad-top) 0 var(--app-pad-bottom);
+}
+
+.appLabel {
+  --lh: var(--app-leading);
+  font-size: var(--body);
+}
+
+.stores {
+  display: flex;
+  gap: var(--store-gap);
+}
+
+.stores img {
+  width: var(--store-icon);
+  height: var(--store-icon);
+}
+
+/* Intro reveals (Motion → M3): start hidden, run once <html data-intro="ready"> is set */
+.root [data-reveal],
+.h1 [data-char] {
+  opacity: 0;
+}
+
+.kicker,
+.sub,
+.app,
+.para,
+.primary,
+.light {
+  transform: translateY(calc(20 * var(--u)));
+  filter: blur(7px);
+}
+
+.h1 [data-char] {
+  transform: translateY(calc(15 * var(--u)));
+  filter: blur(12px);
+}
+
+:global(html[data-intro="ready"]) .kicker {
+  animation: rise 0.75s var(--ease-out) 0.72s forwards;
+}
+
+:global(html[data-intro="ready"]) .h1 [data-char] {
+  animation: rise 0.72s var(--ease-out) calc(0.68s + var(--i) * 0.032s) forwards;
+}
+
+:global(html[data-intro="ready"]) .sub {
+  animation: rise 0.8s var(--ease-out) 1.35s forwards;
+}
+
+:global(html[data-intro="ready"]) .app {
+  animation: rise 0.75s var(--ease-out) 1.55s forwards;
+}
+
+:global(html[data-intro="ready"]) .para {
+  animation: rise 0.8s var(--ease-out) 1.84s forwards;
+}
+
+:global(html[data-intro="ready"]) .primary {
+  animation: rise 0.72s var(--ease-out) 2.08s forwards;
+}
+
+:global(html[data-intro="ready"]) .light {
+  animation: rise 0.72s var(--ease-out) 2.2s forwards;
+}
+
+/* Phones and tablets: title over copy, at the bottom */
+@media (max-width: 1023px) {
+  .bottom {
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    bottom: var(--hero-bottom);
+    display: flex;
+    flex-direction: column;
+    gap: calc(28 * var(--u));
+  }
+
+  .title,
+  .copy {
+    position: static;
+  }
+
+  .copy {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    align-items: flex-start;
+  }
+
+  /* A QR code to scan with your phone is no use on the phone (or tablet) itself */
+  /* The tool cards become compact pills under the nav */
+  .app {
+    top: calc(var(--nav-top) + 54 * var(--u));
+    left: var(--edge);
+    right: auto;
+  }
+
+  .h1 [data-word] {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kicker,
+  .sub,
+  .app,
+  .para,
+  .primary,
+  .light,
+  .h1 [data-char] {
+    transform: none;
+    filter: none;
+  }
+
+  :global(html[data-intro="ready"]) .root [data-reveal],
+  :global(html[data-intro="ready"]) .h1 [data-char] {
+    animation-duration: 0.4s;
+    animation-delay: 0s;
+  }
+}
+
+/* Ends on filter: none: a leftover blur(0) would still make the element a backdrop root and stop the glass inside it
+   from blurring the canvas. (CSS Modules scope keyframe names, so each module has its own copy.) */
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Light theme: navy text; the Why-us button keeps its white fill and black text */
+:global(html[data-theme="light"]) .sub {
+  color: color-mix(in srgb, var(--ink, #0c1b4a) 78%, transparent);
+}
+
+:global(html[data-theme="light"]) .light {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ink, #0c1b4a) 12%, transparent);
+}

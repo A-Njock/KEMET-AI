@@ -1,20 +1,3 @@
-// Fetch trainings from GitHub
-export async function fetchTrainings(): Promise<any[]> {
-  try {
-    const res = await fetch('https://raw.githubusercontent.com/kemet-ai/trainings/main/trainings.json', {
-      headers: { 'Accept': 'application/json' }
-    });
-    if (!res.ok) throw new Error('Failed to fetch trainings');
-    return await res.json();
-  } catch (error) {
-    console.error('Error fetching trainings:', error);
-    return [
-      { title: 'Formation IA: Introduction', date: '22 octobre 2025', location: 'Yaoundé', status: 'upcoming', signup: 'https://kemet.ai/inscription' },
-      { title: 'Formation IA: RAG Avancé', date: '15 décembre 2025', location: 'Douala', status: 'upcoming', signup: 'https://kemet.ai/inscription' }
-    ];
-  }
-}
-
 function getBackendUrl(): string {
   const env = import.meta.env.VITE_RAG_BACKEND_URL;
   return (!env || env === 'proxy' || env === '') ? '' : env;

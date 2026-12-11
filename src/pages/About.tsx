@@ -1,96 +1,96 @@
-import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import AnimateIn from '../components/AnimateIn';
-import { useTranslation } from 'react-i18next';
+import VisionScene, { visionStyles, type Block } from '../vision/VisionScene';
+import { VISION_PALETTE } from '../vision/theme';
+import ParticleArt from '../vision/ParticleArt';
+import { usePageMeta } from '../lib/seo';
 
+// Notre vision: GANP's own text (about_content) as three points, told across one pinned, scroll-played screen
 export default function About() {
   const { t, i18n } = useTranslation();
+  usePageMeta('about');
+  const paper = VISION_PALETTE === 'paper';
   const isFr = i18n.language.startsWith('fr');
-  const content = t('about_content');
-  const paragraphs = content.split('\n\n').filter((p: string) => p.trim());
+  const [p1 = '', p2 = '', p3 = ''] = t('about_content').split('\n\n').filter((p: string) => p.trim());
+
+  const blocks: [Block, Block, Block] = [
+    {
+      short: isFr ? 'Confiance' : 'Trust',
+      line1: isFr ? 'Une IA de confiance' : 'Trustworthy AI',
+      line2: isFr ? 'Au service de vos objectifs' : 'Serving your goals first',
+      text: p1,
+      cards: [
+        {
+          title: isFr ? 'Ancrée dans le réel' : 'Rooted in the real world',
+          text: isFr
+            ? 'Des agents et des outils IA conçus à partir des besoins réels des entreprises.'
+            : 'AI agents and tools designed from the real needs of businesses.',
+        },
+        {
+          title: isFr ? 'Vos objectifs d’abord' : 'Your goals first',
+          text: isFr ? 'La technologie est là pour servir vos objectifs.' : 'Technology is there to serve your goals.',
+        },
+      ],
+    },
+    {
+      short: isFr ? 'Démystifier' : 'Demystify',
+      line1: isFr ? 'Démystifier l’IA' : 'Demystify AI',
+      line2: isFr ? 'La rendre concrète' : 'Make it concrete',
+      text: p2,
+      cards: [
+        {
+          title: isFr ? 'Accessible et concrète' : 'Accessible and concrete',
+          text: isFr
+            ? 'Une IA que chacun peut comprendre, et utiliser au quotidien.'
+            : 'AI that anyone can understand, and use every day.',
+        },
+        {
+          title: isFr ? 'De la curiosité aux compétences' : 'From curiosity to skills',
+          text: isFr
+            ? 'Nous transformons la curiosité en savoir, puis le savoir en compétences opérationnelles.'
+            : 'We turn curiosity into knowledge, then knowledge into operational skills.',
+        },
+      ],
+    },
+    {
+      short: isFr ? 'Former' : 'Train',
+      line1: isFr ? 'Former une génération' : 'Train a generation',
+      line2: isFr ? 'qui la crée' : 'that builds it',
+      text: p3,
+      cards: [
+        {
+          title: isFr ? 'Transmission' : 'Passing it on',
+          text: isFr
+            ? 'Accompagnement des entreprises, formations et transfert réel d’expertise.'
+            : 'Business support, training and a real transfer of expertise.',
+        },
+        {
+          title: isFr ? 'Confiance et transparence' : 'Trust and transparency',
+          text: isFr
+            ? 'La confiance, la transparence et le développement des compétences sont au cœur de notre travail.'
+            : 'Trust, transparency and skill-building are at the heart of our work.',
+        },
+      ],
+      extra: (
+        <p className={visionStyles.signature}>
+          {t('about_signature_name')}, {t('about_signature_title')}
+        </p>
+      ),
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-ivory font-sans">
-      <Header />
-
-      {/* Page header */}
-      <div className="pt-24 sm:pt-32 pb-8 sm:pb-12 px-6 max-w-7xl mx-auto">
-        <motion.p
-          className="text-royal text-xs font-semibold tracking-[0.25em] uppercase mb-4"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        >
-          {isFr ? 'Notre Histoire' : 'Our Story'}
-        </motion.p>
-        <motion.h1
-          className="font-display text-3xl sm:text-5xl md:text-6xl font-semibold text-navy leading-tight"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-        >
-          {t('about_title')}
-        </motion.h1>
-      </div>
-
-      <main className="max-w-7xl mx-auto px-6 pb-24">
-        <hr className="rule mb-16" />
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-          {/* Main content */}
-          <div className="lg:col-span-2">
-            <div className="space-y-8">
-              {paragraphs.map((paragraph: string, index: number) => (
-                <AnimateIn key={index} delay={index * 0.1}>
-                  <p className="font-display text-xl md:text-2xl text-navy/80 leading-relaxed italic">
-                    {paragraph}
-                  </p>
-                </AnimateIn>
-              ))}
-            </div>
-
-            {/* Signature */}
-            <AnimateIn delay={0.3} className="mt-16 pt-10 border-t border-[#DDE2EE]">
-              <p className="font-display text-2xl font-semibold text-navy mb-1">
-                {t('about_signature_name')}
-              </p>
-              <p className="text-royal text-sm font-medium tracking-wide">
-                {t('about_signature_title')}
-              </p>
-            </AnimateIn>
-          </div>
-
-          {/* Sidebar */}
-          <aside className="lg:col-span-1">
-            <AnimateIn direction="right" delay={0.2}>
-              <div className="luxury-card p-8 sticky top-28">
-                <div className="mb-6 flex justify-center">
-                  <img src="/ganp-logo.png" alt="GANP" className="w-20 h-20 object-contain opacity-70" />
-                </div>
-                <h3 className="font-display text-2xl font-semibold text-navy text-center mb-1">GANP</h3>
-                <p className="text-slate text-xs text-center tracking-widest uppercase mb-8">
-                  Generative AI for Next-gen Productivity
-                </p>
-                <hr className="rule mb-8" />
-                <div className="space-y-6">
-                  {[
-                    { value: '3+', label: isFr ? 'Années d\'expertise' : 'Years of expertise' },
-                    { value: '50+', label: isFr ? 'Entreprises servies' : 'Businesses served' },
-                  ].map(({ value, label }) => (
-                    <div key={label} className="flex justify-between items-center">
-                      <span className="text-slate text-sm">{label}</span>
-                      <span className="font-display text-2xl font-semibold text-navy">{value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </AnimateIn>
-          </aside>
-        </div>
-      </main>
-
-      <Footer />
+    <div className={`min-h-screen font-sans ${paper ? 'bg-[#F4F1EA]' : 'bg-[#070B1F]'}`}>
+      {/* Paper: navy header over the light page; night: light text over the dark one. Both stay transparent. */}
+      <Header dark={!paper} overlay />
+      <VisionScene
+        blocks={blocks}
+        markSrc="/ganp-logo.png"
+        railLabel={isFr ? 'Les trois points de notre vision' : 'The three points of our vision'}
+        art={[<ParticleArt shape="compass" />, <ParticleArt shape="lamp" />]}
+      />
+      <Footer tone={paper ? 'paper' : 'ink'} />
     </div>
   );
 }
