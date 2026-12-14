@@ -20,7 +20,12 @@ interface Message {
 }
 
 // Our waiting words. We always start with the first and go round in this order.
-const WAITING_WORDS = ['Atanganaing', 'Njocking', 'Pierreing', 'Guying', 'Ganping', 'Anndaling', 'Diwasaing'];
+// Our own words come first, always in this order, then the others
+const WAITING_WORDS = [
+  'atanganaing', 'njocking', 'pierreing', 'guying', 'ganping', 'anndaling', 'diwasaing',
+  'launching', 'digging', 'reading', 'pondering', 'sifting', 'untangling', 'connecting',
+  'cross-checking', 'weighing', 'distilling', 'polishing',
+];
 
 function WaitingWord() {
   const [step, setStep] = useState(0);
