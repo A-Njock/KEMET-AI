@@ -16,6 +16,33 @@ interface Message {
   sources?: Source[];
   showRating?: boolean;   // whether to display the thumbs prompt
   rated?: 'up' | 'down'; // locked once voted
+  french?: boolean;       // the labels under an answer follow the question's language
+}
+
+// Our waiting words. We always start with the first and go round in this order.
+const WAITING_WORDS = ['Atanganaing', 'Njocking', 'Pierreing', 'Guying', 'Ganping', 'Anndaling', 'Diwasaing'];
+
+function WaitingWord() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setStep((n) => n + 1), 1800);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span className="text-sm text-slate font-medium ml-1">{WAITING_WORDS[step % WAITING_WORDS.length]}...</span>
+  );
+}
+
+// Tells a French question from an English one; when unsure, we keep the site's language
+function isFrenchText(text: string, fallback: boolean): boolean {
+  const words = text.toLowerCase().match(/[a-zà-ÿ]+/g) ?? [];
+  const count = (list: string) => {
+    const set = new Set(list.split(' '));
+    return words.filter((w) => set.has(w)).length;
+  };
+  const french = count('le la les des du de un une est sont que quoi quel quelle quels quelles comment quand pourquoi dans pour avec sur mon ma mes au aux et je il elle si ce cette peut');
+  const english = count('the what which who how when where why is are was were do does did can should would will may my your of to for with about from if and or an have there this that');
+  return french === english ? fallback : french > english;
 }
 
 // Simple markdown renderer: bold, bullet lists, numbered lists, line breaks
@@ -113,7 +140,6 @@ export default function Chatbot() {
   const { t, i18n } = useTranslation();
   usePageMeta('chatbot');
   const isFr = i18n.language.startsWith('fr');
-  const language = isFr ? 'fr' : 'en';
 
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -134,21 +160,24 @@ export default function Chatbot() {
     setMessages(newMessages);
     setInput('');
     setLoading(true);
+    const french = isFrenchText(userMessage.content, isFr);
 
     try {
       const history = newMessages.map(m => ({ role: m.role, content: m.content }));
-      const result = await chatbot(input.trim(), history, language);
+      const result = await chatbot(input.trim(), history, french ? 'fr' : 'en');
       const showRating = shouldShowRating(newMessages);
       setMessages([...newMessages, {
         role: 'assistant',
         content: result.answer,
         sources: result.sources,
         showRating,
+        french,
       }]);
     } catch {
       setMessages([...newMessages, {
         role: 'assistant',
-        content: isFr ? 'Une erreur est survenue. Veuillez réessayer.' : 'An error occurred. Please try again.',
+        content: french ? 'Une erreur est survenue. Veuillez réessayer.' : 'An error occurred. Please try again.',
+        french,
       }]);
     } finally {
       setLoading(false);
@@ -166,9 +195,9 @@ export default function Chatbot() {
       userMsg?.content ?? '',
       msg.content,
       rating,
-      language
+      msg.french ? 'fr' : 'en'
     );
-  }, [messages, language]);
+  }, [messages]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -248,7 +277,7 @@ export default function Chatbot() {
                     {msg.sources && msg.sources.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-[#DDE2EE]">
                         <p className="text-xs font-bold text-royal uppercase tracking-widest mb-3">
-                          {isFr ? 'Sources juridiques' : 'Legal Sources'}
+                          {msg.french ? 'Sources juridiques' : 'Legal Sources'}
                         </p>
                         <div className="space-y-2">
                           {msg.sources.map((source, i) => (
@@ -273,18 +302,18 @@ export default function Chatbot() {
                       {msg.rated ? (
                         <span className="text-[13px] text-slate/60 italic">
                           {msg.rated === 'up'
-                            ? (isFr ? 'Merci pour votre retour !' : 'Thanks for your feedback!')
-                            : (isFr ? 'Noté, nous allons améliorer cela.' : 'Noted, we\'ll work on improving this.')}
+                            ? (msg.french ? 'Merci pour votre retour !' : 'Thanks for your feedback!')
+                            : (msg.french ? 'Noté, nous allons améliorer cela.' : 'Noted, we\'ll work on improving this.')}
                         </span>
                       ) : (
                         <>
                           <span className="text-[13px] text-slate/60">
-                            {isFr ? 'Cette réponse vous a-t-elle aidé ?' : 'Was this response helpful?'}
+                            {msg.french ? 'Cette réponse vous a-t-elle aidé ?' : 'Was this response helpful?'}
                           </span>
                           <button
                             onClick={() => handleRate(idx, 'up')}
                             className="p-1.5 rounded-lg hover:bg-green-50 hover:text-green-600 text-slate/40 transition-colors"
-                            title={isFr ? 'Utile' : 'Helpful'}
+                            title={msg.french ? 'Utile' : 'Helpful'}
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
@@ -293,7 +322,7 @@ export default function Chatbot() {
                           <button
                             onClick={() => handleRate(idx, 'down')}
                             className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-slate/40 transition-colors"
-                            title={isFr ? 'Pas utile' : 'Not helpful'}
+                            title={msg.french ? 'Pas utile' : 'Not helpful'}
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018c.163 0 .326.02.485.06L17 4m-7 10v2a2 2 0 002 2h.095c.5 0 .905-.405.905-.905 0-.714.211-1.412.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5" />
@@ -326,9 +355,7 @@ export default function Chatbot() {
                     <div className="w-2 h-2 bg-royal rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
                     <div className="w-2 h-2 bg-royal rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
                   </div>
-                  <span className="text-sm text-slate font-medium ml-1">
-                    {isFr ? 'Analyse en cours...' : 'Analyzing...'}
-                  </span>
+                  <WaitingWord />
                 </div>
               </div>
             )}
