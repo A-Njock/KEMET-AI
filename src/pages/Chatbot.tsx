@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Header from '../components/Header';
+import EmberRim from '../components/EmberRim';
 import { useTranslation } from 'react-i18next';
 import { chatbot, submitFeedback } from '../lib/api';
 import { usePageMeta } from '../lib/seo';
@@ -152,6 +153,7 @@ export default function Chatbot() {
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const waitingRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -227,6 +229,7 @@ export default function Chatbot() {
   return (
     <div className="min-h-screen bg-ivory font-sans flex flex-col">
       <Header simple={true} chatMode={true} />
+      <EmberRim target={waitingRef} active={loading} />
 
       <main className="flex-1 flex flex-col max-w-5xl w-full mx-auto pt-16 sm:pt-20 pb-4 px-3 sm:px-4">
 
@@ -358,7 +361,10 @@ export default function Chatbot() {
                 <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#DDE2EE] flex items-center justify-center">
                   <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain animate-pulse" />
                 </div>
-                <div className="bg-white border border-[#DDE2EE] rounded-2xl px-5 py-4 shadow-card flex items-center gap-2">
+                <div
+                  ref={waitingRef}
+                  className="bg-[#f8f7f4] border border-[#DDE2EE] rounded-full ml-2 px-8 h-16 min-w-[260px] shadow-card flex items-center justify-center gap-2"
+                >
                   <div className="flex space-x-1">
                     <div className="w-2 h-2 bg-royal rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
                     <div className="w-2 h-2 bg-royal rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
