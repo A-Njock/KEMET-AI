@@ -8,7 +8,6 @@ import { usePageMeta } from '../lib/seo';
 import { whatsapp } from '../lib/contact';
 import { sendInterest } from '../lib/signup';
 import { TOOLS, isExternal, type Tool } from '../landing/tools';
-import { CARD, PILL } from './SolutionsOffers';
 
 // Produits: GANP's two tools side by side, as on the landing page's hover cards but larger. Hovering (or tapping,
 // or arrowing to) a tile switches the product sheet under them: what the tool does, for whom, and how to get it. The panel is never empty: Anndal shows first, and the last tool chosen stays.
@@ -90,13 +89,16 @@ export default function Outils() {
                     <span className="text-[11px] sm:text-[12px] tracking-[0.18em] uppercase text-[#8C2F45]">
                       {t.status === 'live' ? (isFr ? 'En ligne' : 'Live') : isFr ? 'Bientôt' : 'Coming soon'}
                     </span>
+                    {/* One logo box, sized for the largest logo, so every tile has the same height (a bigger logo must not make its tile taller) */}
                     {t.logo && (
-                      <img
-                        src={t.logoLight ?? t.logo}
-                        alt={t.name}
-                        className={`mt-4 sm:mt-6 h-12 sm:h-16 lg:h-20 w-auto origin-left transition-opacity duration-300 ${on ? '' : 'opacity-60'}`}
-                        style={t.logoScale ? { transform: `scale(${t.logoScale})`, transformOrigin: 'left top', marginBottom: `${(t.logoScale - 1) * 5 + 1}rem` /* the growth, plus the tagline's own gap (the two margins collapse) */ } : undefined}
-                      />
+                      <span className="mt-4 sm:mt-6 block h-[3.9rem] sm:h-[5.2rem] lg:h-[6.5rem]">
+                        <img
+                          src={t.logoLight ?? t.logo}
+                          alt={t.name}
+                          className={`h-12 sm:h-16 lg:h-20 w-auto transition-opacity duration-300 ${on ? '' : 'opacity-60'}`}
+                          style={t.logoScale ? { transform: `scale(${t.logoScale})`, transformOrigin: 'left top' } : undefined}
+                        />
+                      </span>
                     )}
                     <span className="hidden sm:block mt-4 font-display italic text-[#8C2F45] text-[21px] leading-tight">{t.tagline[lang]}</span>
                   </span>
@@ -148,30 +150,22 @@ export default function Outils() {
           </section>
           </div>
 
-          {/* A custom tool */}
-          <div className={`${CARD} mt-24 sm:mt-32 p-8 sm:p-12 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8`}>
-            <div>
-              <h2 className="leading-[1.05]">
-                <span className="block font-medium tracking-[-0.035em] text-[28px] sm:text-[38px]">
-                  {isFr ? 'Un outil pour votre métier ?' : 'A tool for your trade?'}
-                </span>
-                <span className="block font-display italic text-[#8C2F45] text-[26px] sm:text-[34px] mt-1">
-                  {isFr ? 'Nous le construisons avec vous' : 'We build it with you'}
-                </span>
-              </h2>
-              <p className="mt-5 text-[15px] sm:text-[16px] leading-relaxed text-[#0C1B4A]/70 max-w-xl">
-                {isFr
-                  ? 'Un outil IA adapté à votre métier, à vos données et à vos équipes. Sur devis.'
-                  : 'An AI tool built around your trade, your data and your teams. Quoted per project.'}
-              </p>
-            </div>
+          {/* A custom tool: a quiet closing line, not a third product */}
+          <div className="mt-8 sm:mt-10 border-t border-[#0C1B4A]/10 pt-6 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-4">
+            <p className="text-[15px] sm:text-[16px] text-[#0C1B4A]">
+              {isFr ? 'Un outil pour votre métier ?' : 'A tool for your trade?'}{' '}
+              <span className="font-display italic text-[#8C2F45] text-[20px]">
+                {isFr ? 'Nous le construisons avec vous.' : 'We build it with you.'}
+              </span>
+            </p>
             <a
               href={whatsapp(isFr ? 'Bonjour, je souhaite un outil IA sur mesure.' : 'Hello, I would like a custom AI tool.')}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${PILL} shrink-0 self-start lg:self-auto`}
+              className="group shrink-0 self-start inline-flex items-center gap-3 text-[15px] font-medium text-[#0C1B4A] border-b border-[#0C1B4A]/25 pb-1 hover:border-[#8C2F45] transition-colors"
             >
-              {isFr ? 'Parler à un expert' : 'Talk to an expert'}
+              {isFr ? 'Parler à un expert' : 'Talk to an expert'}{' '}
+              <span className="text-[#8C2F45] transition-transform duration-300 group-hover:translate-x-1">⟶</span>
             </a>
           </div>
         </div>

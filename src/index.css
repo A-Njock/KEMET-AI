@@ -470,3 +470,6 @@ body::before {
     animation: none;
   }
 }
+
+/* Ingénierie IA on laptops and larger: the page snaps from one screen to the next (set by the page itself) */
+html.snap-screens { scroll-snap-type: y mandatory; }
