@@ -5,6 +5,7 @@ import { chatbot, submitFeedback } from '../lib/api';
 import { usePageMeta } from '../lib/seo';
 
 interface Source {
+  num?: number;
   article: string;
   law: string;
   citation: string;
@@ -227,7 +228,7 @@ export default function Chatbot() {
     <div className="min-h-screen bg-ivory font-sans flex flex-col">
       <Header simple={true} chatMode={true} />
 
-      <main className="flex-1 flex flex-col max-w-4xl w-full mx-auto pt-16 sm:pt-20 pb-4 px-3 sm:px-4">
+      <main className="flex-1 flex flex-col max-w-5xl w-full mx-auto pt-16 sm:pt-20 pb-4 px-3 sm:px-4">
 
         {/* Messages area */}
         <div className="flex-1 overflow-y-auto py-4 sm:py-8">
@@ -262,7 +263,7 @@ export default function Chatbot() {
                   </div>
                 )}
 
-                <div className="flex flex-col gap-2 max-w-[85vw] sm:max-w-xl">
+                <div className={`flex flex-col gap-2 min-w-0 max-w-[85vw] ${msg.role === 'assistant' ? 'sm:max-w-3xl' : 'sm:max-w-xl'}`}>
                   <div
                     className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-relaxed ${
                       msg.role === 'assistant'
@@ -271,7 +272,10 @@ export default function Chatbot() {
                     }`}
                   >
                     {/* Rendered content */}
-                    <div className="prose-sm">
+                    <div
+                      className={msg.role === 'assistant' ? 'prose-sm sm:text-justify hyphens-auto' : 'prose-sm'}
+                      lang={msg.role === 'assistant' ? (msg.french ? 'fr' : 'en') : undefined}
+                    >
                       {msg.role === 'assistant'
                         ? renderMarkdown(msg.content)
                         : <p>{msg.content}</p>
@@ -289,7 +293,7 @@ export default function Chatbot() {
                             <div key={i} className="flex flex-col px-3 py-2 bg-ivory rounded-lg border border-[#DDE2EE]">
                               <div className="flex items-center gap-2 mb-0.5">
                                 <span className="w-4 h-4 rounded-full bg-royal-pale flex items-center justify-center text-[11px] font-bold text-royal border border-royal/20">
-                                  {i + 1}
+                                  {source.num ?? i + 1}
                                 </span>
                                 <span className="text-sm font-semibold text-navy">{source.article}</span>
                               </div>
