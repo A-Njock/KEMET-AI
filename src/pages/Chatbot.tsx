@@ -508,8 +508,8 @@ export default function Chatbot() {
           </div>
         </div>
 
-        {/* Input */}
-        <div className="pb-6">
+        {/* Input: stays at the bottom of the window while the answers scroll */}
+        <div className="sticky bottom-0 z-30 pb-6 pt-3 bg-gradient-to-t from-ivory from-80% to-transparent">
           <p className="text-xs text-center text-slate/60 mb-3 max-w-lg mx-auto">
             <span className="font-semibold text-red-700">{t('disclaimer_text').split(':')[0].trim()}</span>
             {t('disclaimer_text').slice(t('disclaimer_text').split(':')[0].trimEnd().length)}
