@@ -1,4 +1,4 @@
-function getBackendUrl(): string {
+export function getBackendUrl(): string {
   const env = import.meta.env.VITE_RAG_BACKEND_URL;
   return (!env || env === 'proxy' || env === '') ? '' : env;
 }
@@ -9,7 +9,7 @@ export async function chatbot(
   conversationHistory: Array<{ role: string; content: string }> = [],
   language: string = 'fr',
   length: 'short' | 'full' = 'full'
-): Promise<{ answer: string; sources: any[] }> {
+): Promise<{ answer: string; sources: any[]; sponsors: any[] }> {
   try {
     const backendUrl = getBackendUrl();
     const queryUrl = backendUrl ? `${backendUrl}/query` : '/query';
@@ -32,7 +32,7 @@ export async function chatbot(
     }
 
     const data = await response.json();
-    return { answer: data.answer || 'Erreur: aucune réponse du serveur.', sources: data.sources || [] };
+    return { answer: data.answer || 'Erreur: aucune réponse du serveur.', sources: data.sources || [], sponsors: data.sponsors || [] };
   } catch (error) {
     console.error('Error calling RAG backend:', error);
     const msg = error instanceof Error ? error.message : String(error);
@@ -40,9 +40,25 @@ export async function chatbot(
       return { answer: language === 'en'
         ? 'Connection error. Please check that the server is online.'
         : 'Erreur de connexion au serveur. Veuillez vérifier que le serveur est en ligne.',
-        sources: [] };
+        sources: [], sponsors: [] };
     }
-    return { answer: `Erreur: ${msg}`, sources: [] };
+    return { answer: `Erreur: ${msg}`, sources: [], sponsors: [] };
+  }
+}
+
+// What the owner set in the brain's admin/settings.ini (the site keeps its own defaults when this fails)
+export interface SiteConfig {
+  chat: { default_length: 'short' | 'full'; practice_link: boolean; suggested_fr: string[]; suggested_en: string[] };
+  sponsors: { enabled: boolean; rotate_seconds: number; every_n_answers: number; hide_after_seconds: number };
+}
+
+export async function getConfig(): Promise<SiteConfig | null> {
+  try {
+    const backendUrl = getBackendUrl();
+    const response = await fetch(backendUrl ? `${backendUrl}/config` : '/config');
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
   }
 }
 

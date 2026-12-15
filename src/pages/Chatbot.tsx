@@ -1,8 +1,11 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
-import { chatbot, submitFeedback } from '../lib/api';
+import { chatbot, submitFeedback, getConfig, getBackendUrl, type SiteConfig } from '../lib/api';
+
+// three.js loads only when a recommendation is shown
+const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'));
 import { usePageMeta } from '../lib/seo';
 
 interface Source {
@@ -20,6 +23,8 @@ interface Message {
   rated?: 'up' | 'down'; // locked once voted
   french?: boolean;       // the labels under an answer follow the question's language
   brief?: boolean;        // the answer was asked in its short form
+  sponsors?: any[];       // recommended professionals sent with the answer
+  showBand?: boolean;     // whether this answer carries the band (every Nth answer)
 }
 
 // Our waiting words go round in a fixed pattern: our four names keep their places,
@@ -200,6 +205,14 @@ export default function Chatbot() {
   const [loading, setLoading] = useState(false);
   // Short or detailed answers: the choice stays on this device
   const [brief, setBrief] = useState(() => localStorage.getItem('anndal.brief') === '1');
+  // The owner's settings from the brain (admin/settings.ini); the site keeps its own defaults when they are not there
+  const [config, setConfig] = useState<SiteConfig | null>(null);
+  useEffect(() => {
+    getConfig().then((c) => {
+      setConfig(c);
+      if (c && localStorage.getItem('anndal.brief') === null) setBrief(c.chat.default_length === 'short');
+    });
+  }, []);
   const chooseLength = (short: boolean) => { setBrief(short); localStorage.setItem('anndal.brief', short ? '1' : '0'); };
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -277,6 +290,10 @@ export default function Chatbot() {
       const history = newMessages.map(m => ({ role: m.role, content: m.content }));
       const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full');
       const showRating = shouldShowRating(newMessages);
+      // the band goes under every Nth answer that rests on sources (the owner sets N)
+      const withSources = newMessages.filter(m => m.role === 'assistant' && m.sources?.length).length + 1;
+      const every = config?.sponsors.every_n_answers ?? 1;
+      const showBand = (config?.sponsors.enabled ?? true) && result.sources.length > 0 && withSources % every === 0;
       setMessages([...newMessages, {
         role: 'assistant',
         content: result.answer,
@@ -284,6 +301,8 @@ export default function Chatbot() {
         showRating,
         french,
         brief,
+        sponsors: result.sponsors,
+        showBand,
       }]);
     } catch {
       setMessages([...newMessages, {
@@ -357,7 +376,9 @@ export default function Chatbot() {
               <p className="text-slate text-base sm:text-lg max-w-md mx-auto">{t('chatbot_start')}</p>
 
               <div className="mt-6 sm:mt-10 flex flex-wrap justify-center gap-2 sm:gap-3 max-w-lg mx-auto px-1">
-                {(isFr ? suggestedFr : suggestedEn).map((q) => (
+                {((isFr ? config?.chat.suggested_fr : config?.chat.suggested_en)?.length
+                  ? (isFr ? config!.chat.suggested_fr : config!.chat.suggested_en)
+                  : (isFr ? suggestedFr : suggestedEn)).map((q) => (
                   <button
                     key={q}
                     onClick={() => setInput(q)}
@@ -424,7 +445,19 @@ export default function Chatbot() {
                     )}
                   </div>
 
-                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.sources && msg.sources.length > 0 && (
+                  {msg.role === 'assistant' && idx === messages.length - 1 && !loading && msg.showBand && msg.sponsors && msg.sponsors.length > 0 && (
+                    <Suspense fallback={null}>
+                      <SponsorBand
+                        sponsors={msg.sponsors}
+                        rotateSeconds={config?.sponsors.rotate_seconds ?? 12}
+                        hideAfterSeconds={config?.sponsors.hide_after_seconds ?? 0}
+                        french={!!msg.french}
+                        photoBase={getBackendUrl()}
+                      />
+                    </Suspense>
+                  )}
+
+                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.sources && msg.sources.length > 0 && config?.chat.practice_link !== false && (
                     <button
                       onClick={() => send(msg.french ? 'Testez-moi sur cette réponse' : 'Test me on this answer')}
                       className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
