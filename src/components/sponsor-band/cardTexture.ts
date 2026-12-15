@@ -9,6 +9,7 @@ export interface BandSponsor {
   website: string;
   photo: string;
   tagline: string;
+  placeholder?: boolean;      // an empty slot, shown until the owner lists real companies
 }
 
 const W = 640;
@@ -39,7 +40,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max
 }
 
 function paint(ctx: CanvasRenderingContext2D, s: BandSponsor, image: HTMLImageElement | null) {
-  const [a, b] = pick(s.name);
+  const [a, b] = pick(s.name + s.category);
   if (image) {
     const k = Math.max(W / image.width, H / image.height);
     ctx.drawImage(image, (W - image.width * k) / 2, (H - image.height * k) / 2, image.width * k, image.height * k);
@@ -52,7 +53,7 @@ function paint(ctx: CanvasRenderingContext2D, s: BandSponsor, image: HTMLImageEl
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
     ctx.font = '700 230px Inter, system-ui, sans-serif';
     ctx.textAlign = 'right';
-    ctx.fillText(s.name.replace(/[^\p{L}]/gu, '').slice(0, 2).toUpperCase(), W - 26, 250);
+    if (!s.placeholder) ctx.fillText(s.name.replace(/[^\p{L}]/gu, '').slice(0, 2).toUpperCase(), W - 26, 250);
     ctx.textAlign = 'left';
   }
   const shade = ctx.createLinearGradient(0, H * 0.35, 0, H);

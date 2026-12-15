@@ -19,19 +19,20 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
   const canvas = useRef<HTMLCanvasElement>(null);
   const band = useRef<Band | null>(null);
   const [spot, setSpot] = useState<{ i: number; held: boolean }>({ i: 0, held: false });
+  const [open, setOpen] = useState(false);          // the band only appears when the reader asks for it
   const [visible, setVisible] = useState(true);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [cheer, setCheer] = useState(false);          // the figure hops while the pointer is over "Appeler"
   const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    if (!hideAfterSeconds) return;
+    if (!open || !hideAfterSeconds) return;
     const timer = setTimeout(() => setVisible(false), hideAfterSeconds * 1000);
     return () => clearTimeout(timer);
-  }, [hideAfterSeconds]);
+  }, [open, hideAfterSeconds]);
 
   useEffect(() => {
-    if (!visible || !stage.current || !canvas.current || sponsors.length === 0) return;
+    if (!open || !visible || !stage.current || !canvas.current || sponsors.length === 0) return;
     try {
       band.current = createBand(stage.current, canvas.current, {
         sponsors,
@@ -44,25 +45,42 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
       setSceneFailed(true);                      // no WebGL: the written details still show
     }
     return () => { band.current?.destroy(); band.current = null; };
-  }, [visible, sponsors, rotateSeconds, photoBase]);
+  }, [open, visible, sponsors, rotateSeconds, photoBase]);
 
   if (!visible || sponsors.length === 0) return null;
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="self-start pl-1 text-left text-[13px] text-slate/70 hover:text-[#622504] animate-fade-in"
+        style={{ animationDelay: '1.2s', animationFillMode: 'backwards' }}
+      >
+        {french ? 'Besoin d’un professionnel pour ce dossier ? ' : 'Need a professional for this matter? '}
+        <span className="text-[#AC571C] underline underline-offset-2">{french ? 'Voir les professionnels recommandés' : 'See recommended professionals'}</span>
+      </button>
+    );
+  }
   const s = sponsors[spot.i % sponsors.length];
 
   return (
     <aside
       aria-label={french ? 'Annonce : professionnel recommandé' : 'Advertisement: recommended professional'}
-      className="rounded-xl border border-[#622504]/[0.07] bg-[#FCFAF7]/70 overflow-hidden opacity-80 hover:opacity-100 transition-opacity duration-500 animate-fade-in"
+      className="relative mt-3 rounded-xl border border-[#622504]/10 bg-[#F3ECE1] shadow-sm overflow-hidden opacity-90 hover:opacity-100 transition-opacity duration-500 animate-fade-in"
       style={{ animationDelay: '1.5s', animationFillMode: 'backwards' }}
     >
-      <div key={s.name} className="flex items-center gap-2 px-3 pt-2 text-[12px] leading-tight text-slate/70 animate-fade-in">
+      <div key={s.name + s.category} className="flex items-center gap-2 px-3 py-1.5 bg-[#EADFCF]/70 text-[12px] leading-tight text-slate/80 animate-fade-in">
         <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-slate/50">{french ? 'Annonce' : 'Ad'}</span>
         <span className="min-w-0 truncate">
-          <span className="font-medium text-[#622504]/90">{s.name}</span>
-          {s.category && <span> · {s.category}</span>}
-          {(s.address || s.phone) && <span className="hidden sm:inline"> · {[s.address, s.phone].filter(Boolean).join(' · ')}</span>}
+          {s.placeholder ? (
+            <span className="font-medium text-[#622504]/80">{french ? 'Espace réservé aux professionnels recommandés' : 'Space for recommended professionals'}</span>
+          ) : (
+            <span className="font-medium text-[#622504]/90">{s.name}</span>
+          )}
+          {!s.placeholder && s.category && <span> · {s.category}</span>}
+          {!s.placeholder && (s.address || s.phone) && <span className="hidden sm:inline"> · {[s.address, s.phone].filter(Boolean).join(' · ')}</span>}
         </span>
         <span className="ml-auto flex shrink-0 gap-3">
+          <button onClick={() => setOpen(false)} className="text-slate/50 hover:text-[#622504]" aria-label={french ? 'Masquer' : 'Hide'}>×</button>
           {s.tel && (
             <a
               href={`tel:${s.tel}`}

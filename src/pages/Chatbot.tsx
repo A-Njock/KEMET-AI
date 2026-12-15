@@ -5,6 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { chatbot, submitFeedback, getConfig, getBackendUrl, type SiteConfig } from '../lib/api';
 
 // three.js loads only when a recommendation is shown
+/** Until the owner lists real companies the band shows empty slots, with no names. */
+const slots = (french: boolean) =>
+  (french ? ['Avocats', 'Notaires', 'Huissiers'] : ['Lawyers', 'Notaries', 'Bailiffs']).map((category) => ({
+    name: french ? 'Votre annonce ici' : 'Your ad here', category, address: '', phone: '', tel: '', website: '', photo: '', tagline: '', placeholder: true,
+  }));
+const OPEN_SLOTS = { fr: slots(true), en: slots(false) };   // built once so the band is not rebuilt on every render
+const openSlots = (french: boolean) => (french ? OPEN_SLOTS.fr : OPEN_SLOTS.en);
 const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'));
 import { usePageMeta } from '../lib/seo';
 
@@ -445,10 +452,10 @@ export default function Chatbot() {
                     )}
                   </div>
 
-                  {msg.role === 'assistant' && idx === messages.length - 1 && !loading && msg.showBand && msg.sponsors && msg.sponsors.length > 0 && (
+                  {msg.role === 'assistant' && idx === messages.length - 1 && !loading && msg.showBand && (
                     <Suspense fallback={null}>
                       <SponsorBand
-                        sponsors={msg.sponsors}
+                        sponsors={msg.sponsors && msg.sponsors.length > 0 ? msg.sponsors : openSlots(!!msg.french)}
                         rotateSeconds={config?.sponsors.rotate_seconds ?? 12}
                         hideAfterSeconds={config?.sponsors.hide_after_seconds ?? 0}
                         french={!!msg.french}
