@@ -80,7 +80,7 @@ export default function ChatSidebar(props: Props) {
       <div className="lg:hidden fixed inset-0 z-[55] bg-[#2A1003]/25 backdrop-blur-[2px]" onClick={onToggle} aria-hidden="true" />
       <aside
         aria-label="Conversations"
-        className={`fixed left-2 top-2 bottom-2 lg:left-5 lg:top-28 lg:bottom-auto lg:max-h-[calc(100vh-8.5rem)] z-[60] lg:z-40 w-[17rem] flex flex-col rounded-3xl overflow-hidden animate-fade-in ${GLASS} max-lg:bg-[#FCFAF7]`}
+        className={`fixed left-2 top-2 bottom-2 lg:left-5 lg:top-auto lg:bottom-5 lg:min-h-[24rem] lg:max-h-[calc(100vh-8.5rem)] z-[60] lg:z-40 w-[17rem] flex flex-col rounded-3xl overflow-hidden animate-fade-in ${GLASS} max-lg:bg-[#FCFAF7]`}
       >
         <div className="flex items-center justify-between pl-5 pr-3 pt-4 pb-2">
           <p className="font-display text-xl font-semibold text-[#622504]">Conversations</p>
@@ -103,7 +103,7 @@ export default function ChatSidebar(props: Props) {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto no-scrollbar px-3 pb-3 lg:min-h-[7rem]">
+        <div className="flex-1 overflow-y-auto no-scrollbar px-3 pb-3">
           {chats.length === 0 && (
             <p className="px-2 pt-6 text-center text-sm text-slate/70 leading-relaxed">
               {french ? 'Vos questions apparaîtront ici.' : 'Your questions will appear here.'}
