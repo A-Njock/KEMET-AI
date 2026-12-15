@@ -12,19 +12,20 @@ export async function chatbot(
 ): Promise<{ answer: string; sources: any[]; sponsors: any[] }> {
   try {
     const backendUrl = getBackendUrl();
-    const queryUrl = backendUrl ? `${backendUrl}/query` : '/query';
-
-    const response = await fetch(queryUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        question: query,
-        history: conversationHistory,
-        top_k: 5,
-        language,
-        length,
-      }),
+    const body = JSON.stringify({
+      question: query,
+      history: conversationHistory,
+      top_k: 5,
+      language,
+      length,
     });
+    const post = (path: string) =>
+      fetch(`${backendUrl}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+
+    // /answer keeps the connection busy while a long answer is made; a phone drops a silent request after
+    // about a minute ("Load failed"). A brain without /answer still serves /query.
+    let response = await post('/answer');
+    if (response.status === 404 || response.status === 405) response = await post('/query');
 
     if (!response.ok) {
       const errorText = await response.text();
@@ -32,11 +33,12 @@ export async function chatbot(
     }
 
     const data = await response.json();
+    if (data.detail && !data.answer) throw new Error(`Backend error: ${data.detail}`);
     return { answer: data.answer || 'Erreur: aucune réponse du serveur.', sources: data.sources || [], sponsors: data.sponsors || [] };
   } catch (error) {
     console.error('Error calling RAG backend:', error);
     const msg = error instanceof Error ? error.message : String(error);
-    if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+    if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed')) {
       return { answer: language === 'en'
         ? 'Connection error. Please check that the server is online.'
         : 'Erreur de connexion au serveur. Veuillez vérifier que le serveur est en ligne.',

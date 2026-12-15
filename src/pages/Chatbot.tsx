@@ -452,6 +452,15 @@ export default function Chatbot() {
                     )}
                   </div>
 
+                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.sources && msg.sources.length > 0 && config?.chat.practice_link !== false && (
+                    <button
+                      onClick={() => send(msg.french ? 'Testez-moi sur cette réponse' : 'Test me on this answer')}
+                      className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
+                    >
+                      {msg.french ? 'Testez-vous sur cette réponse' : 'Test yourself on this answer'}
+                    </button>
+                  )}
+
                   {msg.role === 'assistant' && idx === messages.length - 1 && !loading && msg.showBand && (
                     <Suspense fallback={null}>
                       <SponsorBand
@@ -462,15 +471,6 @@ export default function Chatbot() {
                         photoBase={getBackendUrl()}
                       />
                     </Suspense>
-                  )}
-
-                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.sources && msg.sources.length > 0 && config?.chat.practice_link !== false && (
-                    <button
-                      onClick={() => send(msg.french ? 'Testez-moi sur cette réponse' : 'Test me on this answer')}
-                      className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
-                    >
-                      {msg.french ? 'Testez-vous sur cette réponse' : 'Test yourself on this answer'}
-                    </button>
                   )}
 
                   {/* Rating prompt — shown on selected assistant messages */}
