@@ -7,7 +7,8 @@ function getBackendUrl(): string {
 export async function chatbot(
   query: string,
   conversationHistory: Array<{ role: string; content: string }> = [],
-  language: string = 'fr'
+  language: string = 'fr',
+  length: 'short' | 'full' = 'full'
 ): Promise<{ answer: string; sources: any[] }> {
   try {
     const backendUrl = getBackendUrl();
@@ -21,6 +22,7 @@ export async function chatbot(
         history: conversationHistory,
         top_k: 5,
         language,
+        length,
       }),
     });
 

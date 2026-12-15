@@ -19,15 +19,25 @@ interface Message {
   showRating?: boolean;   // whether to display the thumbs prompt
   rated?: 'up' | 'down'; // locked once voted
   french?: boolean;       // the labels under an answer follow the question's language
+  brief?: boolean;        // the answer was asked in its short form
 }
 
-// Our waiting words. We always start with the first and go round in this order.
-// Our own words come first, always in this order, then the others
-const WAITING_WORDS = [
-  'atanganaing', 'njocking', 'pierreing', 'guying', 'ganping', 'anndaling', 'diwasaing',
-  'launching', 'digging', 'reading', 'pondering', 'sifting', 'untangling', 'connecting',
-  'cross-checking', 'weighing', 'distilling', 'polishing',
+// Our waiting words go round in a fixed pattern: our four names keep their places,
+// and each null takes the next of the other words.
+const WAITING_PATTERN = [null, 'atanganaing', null, 'njocking', null, 'pierreing', null, 'guying', null, null];
+const OTHER_WORDS = [
+  'ganping', 'anndaling', 'diwasaing', 'launching', 'digging', 'reading', 'pondering', 'sifting',
+  'untangling', 'connecting', 'cross-checking', 'weighing', 'distilling', 'polishing',
 ];
+
+function waitingWord(step: number): string {
+  const slot = step % WAITING_PATTERN.length;
+  const named = WAITING_PATTERN[slot];
+  if (named) return named;
+  const free = (part: (string | null)[]) => part.filter((w) => w === null).length;
+  const turn = Math.floor(step / WAITING_PATTERN.length) * free(WAITING_PATTERN) + free(WAITING_PATTERN.slice(0, slot));
+  return OTHER_WORDS[turn % OTHER_WORDS.length];
+}
 
 function WaitingWord() {
   const [step, setStep] = useState(0);
@@ -36,7 +46,7 @@ function WaitingWord() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <span className="text-sm text-slate font-medium ml-1">{WAITING_WORDS[step % WAITING_WORDS.length]}...</span>
+    <span className="text-sm text-slate font-medium ml-1">{waitingWord(step)}...</span>
   );
 }
 
@@ -101,7 +111,7 @@ function renderMarkdown(text: string) {
     // Heading (# through ####)
     if (/^#{1,4}\s/.test(line)) {
       elements.push(
-        <p key={i} className="font-semibold text-navy mt-3 mb-1">
+        <p key={i} className="font-semibold text-[#622504] mt-4 mb-1">
           {inlineFormat(line.replace(/^#{1,4}\s/, ''))}
         </p>
       );
@@ -116,8 +126,20 @@ function renderMarkdown(text: string) {
       continue;
     }
 
-    // Normal paragraph
-    elements.push(<p key={i} className="mb-1">{inlineFormat(line)}</p>);
+    // The one deadline or amount the answer turns on
+    if (/^\*\*(À retenir|Key point)\s*:?\s*\*\*/i.test(line.trim())) {
+      elements.push(
+        <div key={i} className="my-3 rounded-xl border-l-4 border-[#EBA01C] bg-[#FFF6E5] px-4 py-3 text-[#622504]">
+          {inlineFormat(line.trim())}
+        </div>
+      );
+      i++;
+      continue;
+    }
+
+    // The first paragraph is the direct answer: a little larger, so it reads first
+    const isLead = elements.every(el => (el as any)?.props?.className === 'h-2');
+    elements.push(<p key={i} className={isLead ? 'mb-1 font-medium' : 'mb-1'}>{inlineFormat(line)}</p>);
     i++;
   }
 
@@ -176,6 +198,9 @@ export default function Chatbot() {
   const [panelOpen, setPanelOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  // Short or detailed answers: the choice stays on this device
+  const [brief, setBrief] = useState(() => localStorage.getItem('anndal.brief') === '1');
+  const chooseLength = (short: boolean) => { setBrief(short); localStorage.setItem('anndal.brief', short ? '1' : '0'); };
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -246,7 +271,7 @@ export default function Chatbot() {
 
     try {
       const history = newMessages.map(m => ({ role: m.role, content: m.content }));
-      const result = await chatbot(input.trim(), history, french ? 'fr' : 'en');
+      const result = await chatbot(input.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full');
       const showRating = shouldShowRating(newMessages);
       setMessages([...newMessages, {
         role: 'assistant',
@@ -254,6 +279,7 @@ export default function Chatbot() {
         sources: result.sources,
         showRating,
         french,
+        brief,
       }]);
     } catch {
       setMessages([...newMessages, {
@@ -264,6 +290,27 @@ export default function Chatbot() {
     } finally {
       setLoading(false);
       inputRef.current?.focus();
+    }
+  };
+
+  // Ask the same question again in the other length and put the new answer in place of the old one
+  const askOtherLength = async () => {
+    const last = messages[messages.length - 1];
+    const question = messages[messages.length - 2];
+    if (loading || !last || last.role !== 'assistant' || !question) return;
+    const short = !last.brief;
+    const before = messages.slice(0, -1);
+    setMessages(before);
+    setLoading(true);
+    const french = isFrenchText(question.content, isFr);
+    try {
+      const history = before.map(m => ({ role: m.role, content: m.content }));
+      const result = await chatbot(question.content, history, french ? 'fr' : 'en', short ? 'short' : 'full');
+      setMessages([...before, { role: 'assistant', content: result.answer, sources: result.sources, french, brief: short }]);
+    } catch {
+      setMessages([...before, last]);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -352,9 +399,9 @@ export default function Chatbot() {
                   </div>
                 )}
 
-                <div className={`flex flex-col gap-2 min-w-0 max-w-[85vw] ${msg.role === 'assistant' ? 'sm:max-w-3xl' : 'sm:max-w-xl'}`}>
+                <div className={`flex flex-col gap-2 min-w-0 max-w-[85vw] ${msg.role === 'assistant' ? 'sm:max-w-[44rem]' : 'sm:max-w-xl'}`}>
                   <div
-                    className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-relaxed ${
+                    className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] ${
                       msg.role === 'assistant'
                         ? `bg-white border border-[#DDE2EE] text-navy shadow-card ${idx === messages.length - 1 ? 'answer-rim answer-arrived' : ''}`
                         : 'bg-royal text-white'
@@ -362,7 +409,7 @@ export default function Chatbot() {
                   >
                     {/* Rendered content */}
                     <div
-                      className={msg.role === 'assistant' ? 'prose-sm sm:text-justify hyphens-auto' : 'prose-sm'}
+                      className={msg.role === 'assistant' ? 'prose-sm' : 'prose-sm'}
                       lang={msg.role === 'assistant' ? (msg.french ? 'fr' : 'en') : undefined}
                     >
                       {msg.role === 'assistant'
@@ -374,7 +421,7 @@ export default function Chatbot() {
                     {/* Legal sources */}
                     {msg.sources && msg.sources.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-[#DDE2EE]">
-                        <p className="text-xs font-bold text-royal uppercase tracking-widest mb-3">
+                        <p className="text-xs font-bold text-[#622504] uppercase tracking-widest mb-3">
                           {msg.french ? 'Sources juridiques' : 'Legal Sources'}
                         </p>
                         <div className="space-y-2">
@@ -393,6 +440,17 @@ export default function Chatbot() {
                       </div>
                     )}
                   </div>
+
+                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && (
+                    <button
+                      onClick={askOtherLength}
+                      className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
+                    >
+                      {msg.brief
+                        ? (msg.french ? 'Réponse détaillée' : 'Detailed answer')
+                        : (msg.french ? 'Version courte' : 'Short version')}
+                    </button>
+                  )}
 
                   {/* Rating prompt — shown on selected assistant messages */}
                   {msg.role === 'assistant' && msg.showRating && (
@@ -475,6 +533,21 @@ export default function Chatbot() {
             <span className="font-semibold text-red-700">{t('disclaimer_text').split(':')[0].trim()}</span>
             {t('disclaimer_text').slice(t('disclaimer_text').split(':')[0].trimEnd().length)}
           </p>
+          <div className="flex justify-center mb-2" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
+            <div className="inline-flex rounded-full border border-[#DDE2EE] bg-white p-0.5 text-[13px]">
+              {[true, false].map(short => (
+                <button
+                  key={String(short)}
+                  type="button"
+                  onClick={() => chooseLength(short)}
+                  aria-pressed={brief === short}
+                  className={`px-3 py-1 rounded-full transition-colors ${brief === short ? 'bg-[#622504] text-white' : 'text-slate/70 hover:text-[#622504]'}`}
+                >
+                  {short ? (isFr ? 'Réponse courte' : 'Short answer') : (isFr ? 'Détaillée' : 'Detailed')}
+                </button>
+              ))}
+            </div>
+          </div>
           <form onSubmit={handleSubmit} className="bg-white border border-[#DDE2EE] rounded-2xl shadow-card flex items-end p-2">
             <textarea
               ref={inputRef}
