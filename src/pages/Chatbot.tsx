@@ -293,27 +293,6 @@ export default function Chatbot() {
     }
   };
 
-  // Ask the same question again in the other length and put the new answer in place of the old one
-  const askOtherLength = async () => {
-    const last = messages[messages.length - 1];
-    const question = messages[messages.length - 2];
-    if (loading || !last || last.role !== 'assistant' || !question) return;
-    const short = !last.brief;
-    const before = messages.slice(0, -1);
-    setMessages(before);
-    setLoading(true);
-    const french = isFrenchText(question.content, isFr);
-    try {
-      const history = before.map(m => ({ role: m.role, content: m.content }));
-      const result = await chatbot(question.content, history, french ? 'fr' : 'en', short ? 'short' : 'full');
-      setMessages([...before, { role: 'assistant', content: result.answer, sources: result.sources, french, brief: short }]);
-    } catch {
-      setMessages([...before, last]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleRate = useCallback(async (msgIdx: number, rating: 'up' | 'down') => {
     setMessages(prev => prev.map((m, i) =>
       i === msgIdx ? { ...m, rated: rating } : m
@@ -403,7 +382,7 @@ export default function Chatbot() {
                   <div
                     className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] ${
                       msg.role === 'assistant'
-                        ? `bg-white border border-[#DDE2EE] text-navy shadow-card ${idx === messages.length - 1 ? 'answer-rim answer-arrived' : ''}`
+                        ? `bg-[#FCFAF7] border border-[#622504]/10 text-navy shadow-card ${idx === messages.length - 1 ? 'answer-rim answer-arrived' : ''}`
                         : 'bg-royal text-white'
                     }`}
                   >
@@ -440,17 +419,6 @@ export default function Chatbot() {
                       </div>
                     )}
                   </div>
-
-                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && (
-                    <button
-                      onClick={askOtherLength}
-                      className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
-                    >
-                      {msg.brief
-                        ? (msg.french ? 'Réponse détaillée' : 'Detailed answer')
-                        : (msg.french ? 'Version courte' : 'Short version')}
-                    </button>
-                  )}
 
                   {/* Rating prompt — shown on selected assistant messages */}
                   {msg.role === 'assistant' && msg.showRating && (
@@ -533,22 +501,8 @@ export default function Chatbot() {
             <span className="font-semibold text-red-700">{t('disclaimer_text').split(':')[0].trim()}</span>
             {t('disclaimer_text').slice(t('disclaimer_text').split(':')[0].trimEnd().length)}
           </p>
-          <div className="flex justify-center mb-2" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
-            <div className="inline-flex rounded-full border border-[#DDE2EE] bg-white p-0.5 text-[13px]">
-              {[true, false].map(short => (
-                <button
-                  key={String(short)}
-                  type="button"
-                  onClick={() => chooseLength(short)}
-                  aria-pressed={brief === short}
-                  className={`px-3 py-1 rounded-full transition-colors ${brief === short ? 'bg-[#622504] text-white' : 'text-slate/70 hover:text-[#622504]'}`}
-                >
-                  {short ? (isFr ? 'Réponse courte' : 'Short answer') : (isFr ? 'Détaillée' : 'Detailed')}
-                </button>
-              ))}
-            </div>
-          </div>
-          <form onSubmit={handleSubmit} className="bg-white border border-[#DDE2EE] rounded-2xl shadow-card flex items-end p-2">
+          <form onSubmit={handleSubmit} className="bg-white border border-[#DDE2EE] rounded-2xl shadow-card flex flex-col p-2">
+            <div className="flex items-end">
             <textarea
               ref={inputRef}
               value={input}
@@ -584,6 +538,22 @@ export default function Chatbot() {
                 </svg>
               )}
             </button>
+            </div>
+            <div className="flex px-2 pb-1 pt-0.5" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
+              <div className="inline-flex rounded-md border border-[#DDE2EE] bg-[#F6F7FB] p-0.5 text-[13px]">
+                {[true, false].map(short => (
+                  <button
+                    key={String(short)}
+                    type="button"
+                    onClick={() => chooseLength(short)}
+                    aria-pressed={brief === short}
+                    className={`px-3 py-1 rounded-[5px] transition-colors ${brief === short ? 'bg-royal/80 text-white font-semibold' : 'text-slate/70 hover:text-[#622504]'}`}
+                  >
+                    {short ? (isFr ? 'Réponse courte' : 'Short answer') : (isFr ? 'Détaillée' : 'Detailed')}
+                  </button>
+                ))}
+              </div>
+            </div>
           </form>
         </div>
       </main>

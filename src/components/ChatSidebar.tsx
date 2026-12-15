@@ -94,9 +94,9 @@ export default function ChatSidebar(props: Props) {
             type="button"
             onClick={onNew}
             disabled={busy}
-            className="group w-full flex items-center gap-3 pl-1.5 pr-4 py-1.5 rounded-full bg-royal/80 text-sm font-semibold text-white hover:bg-royal hover:shadow-[0_8px_20px_-12px_rgba(184,137,42,0.8)] transition-all disabled:opacity-40"
+            className="group w-full flex items-center gap-3 pl-1 pr-4 py-1 rounded-full bg-royal/80 text-sm font-semibold text-white hover:bg-royal hover:shadow-[0_8px_20px_-12px_rgba(184,137,42,0.8)] transition-all disabled:opacity-40"
           >
-            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/90 text-royal transition-transform group-hover:rotate-90">
+            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/90 text-royal transition-transform group-hover:rotate-90">
               {icon(NEW_ICON, 'w-4 h-4')}
             </span>
             {newLabel}
