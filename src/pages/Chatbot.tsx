@@ -258,11 +258,15 @@ export default function Chatbot() {
     startNew();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || loading) return;
+    return send(input);
+  };
 
-    const userMessage: Message = { role: 'user', content: input.trim() };
+  const send = async (text: string) => {
+    if (!text.trim() || loading) return;
+
+    const userMessage: Message = { role: 'user', content: text.trim() };
     const newMessages = [...messages, userMessage];
     setMessages(newMessages);
     setInput('');
@@ -271,7 +275,7 @@ export default function Chatbot() {
 
     try {
       const history = newMessages.map(m => ({ role: m.role, content: m.content }));
-      const result = await chatbot(input.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full');
+      const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full');
       const showRating = shouldShowRating(newMessages);
       setMessages([...newMessages, {
         role: 'assistant',
@@ -419,6 +423,15 @@ export default function Chatbot() {
                       </div>
                     )}
                   </div>
+
+                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.sources && msg.sources.length > 0 && (
+                    <button
+                      onClick={() => send(msg.french ? 'Testez-moi sur cette réponse' : 'Test me on this answer')}
+                      className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
+                    >
+                      {msg.french ? 'Testez-vous sur cette réponse' : 'Test yourself on this answer'}
+                    </button>
+                  )}
 
                   {/* Rating prompt — shown on selected assistant messages */}
                   {msg.role === 'assistant' && msg.showRating && (
