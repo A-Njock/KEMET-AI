@@ -469,8 +469,8 @@ export default function AIEngineering() {
   }, [snap]);
   useScreenPager(snap);
 
-  const sectionTitle = 'block font-medium tracking-[-0.035em] text-[30px] sm:text-[42px]';
-  const sectionLine = 'block font-display italic text-[#8C2F45] text-[30px] sm:text-[44px] mt-1';
+  const sectionTitle = 'page-title';
+  const sectionLine = 'page-title-line';
 
   return (
     <div ref={ref} className="min-h-screen bg-[#F4F1EA] text-[#0C1B4A] font-sans flex flex-col">
@@ -485,10 +485,10 @@ export default function AIEngineering() {
               (main already has 10rem of top padding, hence the scroll margin that puts its snap point at the top) */}
           <div className="lg:min-h-[calc(100vh-10rem)] snap-start scroll-mt-40">
           <h1 className="reveal leading-[1.05]">
-            <span className="block font-medium tracking-[-0.035em] text-[34px] sm:text-[46px] lg:text-[56px] 2xl:text-[64px]">
+            <span className="page-title">
               {isFr ? 'Du prototype à la production' : 'From prototype to production'}
             </span>
-            <span className="block font-display italic text-[#8C2F45] text-[36px] sm:text-[50px] lg:text-[60px] 2xl:text-[68px] mt-1">
+            <span className="page-title-line">
               {isFr ? 'Mesurée avant d’être livrée' : 'Measured before it ships'}
             </span>
           </h1>

@@ -73,8 +73,8 @@ export default function SolutionsAgents({ isFr }: { isFr: boolean }) {
           04 / 05
         </p>
         <h2 id="agents-title" className="reveal leading-[1.05]">
-          <span className="block font-medium tracking-[-0.035em] text-[38px] sm:text-[56px]">{isFr ? 'Nos Agents IA' : 'Our AI agents'}</span>
-          <span className="block font-display italic text-[#8C2F45] text-[40px] sm:text-[60px] mt-1">
+          <span className="page-title">{isFr ? 'Nos Agents IA' : 'Our AI agents'}</span>
+          <span className="page-title-line">
             {isFr ? 'Prêts pour votre entreprise' : 'Ready for your business'}
           </span>
         </h2>

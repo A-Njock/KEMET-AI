@@ -69,10 +69,10 @@ export default function SolutionsOffers({ isFr }: { isFr: boolean }) {
           05 / 05
         </p>
         <h2 id="offres-title" className="reveal leading-[1.05]">
-          <span className="block font-medium tracking-[-0.035em] text-[38px] sm:text-[56px]">
+          <span className="page-title">
             {isFr ? 'Comment nous travaillons' : 'How we work'}
           </span>
-          <span className="block font-display italic text-[#8C2F45] text-[40px] sm:text-[60px] mt-1">
+          <span className="page-title-line">
             {isFr ? 'Par étapes, à votre rythme' : 'Step by step, at your pace'}
           </span>
         </h2>

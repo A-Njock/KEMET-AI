@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Header from '../components/Header';
+import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
 import { chatbot, submitFeedback } from '../lib/api';
 import { usePageMeta } from '../lib/seo';
@@ -142,12 +143,37 @@ function shouldShowRating(messages: Message[]): boolean {
   return Math.random() < 0.4;
 }
 
+// Conversations kept on this device, newest first. Storage can be full or blocked: the chat works without it
+interface Chat {
+  id: string;
+  title: string;
+  updated: number;
+  messages: Message[];
+}
+
+const STORE = 'anndal.conversations';
+const KEPT = 50;
+const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+function loadChats(): Chat[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function Chatbot() {
   const { t, i18n } = useTranslation();
   usePageMeta('chatbot');
   const isFr = i18n.language.startsWith('fr');
 
   const [messages, setMessages] = useState<Message[]>([]);
+  const [chats, setChats] = useState<Chat[]>(loadChats);
+  const [chatId, setChatId] = useState(newId);
+  // Open beside the chat on a wide screen, closed on a phone
+  const [panelOpen, setPanelOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -156,6 +182,54 @@ export default function Chatbot() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Keep the conversation on screen in the saved list
+  useEffect(() => {
+    if (messages.length === 0) return;
+    setChats((all) => {
+      const before = all.find((c) => c.id === chatId);
+      const changed = !before || before.messages !== messages;
+      if (!changed) return all;
+      const chat = { id: chatId, title: messages[0].content.slice(0, 60), updated: Date.now(), messages };
+      return [chat, ...all.filter((c) => c.id !== chatId)].slice(0, KEPT);
+    });
+  }, [messages, chatId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(chats));
+    } catch {
+      // storage refused: the conversations last as long as the page
+    }
+  }, [chats]);
+
+  const closeOnPhone = () => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) setPanelOpen(false);
+  };
+  const startNew = () => {
+    setChatId(newId());
+    setMessages([]);
+    setInput('');
+    closeOnPhone();
+    inputRef.current?.focus();
+  };
+  const openChat = (id: string) => {
+    const chat = chats.find((c) => c.id === id);
+    if (!chat) return;
+    setChatId(id);
+    setMessages(chat.messages);
+    closeOnPhone();
+  };
+  const deleteChat = (id: string) => {
+    setChats((all) => all.filter((c) => c.id !== id));
+    if (id === chatId) startNew();
+  };
+  const clearChats = () => {
+    const sure = window.confirm(isFr ? 'Effacer toutes les conversations de cet appareil ?' : 'Erase every conversation on this device?');
+    if (!sure) return;
+    setChats([]);
+    startNew();
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -227,8 +301,21 @@ export default function Chatbot() {
   return (
     <div className="min-h-screen bg-ivory font-sans flex flex-col">
       <Header simple={true} chatMode={true} />
+      <ChatSidebar
+        open={panelOpen}
+        chats={chats}
+        currentId={chatId}
+        busy={loading}
+        french={isFr}
+        onToggle={() => setPanelOpen((o) => !o)}
+        onNew={startNew}
+        onPick={openChat}
+        onDelete={deleteChat}
+        onClear={clearChats}
+      />
 
-      <main className="flex-1 flex flex-col max-w-5xl w-full mx-auto pt-16 sm:pt-20 pb-4 px-3 sm:px-4">
+      <div className={`flex-1 flex flex-col transition-[padding] duration-200 ${panelOpen ? 'lg:pl-64' : ''}`}>
+      <main className="flex-1 flex flex-col max-w-5xl w-full mx-auto pt-28 sm:pt-32 lg:pt-20 pb-4 px-3 sm:px-4">
 
         {/* Messages area */}
         <div className="flex-1 overflow-y-auto py-4 sm:py-8">
@@ -344,7 +431,7 @@ export default function Chatbot() {
                 </div>
 
                 {msg.role === 'user' && (
-                  <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-navy flex items-center justify-center">
+                  <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#622504] flex items-center justify-center">
                     <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -383,7 +470,8 @@ export default function Chatbot() {
         {/* Input */}
         <div className="pb-6">
           <p className="text-xs text-center text-slate/60 mb-3 max-w-lg mx-auto">
-            {t('disclaimer_text')}
+            <span className="font-semibold text-red-700">{t('disclaimer_text').split(':')[0].trim()}</span>
+            {t('disclaimer_text').slice(t('disclaimer_text').split(':')[0].trimEnd().length)}
           </p>
           <form onSubmit={handleSubmit} className="bg-white border border-[#DDE2EE] rounded-2xl shadow-card flex items-end p-2">
             <textarea
@@ -424,6 +512,7 @@ export default function Chatbot() {
           </form>
         </div>
       </main>
+      </div>
     </div>
   );
 }

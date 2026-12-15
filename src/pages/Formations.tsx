@@ -317,10 +317,10 @@ export default function Formations() {
       >
         <div className="max-w-7xl mx-auto">
           <h1 className="reveal leading-[1.05]">
-            <span className="block font-medium tracking-[-0.035em] text-[34px] sm:text-[46px] lg:text-[56px] 2xl:text-[64px]">
+            <span className="page-title">
               {isFr ? 'Apprendre l’IA' : 'Learning AI'}
             </span>
-            <span className="block font-display italic text-[#8C2F45] text-[36px] sm:text-[50px] lg:text-[60px] 2xl:text-[68px] mt-1">
+            <span className="page-title-line">
               {isFr ? 'Pour vous et vos équipes' : 'For you and your teams'}
             </span>
           </h1>

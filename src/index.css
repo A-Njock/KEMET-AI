@@ -90,6 +90,28 @@ body::before {
   font-family: 'Cormorant Garamond', Georgia, serif;
 }
 
+/* Page titles, one scale for every page: regular weight, moderate size, even line breaks */
+.page-title {
+  display: block;
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* The wine italic line under a title. Cormorant runs small, so it is set slightly larger */
+.page-title-line {
+  display: block;
+  margin-top: 0.125rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(31px, 3.5vw, 48px);
+  line-height: 1.15;
+  color: #8c2f45;
+  text-wrap: balance;
+}
+
 /* Primary button — navy with gold accent border, gold text hint */
 .btn-primary {
   display: inline-flex;
