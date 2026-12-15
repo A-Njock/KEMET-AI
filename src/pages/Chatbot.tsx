@@ -180,7 +180,9 @@ export default function Chatbot() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // An empty chat stays at the top, so its title is not scrolled under the header
+    if (messages.length === 0) window.scrollTo({ top: 0 });
+    else messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   // Keep the conversation on screen in the saved list
@@ -314,8 +316,8 @@ export default function Chatbot() {
         onClear={clearChats}
       />
 
-      <div className={`flex-1 flex flex-col transition-[padding] duration-200 ${panelOpen ? 'lg:pl-64' : ''}`}>
-      <main className="flex-1 flex flex-col max-w-5xl w-full mx-auto pt-28 sm:pt-32 lg:pt-20 pb-4 px-3 sm:px-4">
+      <div className={`flex-1 flex flex-col transition-[padding] duration-200 ${panelOpen ? 'lg:pl-[18.5rem]' : ''}`}>
+      <main className="flex-1 flex flex-col max-w-5xl w-full mx-auto pt-28 sm:pt-40 lg:pt-24 pb-4 px-3 sm:px-4">
 
         {/* Messages area */}
         <div className="flex-1 overflow-y-auto py-4 sm:py-8">

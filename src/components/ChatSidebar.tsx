@@ -1,4 +1,5 @@
 // The chat's folding side panel: start a new conversation, go back to an earlier one, erase them.
+// It floats clear of the header, in the site's glass, with Anndal's brown and amber.
 // We have no accounts, so conversations stay on this device only.
 // Author: A.Njock
 
@@ -21,18 +22,39 @@ interface Props {
   onClear: () => void;
 }
 
-const BUTTON =
-  'flex items-center justify-center w-10 h-10 rounded-xl border border-[#DDE2EE] bg-white text-[#622504] shadow-card hover:border-[#AC571C] transition-colors disabled:opacity-40 disabled:cursor-not-allowed';
+const GLASS = 'bg-white/70 backdrop-blur-xl border border-[#622504]/10 shadow-[0_18px_40px_-24px_rgba(98,37,4,0.35)]';
+const ROUND =
+  'flex items-center justify-center w-9 h-9 rounded-full text-[#622504] hover:bg-[#AC571C]/10 transition-colors disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#AC571C]/50';
 
-const icon = (d: string) => (
-  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={d} />
+const icon = (d: string, size = 'w-[18px] h-[18px]') => (
+  <svg className={size} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={d} />
   </svg>
 );
 
-const PANEL_ICON = 'M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM9 4v16';
-const NEW_ICON = 'M12 5v14M5 12h14';
-const BIN_ICON = 'M6 7h12M10 11v6M14 11v6M8 7l1 12h6l1-12M10 7V5h4v2';
+const PANEL_ICON = 'M4 7a3 3 0 013-3h10a3 3 0 013 3v10a3 3 0 01-3 3H7a3 3 0 01-3-3V7zM9.5 4v16';
+const NEW_ICON = 'M12 6v12M6 12h12';
+const BIN_ICON = 'M5 7h14M10 11v5M14 11v5M7.5 7l.8 11a2 2 0 002 1.8h3.4a2 2 0 002-1.8l.8-11M9.5 7V5.5a1 1 0 011-1h3a1 1 0 011 1V7';
+
+// Earlier conversations read best by when they happened
+function byAge(chats: SavedChat[], french: boolean) {
+  const midnight = new Date().setHours(0, 0, 0, 0);
+  const day = 24 * 60 * 60 * 1000;
+  const groups = [
+    { label: french ? 'Aujourd’hui' : 'Today', from: midnight },
+    { label: french ? 'Hier' : 'Yesterday', from: midnight - day },
+    { label: french ? '7 derniers jours' : 'Last 7 days', from: midnight - 7 * day },
+    { label: french ? 'Plus ancien' : 'Older', from: 0 },
+  ];
+  let above = Infinity;
+  return groups
+    .map(({ label, from }) => {
+      const items = chats.filter((c) => c.updated >= from && c.updated < above);
+      above = from;
+      return { label, items };
+    })
+    .filter((g) => g.items.length > 0);
+}
 
 export default function ChatSidebar(props: Props) {
   const { open, chats, currentId, busy, french, onToggle, onNew, onPick, onDelete, onClear } = props;
@@ -40,11 +62,12 @@ export default function ChatSidebar(props: Props) {
 
   if (!open) {
     return (
-      <div className="fixed left-3 top-16 sm:top-20 z-40 flex gap-2">
-        <button type="button" className={BUTTON} onClick={onToggle} aria-label={french ? 'Ouvrir le panneau' : 'Open the panel'} aria-expanded={false}>
+      // A small capsule: across the page on a phone, standing at the left edge on a wide screen
+      <div className={`fixed left-3 lg:left-5 top-[4.5rem] sm:top-28 z-40 flex lg:flex-col gap-1 p-1 rounded-full ${GLASS}`}>
+        <button type="button" className={ROUND} onClick={onToggle} aria-label={french ? 'Ouvrir le panneau' : 'Open the panel'} aria-expanded={false}>
           {icon(PANEL_ICON)}
         </button>
-        <button type="button" className={BUTTON} onClick={onNew} disabled={busy} aria-label={newLabel} title={newLabel}>
+        <button type="button" className={ROUND} onClick={onNew} disabled={busy} aria-label={newLabel} title={newLabel}>
           {icon(NEW_ICON)}
         </button>
       </div>
@@ -53,60 +76,83 @@ export default function ChatSidebar(props: Props) {
 
   return (
     <>
-      {/* On small screens the panel lies over the chat; a tap outside closes it */}
-      <div className="lg:hidden fixed inset-0 z-30 bg-navy/30" onClick={onToggle} aria-hidden="true" />
+      {/* On small screens the panel lies over the whole chat; a tap outside closes it */}
+      <div className="lg:hidden fixed inset-0 z-[55] bg-[#2A1003]/25 backdrop-blur-[2px]" onClick={onToggle} aria-hidden="true" />
       <aside
-        aria-label={french ? 'Conversations' : 'Conversations'}
-        className="fixed left-0 top-16 sm:top-20 bottom-0 z-40 w-64 flex flex-col gap-3 p-3 bg-white border-r border-[#DDE2EE]"
+        aria-label="Conversations"
+        className={`fixed left-2 top-2 bottom-2 lg:left-5 lg:top-28 lg:bottom-5 z-[60] lg:z-40 w-[17rem] flex flex-col rounded-3xl overflow-hidden animate-fade-in ${GLASS} max-lg:bg-[#FCFAF7]`}
       >
-        <div className="flex items-center gap-2">
-          <button type="button" className={BUTTON} onClick={onToggle} aria-label={french ? 'Fermer le panneau' : 'Close the panel'} aria-expanded>
+        <div className="flex items-center justify-between pl-5 pr-3 pt-4 pb-2">
+          <p className="font-display text-xl font-semibold text-[#622504]">Conversations</p>
+          <button type="button" className={ROUND} onClick={onToggle} aria-label={french ? 'Fermer le panneau' : 'Close the panel'} aria-expanded>
             {icon(PANEL_ICON)}
           </button>
+        </div>
+
+        <div className="px-3 pb-2">
           <button
             type="button"
             onClick={onNew}
             disabled={busy}
-            className="flex-1 h-10 flex items-center justify-center gap-1.5 rounded-xl bg-[#622504] text-white text-sm font-semibold hover:bg-[#934110] transition-colors disabled:opacity-40"
+            className="group w-full flex items-center gap-3 pl-1.5 pr-4 py-1.5 rounded-full bg-royal/80 text-sm font-semibold text-white hover:bg-royal hover:shadow-[0_8px_20px_-12px_rgba(184,137,42,0.8)] transition-all disabled:opacity-40"
           >
-            {icon(NEW_ICON)}
+            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-white/90 text-royal transition-transform group-hover:rotate-90">
+              {icon(NEW_ICON, 'w-4 h-4')}
+            </span>
             {newLabel}
           </button>
         </div>
 
-        <ul className="flex-1 overflow-y-auto space-y-1">
-          {chats.map((chat) => (
-            <li key={chat.id} className={`group flex items-center rounded-lg ${chat.id === currentId ? 'bg-[#AC571C]/10' : 'hover:bg-ivory'}`}>
-              <button
-                type="button"
-                onClick={() => onPick(chat.id)}
-                disabled={busy}
-                aria-current={chat.id === currentId}
-                className="flex-1 min-w-0 truncate text-left text-sm text-navy px-3 py-2 disabled:cursor-not-allowed"
-              >
-                {chat.title}
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete(chat.id)}
-                disabled={busy}
-                aria-label={`${french ? 'Supprimer' : 'Delete'} : ${chat.title}`}
-                className="p-2 text-slate/50 hover:text-red-600 lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-              >
-                {icon(BIN_ICON)}
-              </button>
-            </li>
+        <div className="flex-1 overflow-y-auto no-scrollbar px-3 pb-3">
+          {chats.length === 0 && (
+            <p className="px-2 pt-6 text-center text-sm text-slate/70 leading-relaxed">
+              {french ? 'Vos questions apparaîtront ici.' : 'Your questions will appear here.'}
+            </p>
+          )}
+          {byAge(chats, french).map((group) => (
+            <section key={group.label} className="mt-3">
+              <h3 className="px-3 mb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#AC571C]">{group.label}</h3>
+              <ul>
+                {group.items.map((chat) => {
+                  const on = chat.id === currentId;
+                  return (
+                    <li key={chat.id} className={`group relative flex items-center rounded-xl transition-colors ${on ? 'bg-[#EBA01C]/12' : 'hover:bg-[#622504]/[0.05]'}`}>
+                      {on && <span aria-hidden="true" className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#AC571C]" />}
+                      <button
+                        type="button"
+                        onClick={() => onPick(chat.id)}
+                        disabled={busy}
+                        aria-current={on}
+                        title={chat.title}
+                        className={`flex-1 min-w-0 truncate text-left text-sm pl-3 pr-1 py-2.5 disabled:cursor-not-allowed ${on ? 'text-[#4D1806] font-medium' : 'text-navy/80'}`}
+                      >
+                        {chat.title}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(chat.id)}
+                        disabled={busy}
+                        aria-label={`${french ? 'Supprimer' : 'Delete'} : ${chat.title}`}
+                        className="p-2 text-slate/40 hover:text-red-700 transition-opacity lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                      >
+                        {icon(BIN_ICON, 'w-4 h-4')}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
 
-        <p className="text-xs text-slate/70 leading-snug">
-          {french ? 'Vos conversations restent sur cet appareil.' : 'Your conversations stay on this device.'}
+        <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-[#622504]/10 text-[11px] text-slate/70">
+          <span>{french ? 'Gardées sur cet appareil' : 'Kept on this device'}</span>
           {chats.length > 0 && (
-            <button type="button" onClick={onClear} disabled={busy} className="block mt-1 underline hover:text-red-600">
+            <button type="button" onClick={onClear} disabled={busy} className="hover:text-red-700 underline underline-offset-2">
               {french ? 'Tout effacer' : 'Erase all'}
             </button>
           )}
-        </p>
+        </div>
       </aside>
     </>
   );
