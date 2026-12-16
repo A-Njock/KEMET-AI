@@ -65,7 +65,7 @@ export default function SolutionsAgents({ isFr }: { isFr: boolean }) {
     <section
       ref={ref}
       id="agents"
-      className="scroll-mt-24 bg-[#F4F1EA] text-[#0C1B4A] px-6 sm:px-10 lg:pl-14 lg:pr-40 pt-24 sm:pt-32"
+      className="scroll-mt-24 bg-[#E6DFD1] text-[#0C1B4A] px-6 sm:px-10 lg:pl-14 lg:pr-40 pt-24 sm:pt-32"
       style={DOTTED_PAPER}
       aria-labelledby="agents-title"
     >

@@ -61,7 +61,7 @@ export default function SolutionsOffers({ isFr }: { isFr: boolean }) {
     <section
       ref={ref}
       id="offres"
-      className="scroll-mt-24 bg-[#F4F1EA] text-[#0C1B4A] px-6 sm:px-10 lg:pl-14 lg:pr-40 py-24 sm:py-32"
+      className="scroll-mt-24 bg-[#E6DFD1] text-[#0C1B4A] px-6 sm:px-10 lg:pl-14 lg:pr-40 py-24 sm:py-32"
       style={DOTTED_PAPER}
       aria-labelledby="offres-title"
     >
