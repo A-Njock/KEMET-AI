@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ const OPEN_SLOTS = { fr: slots(true), en: slots(false) };   // built once so the
 const openSlots = (french: boolean) => (french ? OPEN_SLOTS.fr : OPEN_SLOTS.en);
 const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'));
 import { usePageMeta } from '../lib/seo';
+import { waitingWords } from '../lib/waitingWords';
 
 interface Source {
   num?: number;
@@ -35,31 +36,15 @@ interface Message {
   showBand?: boolean;     // whether this answer carries the band (every Nth answer)
 }
 
-// Our waiting words go round in a fixed pattern: our four names keep their places,
-// and each null takes the next of the other words.
-const WAITING_PATTERN = [null, 'atanganaing', null, 'njocking', null, 'pierreing', null, 'guying', null, null];
-const OTHER_WORDS = [
-  'ganping', 'anndaling', 'diwasaing', 'launching', 'digging', 'reading', 'pondering', 'sifting',
-  'untangling', 'connecting', 'cross-checking', 'weighing', 'distilling', 'polishing',
-];
-
-function waitingWord(step: number): string {
-  const slot = step % WAITING_PATTERN.length;
-  const named = WAITING_PATTERN[slot];
-  if (named) return named;
-  const free = (part: (string | null)[]) => part.filter((w) => w === null).length;
-  const turn = Math.floor(step / WAITING_PATTERN.length) * free(WAITING_PATTERN) + free(WAITING_PATTERN.slice(0, slot));
-  return OTHER_WORDS[turn % OTHER_WORDS.length];
-}
-
 function WaitingWord() {
   const [step, setStep] = useState(0);
+  const words = useMemo(() => waitingWords(300), []);        // every word is shown once before any comes back: over three minutes
   useEffect(() => {
     const timer = setInterval(() => setStep((n) => n + 1), 1800);
     return () => clearInterval(timer);
   }, []);
   return (
-    <span className="text-sm text-slate font-medium ml-1">{waitingWord(step)}...</span>
+    <span className="text-sm text-slate font-medium ml-1">{words[step % words.length]}...</span>
   );
 }
 
