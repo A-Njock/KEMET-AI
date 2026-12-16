@@ -9,7 +9,7 @@ export async function chatbot(
   conversationHistory: Array<{ role: string; content: string }> = [],
   language: string = 'fr',
   length: 'short' | 'full' = 'full'
-): Promise<{ answer: string; sources: any[]; sponsors: any[] }> {
+): Promise<{ answer: string; sources: any[]; sponsors: any[]; offer: boolean }> {
   try {
     const backendUrl = getBackendUrl();
     const body = JSON.stringify({
@@ -34,7 +34,9 @@ export async function chatbot(
 
     const data = await response.json();
     if (data.detail && !data.answer) throw new Error(`Backend error: ${data.detail}`);
-    return { answer: data.answer || 'Erreur: aucune réponse du serveur.', sources: data.sources || [], sponsors: data.sponsors || [] };
+    // offer: whether the answer carries the professionals line (a brain without the field offers it with sources)
+    return { answer: data.answer || 'Erreur: aucune réponse du serveur.', sources: data.sources || [], sponsors: data.sponsors || [],
+             offer: data.offer ?? (data.sources || []).length > 0 };
   } catch (error) {
     console.error('Error calling RAG backend:', error);
     const msg = error instanceof Error ? error.message : String(error);
@@ -42,9 +44,9 @@ export async function chatbot(
       return { answer: language === 'en'
         ? 'Connection error. Please check that the server is online.'
         : 'Erreur de connexion au serveur. Veuillez vérifier que le serveur est en ligne.',
-        sources: [], sponsors: [] };
+        sources: [], sponsors: [], offer: false };
     }
-    return { answer: `Erreur: ${msg}`, sources: [], sponsors: [] };
+    return { answer: `Erreur: ${msg}`, sources: [], sponsors: [], offer: false };
   }
 }
 

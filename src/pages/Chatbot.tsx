@@ -31,6 +31,7 @@ interface Message {
   french?: boolean;       // the labels under an answer follow the question's language
   brief?: boolean;        // the answer was asked in its short form
   sponsors?: any[];       // recommended professionals sent with the answer
+  offer?: boolean;        // whether the answer carries the practice link and the professionals line
   showBand?: boolean;     // whether this answer carries the band (every Nth answer)
 }
 
@@ -298,9 +299,9 @@ export default function Chatbot() {
       const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full');
       const showRating = shouldShowRating(newMessages);
       // the band goes under every Nth answer that rests on sources (the owner sets N)
-      const withSources = newMessages.filter(m => m.role === 'assistant' && m.sources?.length).length + 1;
+      const withSources = newMessages.filter(m => m.role === 'assistant' && m.offer).length + 1;
       const every = config?.sponsors.every_n_answers ?? 1;
-      const showBand = (config?.sponsors.enabled ?? true) && result.sources.length > 0 && withSources % every === 0;
+      const showBand = (config?.sponsors.enabled ?? true) && result.offer && withSources % every === 0;
       setMessages([...newMessages, {
         role: 'assistant',
         content: result.answer,
@@ -309,6 +310,7 @@ export default function Chatbot() {
         french,
         brief,
         sponsors: result.sponsors,
+        offer: result.offer,
         showBand,
       }]);
     } catch {
@@ -452,7 +454,7 @@ export default function Chatbot() {
                     )}
                   </div>
 
-                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.sources && msg.sources.length > 0 && config?.chat.practice_link !== false && (
+                  {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.offer && config?.chat.practice_link !== false && (
                     <button
                       onClick={() => send(msg.french ? 'Testez-moi sur cette réponse' : 'Test me on this answer')}
                       className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
@@ -549,7 +551,7 @@ export default function Chatbot() {
         </div>
 
         {/* Input: stays at the bottom of the window while the answers scroll */}
-        <div className="sticky bottom-0 z-30 pb-6 pt-3 bg-gradient-to-t from-ivory from-80% to-transparent">
+        <div className="sticky bottom-0 z-30 pb-6 pt-12 bg-gradient-to-t from-ivory from-75% to-transparent">
           <p className="text-xs text-center text-slate/60 mb-3 max-w-lg mx-auto">
             <span className="font-semibold text-red-700">{t('disclaimer_text').split(':')[0].trim()}</span>
             {t('disclaimer_text').slice(t('disclaimer_text').split(':')[0].trimEnd().length)}

@@ -12,7 +12,7 @@ export interface BandSponsor {
   placeholder?: boolean;      // an empty slot, shown until the owner lists real companies
 }
 
-const W = 640;
+const W = 1040;     // as wide as two of the earlier 640 x 400 cards, to match the card shape in bandScene
 const H = 400;
 // Colours of the Anndal palette, one picked per company so cards without a photo still differ
 const TINTS: Array<[string, string]> = [
@@ -51,9 +51,9 @@ function paint(ctx: CanvasRenderingContext2D, s: BandSponsor, image: HTMLImageEl
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(255,255,255,0.16)';
-    ctx.font = '700 230px Inter, system-ui, sans-serif';
+    ctx.font = '700 300px Inter, system-ui, sans-serif';
     ctx.textAlign = 'right';
-    if (!s.placeholder) ctx.fillText(s.name.replace(/[^\p{L}]/gu, '').slice(0, 2).toUpperCase(), W - 26, 250);
+    if (!s.placeholder) ctx.fillText(s.name.replace(/[^\p{L}]/gu, '').slice(0, 2).toUpperCase(), W - 30, 320);
     ctx.textAlign = 'left';
   }
   const shade = ctx.createLinearGradient(0, H * 0.35, 0, H);
@@ -63,11 +63,11 @@ function paint(ctx: CanvasRenderingContext2D, s: BandSponsor, image: HTMLImageEl
   ctx.fillRect(0, 0, W, H);
 
   ctx.fillStyle = '#F4C873';
-  ctx.font = '600 24px Inter, system-ui, sans-serif';
-  ctx.fillText((s.category || '').toUpperCase(), 32, H - 150);
+  ctx.font = '600 40px Inter, system-ui, sans-serif';
+  ctx.fillText((s.category || '').toUpperCase(), 40, H - 176);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 46px Inter, system-ui, sans-serif';
-  wrap(ctx, s.name, W - 64, 2).forEach((l, i) => ctx.fillText(l, 32, H - 100 + i * 52));
+  ctx.font = '700 78px Inter, system-ui, sans-serif';
+  wrap(ctx, s.name, W - 80, 2).forEach((l, i) => ctx.fillText(l, 40, H - 96 + i * 84));
 }
 
 /** A texture for one sponsor: drawn at once, redrawn with the photo when it arrives. */

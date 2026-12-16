@@ -4,6 +4,7 @@ import { sponsorTexture, type BandSponsor } from './cardTexture';
 
 const { clamp } = THREE.MathUtils;
 const FOV = 20;
+const CARD_RATIO = 2.6;               // card width over height: about two of the earlier cards side by side
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const damp = (a: number, b: number, l: number, dt: number) => a + (b - a) * (1 - Math.exp(-l * dt));
 
@@ -42,8 +43,8 @@ export function createBand(stage: HTMLElement, canvas: HTMLCanvasElement, o: Ban
     L.W = Math.max(280, stage.clientWidth);
     L.H = Math.max(60, stage.clientHeight);
     L.charH = L.H * 0.92;
-    L.ch = L.charH * 0.56;
-    L.cw = L.ch * 1.6;
+    L.ch = L.H * 0.86;                            // tall cards, filling the strip (its own size is set by the page)
+    L.cw = L.ch * CARD_RATIO;
     L.gap = L.cw * 0.1;
     L.gb = L.H * 0.04;
     L.pitch = L.cw + L.gap;
