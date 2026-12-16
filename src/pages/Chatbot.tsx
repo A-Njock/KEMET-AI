@@ -34,6 +34,43 @@ interface Message {
   sponsors?: any[];       // recommended professionals sent with the answer
   offer?: boolean;        // whether the answer carries the practice link and the professionals line
   showBand?: boolean;     // whether this answer carries the band (every Nth answer)
+  apiText?: string;       // what was sent to the brain when it differs from what the reader sees (a chosen option)
+  clarify?: { question: string; options: string[]; original: string };   // a choice put to the reader instead of an answer
+}
+
+// Options put to the reader when a question can be read several ways: A, B, C ... or their own words
+function ClarifyChoices({ options, french, onPick, onOther }: {
+  options: string[]; french: boolean; onPick: (choice: string) => void; onOther: (own: string) => void;
+}) {
+  const [own, setOwn] = useState('');
+  return (
+    <div className="flex flex-col gap-2 pl-1" role="group" aria-label={french ? 'Précisez votre question' : 'Clarify your question'}>
+      {options.map((option, i) => (
+        <button
+          key={option}
+          onClick={() => onPick(option)}
+          className="self-start max-w-full text-left rounded-xl border border-[#622504]/20 bg-[#FCFAF7] px-4 py-2 text-[15px] text-navy hover:border-[#AC571C] hover:bg-white transition-colors"
+        >
+          <span className="mr-2 font-bold text-[#AC571C]">{String.fromCharCode(65 + i)}</span>{option}
+        </button>
+      ))}
+      <form
+        onSubmit={(e) => { e.preventDefault(); if (own.trim()) onOther(own.trim()); }}
+        className="flex gap-2 items-center"
+      >
+        <span className="font-bold text-[#AC571C]">{String.fromCharCode(65 + options.length)}</span>
+        <input
+          value={own}
+          onChange={(e) => setOwn(e.target.value)}
+          placeholder={french ? 'Autre : écrivez ce que vous voulez dire' : 'Other: write what you mean'}
+          className="flex-1 min-w-0 rounded-xl border border-[#622504]/20 bg-white px-3 py-2 text-[15px] text-navy focus:outline-none focus:border-[#AC571C]"
+        />
+        <button type="submit" disabled={!own.trim()} className="text-[14px] text-[#AC571C] underline underline-offset-2 disabled:opacity-40">
+          {french ? 'Envoyer' : 'Send'}
+        </button>
+      </form>
+    </div>
+  );
 }
 
 function WaitingWord() {
@@ -269,10 +306,11 @@ export default function Chatbot() {
     return send(input);
   };
 
-  const send = async (text: string) => {
+  // shown: what appears in the reader's bubble; clarified: the reader has just answered our question
+  const send = async (text: string, opts: { shown?: string; clarified?: boolean } = {}) => {
     if (!text.trim() || loading) return;
 
-    const userMessage: Message = { role: 'user', content: text.trim() };
+    const userMessage: Message = { role: 'user', content: (opts.shown ?? text).trim(), apiText: opts.shown ? text.trim() : undefined };
     const newMessages = [...messages, userMessage];
     setMessages(newMessages);
     setInput('');
@@ -280,8 +318,8 @@ export default function Chatbot() {
     const french = isFrenchText(userMessage.content, isFr);
 
     try {
-      const history = newMessages.map(m => ({ role: m.role, content: m.content }));
-      const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full');
+      const history = newMessages.map(m => ({ role: m.role, content: m.apiText ?? m.content }));
+      const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full', !!opts.clarified);
       const showRating = shouldShowRating(newMessages);
       // the band goes under every Nth answer that rests on sources (the owner sets N)
       const withSources = newMessages.filter(m => m.role === 'assistant' && m.offer).length + 1;
@@ -291,12 +329,14 @@ export default function Chatbot() {
         role: 'assistant',
         content: result.answer,
         sources: result.sources,
-        showRating,
+        showRating: showRating && !result.clarify,      // a question to the reader is not an answer to rate
         french,
         brief,
         sponsors: result.sponsors,
         offer: result.offer,
         showBand,
+        // the question that was not understood stays with the choice, so the context is never lost
+        clarify: result.clarify ? { ...result.clarify, original: text.trim() } : undefined,
       }]);
     } catch {
       setMessages([...newMessages, {
@@ -438,6 +478,15 @@ export default function Chatbot() {
                       </div>
                     )}
                   </div>
+
+                  {msg.role === 'assistant' && msg.clarify && idx === messages.length - 1 && !loading && (
+                    <ClarifyChoices
+                      options={msg.clarify.options}
+                      french={!!msg.french}
+                      onPick={(choice) => send(`${msg.clarify!.original} (${choice})`, { shown: choice, clarified: true })}
+                      onOther={(own) => send(`${msg.clarify!.original} (${own})`, { shown: own, clarified: true })}
+                    />
+                  )}
 
                   {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.offer && config?.chat.practice_link !== false && (
                     <button

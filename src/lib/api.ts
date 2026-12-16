@@ -8,8 +8,9 @@ export async function chatbot(
   query: string,
   conversationHistory: Array<{ role: string; content: string }> = [],
   language: string = 'fr',
-  length: 'short' | 'full' = 'full'
-): Promise<{ answer: string; sources: any[]; sponsors: any[]; offer: boolean }> {
+  length: 'short' | 'full' = 'full',
+  clarified: boolean = false
+): Promise<{ answer: string; sources: any[]; sponsors: any[]; offer: boolean; clarify?: { question: string; options: string[] } }> {
   try {
     const backendUrl = getBackendUrl();
     const body = JSON.stringify({
@@ -18,6 +19,7 @@ export async function chatbot(
       top_k: 5,
       language,
       length,
+      clarified,
     });
     const post = (path: string) =>
       fetch(`${backendUrl}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
@@ -36,7 +38,9 @@ export async function chatbot(
     if (data.detail && !data.answer) throw new Error(`Backend error: ${data.detail}`);
     // offer: whether the answer carries the professionals line (a brain without the field offers it with sources)
     return { answer: data.answer || 'Erreur: aucune réponse du serveur.', sources: data.sources || [], sponsors: data.sponsors || [],
-             offer: data.offer ?? (data.sources || []).length > 0 };
+             offer: data.offer ?? (data.sources || []).length > 0,
+             // a choice for the reader, when the question can be read several ways and nothing was found
+             clarify: data.clarify && Array.isArray(data.clarify.options) && data.clarify.options.length >= 2 ? data.clarify : undefined };
   } catch (error) {
     console.error('Error calling RAG backend:', error);
     const msg = error instanceof Error ? error.message : String(error);
