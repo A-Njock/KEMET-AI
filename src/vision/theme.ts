@@ -4,6 +4,12 @@
 export type VisionPalette = 'paper' | 'night';
 export const VISION_PALETTE: VisionPalette = 'paper';
 
+// The dotted paper of Ingénierie IA, used as it is by Nos Solutions
+export const DOTTED_PAPER = {
+  backgroundImage: 'radial-gradient(rgba(12,27,74,0.07) 1px, transparent 1px)',
+  backgroundSize: '22px 22px',
+};
+
 type Rgb = [number, number, number];
 const rgb = (hex: number): Rgb => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
 

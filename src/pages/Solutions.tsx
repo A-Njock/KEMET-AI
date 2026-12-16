@@ -113,6 +113,7 @@ export default function Solutions() {
       <Header dark={!paper} overlay={!pastScene} />
       {/* Step 04 is the "Comment nous travaillons" section below: counted in the labels, linked from the rail */}
       <VisionScene
+        backdrop="dots"
         blocks={blocks}
         total={5}
         railLinks={[

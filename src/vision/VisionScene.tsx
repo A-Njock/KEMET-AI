@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { SilkRenderer } from './silkRenderer';
-import { SILK, VISION_PALETTE } from './theme';
+import { DOTTED_PAPER, SILK, VISION_PALETTE } from './theme';
 import s from './VisionScene.module.css';
 
 // Notre Vision as one pinned screen that the scroll plays through: three blocks of copy that leave and arrive word
@@ -113,6 +113,7 @@ export default function VisionScene({
   total = blocks.length,
   railLinks = [],
   art,
+  backdrop = 'silk',
 }: {
   blocks: Block[];
   markSrc: string;
@@ -120,6 +121,7 @@ export default function VisionScene({
   total?: number;
   railLinks?: { short: string; href: string }[];
   art?: (ReactNode | undefined)[];
+  backdrop?: 'silk' | 'dots';      // 'dots': still dotted paper instead of the moving silk
 }) {
   const layout = LAYOUT_3;
   const scrollRef = useRef<HTMLElement>(null);
@@ -146,12 +148,14 @@ export default function VisionScene({
     // The canvas is made here, not in JSX, so StrictMode's second mount gets a fresh WebGL context
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
-    host.appendChild(canvas);
     let renderer: SilkRenderer | null = null;
-    try {
-      renderer = new SilkRenderer(canvas, SILK[VISION_PALETTE]);
-    } catch (e) {
-      console.warn('Notre Vision: WebGL background unavailable', e);
+    if (backdrop === 'silk') {
+      host.appendChild(canvas);
+      try {
+        renderer = new SilkRenderer(canvas, SILK[VISION_PALETTE]);
+      } catch (e) {
+        console.warn('Notre Vision: WebGL background unavailable', e);
+      }
     }
 
     let unit = 1;
@@ -352,9 +356,9 @@ export default function VisionScene({
   };
 
   return (
-    <main ref={scrollRef} className={s.scroll} data-palette={VISION_PALETTE}>
+    <main ref={scrollRef} className={s.scroll} data-palette={VISION_PALETTE} data-backdrop={backdrop}>
       <div ref={stageRef} className={s.stage}>
-        <div ref={hostRef} className={s.canvas} />
+        <div ref={hostRef} className={s.canvas} style={backdrop === 'dots' ? DOTTED_PAPER : undefined} />
         <img ref={markRef} src={markSrc} alt="" className={s.mark} />
         {art?.map(
           (a, k) =>
