@@ -1,5 +1,5 @@
 // The words shown while an answer is being made (a walkthrough takes over a minute).
-// Our four names keep fixed places; every other place takes the next word of a shuffled deck, and the deck is
+// Our four names come once each, in the first ten places, Guying the last of them; every other place takes the next word of a shuffled deck, and the deck is
 // shuffled again only when it is used up, so no word comes back before all the others have been shown.
 
 const NAMES: (string | null)[] = [null, 'atanganaing', null, 'njocking', null, 'pierreing', null, 'guying', null, null];
@@ -31,7 +31,7 @@ export function waitingWords(steps: number, random: () => number = Math.random):
   let deck: string[] = [];
   let last = '';
   for (let i = 0; i < steps; i++) {
-    const named = NAMES[i % NAMES.length];
+    const named = i < NAMES.length ? NAMES[i] : null;      // the four names come once, Guying last of them
     if (named) { out.push(named); continue; }
     if (deck.length === 0) {
       deck = shuffled(OTHER_WORDS, random);
