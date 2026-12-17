@@ -15,6 +15,7 @@ const openSlots = (french: boolean) => (french ? OPEN_SLOTS.fr : OPEN_SLOTS.en);
 const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'));
 import { usePageMeta } from '../lib/seo';
 import { waitingWords } from '../lib/waitingWords';
+import LocalLanguageButton from '../components/LocalLanguageButton';
 
 interface Source {
   num?: number;
@@ -628,8 +629,8 @@ export default function Chatbot() {
               )}
             </button>
             </div>
-            <div className="flex px-2 pb-1 pt-0.5" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
-              <div className="inline-flex rounded-md border border-[#DDE2EE] bg-[#F6F7FB] p-0.5 text-[13px]">
+            <div className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-0.5">
+              <div className="inline-flex rounded-md border border-[#DDE2EE] bg-[#F6F7FB] p-0.5 text-[13px]" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
                 {[true, false].map(short => (
                   <button
                     key={String(short)}
@@ -642,6 +643,7 @@ export default function Chatbot() {
                   </button>
                 ))}
               </div>
+              <LocalLanguageButton isFr={isFr} />
             </div>
           </form>
         </div>
