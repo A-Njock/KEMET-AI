@@ -496,6 +496,19 @@ body::before {
 /* Ingénierie IA on laptops and larger: the page snaps from one screen to the next (set by the page itself) */
 html.snap-screens { scroll-snap-type: y mandatory; }
 
+/* Scroll cue on the opening screen of Ingénierie IA: three chevrons that light up one after the other, wine over navy */
+.scroll-chevrons { display: flex; width: max-content; flex-direction: column; align-items: center; color: #0c1b4a; }
+.scroll-chevrons small { margin-bottom: 6px; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(12,27,74,0.55); }
+.scroll-chevrons svg { width: 28px; height: 14px; margin-top: -3px; opacity: 0.15; animation: chevron-light 1.8s ease-in-out infinite; }
+.scroll-chevrons svg:nth-of-type(2) { animation-delay: 0.2s; }
+.scroll-chevrons svg:nth-of-type(3) { animation-delay: 0.4s; }
+.scroll-chevrons:hover small { color: #8c2f45; }
+.scroll-chevrons:focus-visible { outline: 2px solid #8c2f45; outline-offset: 6px; border-radius: 4px; }
+@keyframes chevron-light { 0%, 100% { opacity: 0.15; color: #0c1b4a; } 40% { opacity: 1; color: #8c2f45; } }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-chevrons svg { animation: none; opacity: 0.6; }
+}
+
 /* A thin outline in Anndal's amber and brown round the answer box. While we wait, the two arcs
    lengthen until they close the box; when the answer arrives, they fade away. */
 @property --rim-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }

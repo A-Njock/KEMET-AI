@@ -483,7 +483,7 @@ export default function AIEngineering() {
         <div className="max-w-6xl mx-auto">
           {/* The opening fills the first screen on computers, so the pinned steps only come in once you scroll
               (main already has 10rem of top padding, hence the scroll margin that puts its snap point at the top) */}
-          <div className="lg:min-h-[calc(100vh-10rem)] snap-start scroll-mt-40">
+          <div className="relative lg:min-h-[calc(100vh-10rem)] snap-start scroll-mt-40">
           <h1 className="reveal leading-[1.05]">
             <span className="page-title">
               {isFr ? 'Du prototype à la production' : 'From prototype to production'}
@@ -508,6 +508,23 @@ export default function AIEngineering() {
               {isFr ? 'Entreprise locale ? Voir nos Solutions →' : 'Local business? See our Solutions →'}
             </Link>
           </div>
+          {/* Scroll cue: tells the visitor the page goes on below */}
+          <a
+            href="#engineering"
+            aria-label={isFr ? 'Voir la suite' : 'See more below'}
+            className="scroll-chevrons mt-12 mx-auto lg:absolute lg:bottom-5 lg:left-1/2 lg:-translate-x-1/2 lg:mt-0"
+          >
+            <small>{isFr ? 'Découvrir' : 'Explore'}</small>
+            <svg viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 2l12 10L26 2" />
+            </svg>
+            <svg viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 2l12 10L26 2" />
+            </svg>
+            <svg viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 2l12 10L26 2" />
+            </svg>
+          </a>
           </div>
 
           {/* 01: engineering */}
