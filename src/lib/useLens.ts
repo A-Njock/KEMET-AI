@@ -32,28 +32,44 @@ function sharedDefs(): SVGDefsElement {
 // Displacement map for a pill of size w x h: red is the horizontal push, green the vertical one, 128 means none.
 // Inside a band along the rim the push follows the surface normal and grows toward the edge. The sign is flipped so
 // the filter draws from the inside of the button, never from outside its box.
-function lensMap(w: number, h: number, bezel: number): string {
+function lensMap(w: number, h: number, bezel: number, corner = h / 2): string {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const g = canvas.getContext('2d');
   if (!g) return '';
   const img = g.createImageData(w, h);
-  const r = h / 2;
+  const r = Math.min(corner, h / 2, w / 2);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
+      // rounded rectangle: a pill when the corner is half the height
       const cx = Math.min(Math.max(x + 0.5, r), w - r);
+      const cy = Math.min(Math.max(y + 0.5, r), h - r);
       const vx = x + 0.5 - cx;
-      const vy = y + 0.5 - h / 2;
-      const dist = Math.hypot(vx, vy) || 1;
-      const inside = r - dist;
+      const vy = y + 0.5 - cy;
+      const dist = Math.hypot(vx, vy);
+      let nx = vx / (dist || 1);
+      let ny = vy / (dist || 1);
+      let inside = r - dist;
+      if (dist === 0) {
+        // on a flat side: the nearest edge decides
+        const left = x + 0.5;
+        const right = w - x - 0.5;
+        const top = y + 0.5;
+        const bottom = h - y - 0.5;
+        const m = Math.min(left, right, top, bottom);
+        inside = m;
+        nx = m === left ? -1 : m === right ? 1 : 0;
+        ny = m === top ? -1 : m === bottom ? 1 : 0;
+        if (nx === 0 && ny === 0) ny = 1;
+      }
       let dx = 0;
       let dy = 0;
       if (inside < bezel) {
         const t = 1 - Math.max(inside, 0) / bezel;
         const f = Math.pow(t, 1.7);
-        dx = (vx / dist) * f;
-        dy = (vy / dist) * f;
+        dx = nx * f;
+        dy = ny * f;
       }
       const i = (y * w + x) * 4;
       img.data[i] = 128 - dx * 127;
@@ -66,7 +82,7 @@ function lensMap(w: number, h: number, bezel: number): string {
   return canvas.toDataURL();
 }
 
-export function useLens<T extends HTMLElement>(strength = 26) {
+export function useLens<T extends HTMLElement>(strength = 26, corner?: number) {
   const ref = useRef<T>(null);
 
   useEffect(() => {
@@ -104,11 +120,14 @@ export function useLens<T extends HTMLElement>(strength = 26) {
       }
       if (`${w}x${h}` === size) return;
       size = `${w}x${h}`;
-      filter.setAttribute('width', String(w));
-      filter.setAttribute('height', String(h));
+      // the filter area is wider than the element, or the rim of the picture comes out empty
+      filter.setAttribute('x', '-60');
+      filter.setAttribute('y', '-60');
+      filter.setAttribute('width', String(w + 120));
+      filter.setAttribute('height', String(h + 120));
       image.setAttribute('width', String(w));
       image.setAttribute('height', String(h));
-      image.setAttribute('href', lensMap(w, h, Math.min(h * 0.6, 28)));
+      image.setAttribute('href', lensMap(w, h, Math.min(h * 0.6, 28), corner));
       el.style.backdropFilter = `url(#${id}) blur(0.6px) saturate(150%) brightness(1.03)`;
       el.setAttribute('data-lens', 'on');
     };

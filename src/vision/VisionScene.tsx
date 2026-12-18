@@ -2,6 +2,16 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { SilkRenderer } from './silkRenderer';
 import { DOTTED_PAPER, SILK, VISION_PALETTE } from './theme';
 import s from './VisionScene.module.css';
+import { useLens } from '../lib/useLens';
+
+function LensCard({ className, children }: { className: string; children: ReactNode }) {
+  const ref = useLens<HTMLElement>(26, 26);
+  return (
+    <article ref={ref} data-clear="" className={className}>
+      {children}
+    </article>
+  );
+}
 
 // Notre Vision as one pinned screen that the scroll plays through: three blocks of copy that leave and arrive word
 // by word, then two glass cards and the GANP mark in a soft glow. Structure after uberdesigner's "alpha project";
@@ -124,6 +134,8 @@ export default function VisionScene({
   backdrop?: 'silk' | 'dots';      // 'dots': still dotted paper instead of the moving silk
 }) {
   const layout = LAYOUT_3;
+  // Clear glass cards where the backdrop is the plain dotted paper (Nos Solutions); the silk scene keeps its blurred copy
+  const clear = backdrop === 'dots';
   const scrollRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -376,15 +388,18 @@ export default function VisionScene({
               data-cards={`b${k}`}
               className={`${s.cards} ${k === 0 ? `${s.cardsFirst} ${intro ? s.introCards : ''}` : ''}`}
             >
-              {blocks[k].cards.map((c, i) => (
-                <article key={c.title} className={`${s.card} ${i === 0 ? s.cardLeft : s.cardRight}`}>
-                  <canvas data-blur="24" aria-hidden="true" />
+              {blocks[k].cards.map((c, i) => {
+                const Wrap = clear ? LensCard : 'article';
+                return (
+                <Wrap key={c.title} className={`${s.card} ${i === 0 ? s.cardLeft : s.cardRight}`}>
+                  {!clear && <canvas data-blur="24" aria-hidden="true" />}
                   <div className={s.cardText}>
                     <h3>{c.title}</h3>
                     <p>{c.text}</p>
                   </div>
-                </article>
-              ))}
+                </Wrap>
+                );
+              })}
             </div>
           ))}
           {blocks.map((b, k) => (

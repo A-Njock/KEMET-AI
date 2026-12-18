@@ -334,7 +334,7 @@ export default function Formations() {
               width plus a 20 px gap), with room for the arrows either side:
               under 640 px (phone): 1 card, 300 px, arrows below · 640 to 899 px: 1 card, 400 px
               · 900 to 1139 px: 2 cards, 340 px · 1140 to 1599 px: 2 cards, 440 px · 1600 px and over: 3 cards, 440 px.
-              The position ("01 / 08", "01–02 / 08") sits above the strip's top right corner. */}
+              A "More" link with an arrow sits above the strip's top right corner while courses remain. */}
         </div>
         <div className="reveal w-full mt-2 sm:mt-4" role="region" aria-roledescription="carousel" aria-label={isFr ? 'Nos formations' : 'Our courses'}>
           <div className="flex items-center justify-center gap-3 lg:gap-5">
@@ -342,14 +342,21 @@ export default function Formations() {
               <Arrow dir={-1} disabled={row.atStart} onClick={() => row.step(-1)} label={isFr ? 'Formations précédentes' : 'Previous courses'} />
             </div>
             <div className="w-full max-w-[300px] sm:max-w-[400px] min-[900px]:max-w-[680px] min-[1140px]:max-w-[880px] min-[1600px]:max-w-[1320px]">
-              <p className="px-2.5 text-right text-[13px] tracking-[0.18em] text-[#8C2F45] tabular-nums" aria-live="polite">
-                {/* "02 / 08" with one card in view, "02–03 / 08" with two, "02–04 / 08" with three */}
-                {[row.first + 1, Math.min(COURSES.length, row.first + row.shown)]
-                  .filter((n, k, a) => k === 0 || n !== a[0])
-                  .map((n) => String(n).padStart(2, '0'))
-                  .join('–')}{' '}
-                / {String(COURSES.length).padStart(2, '0')}
-              </p>
+              {/* "More" with an arrow while there are courses further along; it steps the strip like the side arrows */}
+              <div className="px-2.5 flex justify-end h-5">
+                <button
+                  type="button"
+                  onClick={() => row.step(1)}
+                  disabled={row.atEnd}
+                  className="inline-flex items-center gap-1.5 text-[13px] tracking-[0.18em] uppercase text-[#8C2F45] transition-opacity disabled:opacity-0 disabled:pointer-events-none hover:opacity-70"
+                  aria-label={isFr ? 'Formations suivantes' : 'Next courses'}
+                >
+                  {isFr ? 'Plus' : 'More'}
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
               <div ref={row.stripRef} onScroll={row.update} className="no-scrollbar flex overflow-x-auto snap-x snap-mandatory pt-3 pb-10">
                 {COURSES.map((c, i) => (
                   <div

@@ -451,3 +451,6 @@
     animation-delay: 0s;
   }
 }
+
+/* clear glass preview: colour behind the cards, and cards that keep almost no fill of their own */
+.card[data-clear] { --card-fill: rgba(255, 255, 255, 0.06); --card-tint: rgba(255, 255, 255, 0); }

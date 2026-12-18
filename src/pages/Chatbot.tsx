@@ -413,11 +413,12 @@ export default function Chatbot() {
               <div className="mt-6 sm:mt-10 flex flex-wrap justify-center gap-2 sm:gap-3 max-w-lg mx-auto px-1">
                 {((isFr ? config?.chat.suggested_fr : config?.chat.suggested_en)?.length
                   ? (isFr ? config!.chat.suggested_fr : config!.chat.suggested_en)
-                  : (isFr ? suggestedFr : suggestedEn)).map((q) => (
+                  : (isFr ? suggestedFr : suggestedEn)).map((q, i) => (
                   <button
                     key={q}
                     onClick={() => setInput(q)}
-                    className="glass-amber-soft px-3 py-2 sm:px-4 rounded-full text-sm sm:text-base text-left"
+                    // on a phone only the first two fit comfortably; the third shows from the small-tablet width up
+                    className={`glass-amber-soft px-3 py-2 sm:px-4 rounded-full text-sm sm:text-base text-left ${i >= 2 ? 'hidden sm:inline-block' : ''}`}
                   >
                     {q}
                   </button>
