@@ -384,6 +384,32 @@ body::before {
   }
 }
 
+/* With the glass on, the white strip behind the header goes: the page slides under the nav pill, and that is what the
+   glass bends. The logo keeps its place over a soft ivory fade so it stays readable. */
+.site-header[data-solid='true']:has(.sh-links[data-lens='on']) {
+  background: linear-gradient(180deg, rgba(249, 247, 243, 0.92), rgba(249, 247, 243, 0));
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Liquid glass on the nav pill and "Contact us" (set by useLens only where the browser can bend the backdrop):
+   almost no fill, so the picture behind shows through and is bent near the rim, plus a rim of light on the top left
+   and a softer one on the bottom right. Browsers that cannot bend keep the frosted look above. */
+.sh-links[data-lens='on'],
+[class*='_links_'][data-lens='on'] {
+  background: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), inset 0 0 0 2px rgba(12, 27, 74, 0.05),
+    inset 2px 3px 4px -2px rgba(255, 255, 255, 0.95), inset -2px -3px 4px -2px rgba(255, 255, 255, 0.55),
+    0 10px 24px -12px rgba(12, 27, 74, 0.4) !important;
+}
+
+.sh-cta[data-lens='on'],
+[class*='_demo_'][data-lens='on'] {
+  background: rgba(140, 47, 69, 0.78) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 2px 3px 4px -2px rgba(255, 255, 255, 0.85),
+    inset -2px -3px 4px -2px rgba(255, 255, 255, 0.4), 0 10px 22px -10px rgba(140, 47, 69, 0.7) !important;
+}
+
 /* The rest of the glass family. All share one recipe: a see-through fill, a blur of what is behind, a bright hairline
    edge and a soft light from the top. Wine and navy are tinted, clear is white, round is for icon buttons, and the
    amber ones belong to the Anndal chat (its own amber and brown palette). */

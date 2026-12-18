@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import styles from "./Nav.module.css";
 import { WHATSAPP } from "../lib/contact";
+import { useLens } from "../lib/useLens";
 
 // The landing page's header. Below 1024 px the centred link pill doesn't fit, so a menu button opens the same links in
 // a panel (with the language switch on phones, where the header row has no room for it).
@@ -11,6 +12,8 @@ export function Nav() {
   const isFr = i18n.language.startsWith("fr");
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
+  const linksRef = useLens<HTMLElement>();
+  const ctaRef = useLens<HTMLAnchorElement>();
   const links = [
     { to: "/solutions", label: t("nav_solutions") },
     { to: "/ai-engineering", label: t("nav_data") },
@@ -46,7 +49,7 @@ export function Nav() {
         <img src="/ganp-logo-multicolor.png" width={42} height={34} alt="" />
         <span>GANP</span>
       </Link>
-      <nav className={styles.links} aria-label="Main">
+      <nav ref={linksRef} className={styles.links} aria-label="Main">
         {links.map((l) => (
           <Link key={l.to} to={l.to}>
             {l.label}
@@ -58,7 +61,7 @@ export function Nav() {
           {isFr ? "EN" : "FR"}
         </button>
         {/* The site's contact channel (same WhatsApp link as the footer) */}
-        <a className={styles.demo} href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+        <a ref={ctaRef} className={styles.demo} href={WHATSAPP} target="_blank" rel="noopener noreferrer">
           {isFr ? "Contactez-nous" : "Contact us"}
         </a>
         <button

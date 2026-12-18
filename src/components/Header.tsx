@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef } from 'react';
 import { WHATSAPP } from '../lib/contact';
+import { useLens } from '../lib/useLens';
 
 interface HeaderProps {
   theme?: 'light' | 'dark';
@@ -19,6 +20,8 @@ export default function Header({ simple = false, chatMode = false, dark = false,
   const [isScrolled, setIsScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
+  const linksRef = useLens<HTMLElement>();
+  const ctaRef = useLens<HTMLAnchorElement>();
   const { pathname } = useLocation();
   const isCurrent = (to: string) => pathname === to || pathname.startsWith(to + '/');
   const navLinks = [
@@ -85,7 +88,7 @@ export default function Header({ simple = false, chatMode = false, dark = false,
 
       {/* Page links: a centred glass pill, as on the landing page */}
       {!simple && (
-        <nav className="sh-links" aria-label={fr ? 'Navigation principale' : 'Main navigation'}>
+        <nav ref={linksRef} className="sh-links" aria-label={fr ? 'Navigation principale' : 'Main navigation'}>
           {navLinks.map(({ to, label }) => (
             <Link key={to} to={to} aria-current={isCurrent(to) ? 'page' : undefined}>
               {label}
@@ -106,7 +109,7 @@ export default function Header({ simple = false, chatMode = false, dark = false,
         </button>
 
         {!chatMode && (
-          <a className="sh-cta" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+          <a ref={ctaRef} className="sh-cta" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
             {fr ? 'Contactez-nous' : 'Contact us'}
           </a>
         )}
