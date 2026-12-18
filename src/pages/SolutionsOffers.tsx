@@ -49,8 +49,7 @@ const OFFERS: Offer[] = [
 ];
 
 export const CARD = 'reveal rounded-[22px] border border-white/70 bg-white/60 shadow-[0_18px_50px_-28px_rgba(12,27,74,0.28)] backdrop-blur';
-export const PILL =
-  'inline-flex items-center px-6 py-3 rounded-full border border-[#0C1B4A]/30 text-[#0C1B4A] text-[15px] font-medium hover:bg-[#0C1B4A] hover:text-white hover:border-[#0C1B4A] transition-colors';
+export const PILL = 'glass-pill inline-flex items-center px-6 py-3 rounded-full text-[15px] font-medium';
 
 export default function SolutionsOffers({ isFr }: { isFr: boolean }) {
   const ref = useReveal();

@@ -21,7 +21,7 @@ export default function LocalLanguageButton({ isFr }: { isFr: boolean }) {
         // Safari gives a clicked button no focus, and the list closes on the loss of focus
         onClick={(e) => { e.currentTarget.focus(); setOpen(!open); }}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-md border border-[#DDE2EE] bg-[#F6F7FB] px-3 py-[5px] text-[13px] text-slate/70 transition-colors hover:text-[#622504]"
+        className="glass-amber-soft inline-flex items-center gap-1.5 rounded-full px-3 py-[5px] text-[13px]"
       >
         {isFr ? 'Réponse en langue locale' : 'Local language answer'}
         <span className={chip}>{soon}</span>

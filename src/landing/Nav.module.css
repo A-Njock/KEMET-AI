@@ -43,10 +43,11 @@
   display: flex;
   gap: var(--nav-gap);
   padding: calc(var(--nav-pad-y) - 1px) calc(var(--nav-pad-x) - 1px);
-  border: 1px solid var(--glass-line);
   border-radius: var(--round);
-  background: var(--glass);
-  backdrop-filter: blur(8px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 26px -12px rgba(0, 0, 0, 0.5);
   font-size: var(--body);
   white-space: nowrap;
 }
@@ -73,12 +74,16 @@
 
 .demo {
   background: var(--brand-gradient);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.2), inset 0 -8px 14px -8px rgba(255, 255, 255, 0.2);
 }
 
 .lang {
   padding: calc(var(--pill-pad-y) - 1px) calc(var(--pill-pad-x) - 1px);
-  border: 1px solid var(--glass-line);
-  background: var(--glass);
+  border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
 }
 
 :global(html[data-intro="ready"]) .root button {
@@ -255,4 +260,11 @@
 /* Light theme: the gradient contact button keeps its white text */
 :global(html[data-theme="light"]) .demo {
   color: #ffffff;
+}
+
+/* Light theme: the same glass, white over the paper colour */
+:global(html[data-theme="light"]) .links,
+:global(html[data-theme="light"]) .lang {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36));
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 10px 22px -12px rgba(12, 27, 74, 0.4);
 }

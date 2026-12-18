@@ -334,7 +334,7 @@ function Interest({ id, name, label, text, lang, bare }: { id: string; name: str
           <button
             type="submit"
             disabled={status === 'sending'}
-            className="rounded-full border border-[#0C1B4A]/30 px-5 py-2.5 text-[15px] font-medium hover:bg-[#0C1B4A] hover:text-white hover:border-[#0C1B4A] transition-colors disabled:opacity-60"
+            className="glass-wine rounded-full px-5 py-2.5 text-[15px] font-medium disabled:opacity-60"
           >
             {isFr ? 'Prévenez-moi' : 'Keep me posted'}
           </button>

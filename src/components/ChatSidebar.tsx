@@ -24,7 +24,7 @@ interface Props {
 
 const GLASS = 'bg-white/70 backdrop-blur-xl border border-[#622504]/10 shadow-[0_18px_40px_-24px_rgba(98,37,4,0.35)]';
 const ROUND =
-  'flex items-center justify-center w-9 h-9 rounded-full text-[#622504] hover:bg-[#AC571C]/10 transition-colors disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#AC571C]/50';
+  'flex items-center justify-center w-9 h-9 rounded-full glass-amber-soft disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#AC571C]/50';
 
 const icon = (d: string, size = 'w-[18px] h-[18px]') => (
   <svg className={size} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -94,7 +94,7 @@ export default function ChatSidebar(props: Props) {
             type="button"
             onClick={onNew}
             disabled={busy}
-            className="group w-full flex items-center gap-3 pl-1 pr-4 py-1 rounded-full bg-royal/80 text-sm font-semibold text-white hover:bg-royal hover:shadow-[0_8px_20px_-12px_rgba(184,137,42,0.8)] transition-all disabled:opacity-40"
+            className="group w-full flex items-center gap-3 pl-1 pr-4 py-1 rounded-full glass-gold text-sm font-semibold disabled:opacity-40"
           >
             <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/90 text-royal transition-transform group-hover:rotate-90">
               {icon(NEW_ICON, 'w-4 h-4')}

@@ -50,7 +50,7 @@ function ClarifyChoices({ options, french, onPick, onOther }: {
         <button
           key={option}
           onClick={() => onPick(option)}
-          className="self-start max-w-full text-left rounded-xl border border-[#622504]/20 bg-[#FCFAF7] px-4 py-2 text-[15px] text-navy hover:border-[#AC571C] hover:bg-white transition-colors"
+          className="glass-amber-soft self-start max-w-full text-left rounded-xl px-4 py-2 text-[15px]"
         >
           <span className="mr-2 font-bold text-[#AC571C]">{String.fromCharCode(65 + i)}</span>{option}
         </button>
@@ -417,7 +417,7 @@ export default function Chatbot() {
                   <button
                     key={q}
                     onClick={() => setInput(q)}
-                    className="px-3 py-2 sm:px-4 bg-white border border-[#DDE2EE] rounded-full text-sm sm:text-base text-slate hover:border-royal hover:text-royal transition-all duration-200 text-left"
+                    className="glass-amber-soft px-3 py-2 sm:px-4 rounded-full text-sm sm:text-base text-left"
                   >
                     {q}
                   </button>
@@ -614,7 +614,7 @@ export default function Chatbot() {
               className={`flex-shrink-0 mb-1 mr-1 p-3 rounded-xl transition-all duration-200 ${
                 loading || !input.trim()
                   ? 'bg-[#DDE2EE] text-slate/40 cursor-not-allowed'
-                  : 'bg-royal text-white hover:bg-royal-light hover:shadow-btn'
+                  : 'glass-amber'
               }`}
             >
               {loading ? (
@@ -637,7 +637,7 @@ export default function Chatbot() {
                     type="button"
                     onClick={() => chooseLength(short)}
                     aria-pressed={brief === short}
-                    className={`px-3 py-1 rounded-[5px] transition-colors ${brief === short ? 'bg-royal/80 text-white font-semibold' : 'text-slate/70 hover:text-[#622504]'}`}
+                    className={`px-3 py-1 rounded-[5px] transition-colors ${brief === short ? 'glass-gold font-semibold' : 'text-slate/70 hover:text-[#622504]'}`}
                   >
                     {short ? (isFr ? 'Réponse courte' : 'Short answer') : (isFr ? 'Détaillée' : 'Detailed')}
                   </button>

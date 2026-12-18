@@ -215,8 +215,8 @@ const COURSES: Course[] = [
 // The cards in the style the site's tool cards use: soft glass, a semibold title, wine dots
 const CARD =
   'h-full rounded-[22px] border border-white/70 bg-white/60 shadow-[0_18px_50px_-28px_rgba(12,27,74,0.28)] backdrop-blur p-7 sm:p-9 flex flex-col';
-const PILL = 'inline-flex items-center px-6 py-3 rounded-full border text-[14px] sm:text-[15px] 2xl:text-[16px] font-medium transition-colors';
-const CHIP = 'px-4 py-2 rounded-full border text-[13px] sm:text-[14px] 2xl:text-[15px] transition-colors';
+const PILL = 'inline-flex items-center px-6 py-3 rounded-full text-[14px] sm:text-[15px] 2xl:text-[16px] font-medium';
+const CHIP = 'px-4 py-2 rounded-full text-[13px] sm:text-[14px] 2xl:text-[15px]';
 
 // The course row: still cards, moved one card at a time with the arrows (or a swipe on a touch screen). The strip is
 // a scroll box that snaps to each card, so it always rests on whole cards. Each arrow fades at its end of the row.
@@ -249,7 +249,7 @@ function useCourseRow(count: number) {
 }
 
 const ARROW =
-  'flex-shrink-0 grid place-items-center h-10 w-10 sm:h-12 sm:w-12 2xl:h-14 2xl:w-14 rounded-full border border-[#0C1B4A]/15 bg-white/70 backdrop-blur text-[#0C1B4A] shadow-[0_10px_30px_-18px_rgba(12,27,74,0.45)] transition-all duration-300 hover:bg-[#0C1B4A] hover:text-white hover:border-[#0C1B4A] disabled:opacity-0 disabled:pointer-events-none';
+  'flex-shrink-0 grid place-items-center h-10 w-10 sm:h-12 sm:w-12 2xl:h-14 2xl:w-14 rounded-full glass-round disabled:opacity-0 disabled:pointer-events-none';
 
 function Arrow({ dir, disabled, onClick, label }: { dir: 1 | -1; disabled: boolean; onClick: () => void; label: string }) {
   return (
@@ -415,7 +415,7 @@ export default function Formations() {
                         type="button"
                         onClick={() => toggle(c.id)}
                         aria-pressed={on}
-                        className={`${CHIP} ${on ? 'bg-[#0C1B4A] border-[#0C1B4A] text-white' : 'border-[#0C1B4A]/20 bg-white/50 text-[#0C1B4A]/80 hover:border-[#0C1B4A]/50'}`}
+                        className={`${CHIP} ${on ? 'glass-navy' : 'glass-clear'}`}
                       >
                         {c.title[lang]}
                       </button>
@@ -427,7 +427,7 @@ export default function Formations() {
                     aria-pressed={otherOn}
                     aria-expanded={otherOn}
                     aria-controls="interet-autre"
-                    className={`${CHIP} inline-flex items-center gap-1.5 ${otherOn ? 'bg-[#0C1B4A] border-[#0C1B4A] text-white' : 'border-dashed border-[#0C1B4A]/35 bg-white/50 text-[#0C1B4A]/80 hover:border-[#0C1B4A]/60'}`}
+                    className={`${CHIP} inline-flex items-center gap-1.5 ${otherOn ? 'glass-navy' : 'glass-clear'}`}
                   >
                     <span aria-hidden="true" className={`inline-block transition-transform duration-300 ${otherOn ? 'rotate-45' : ''}`}>+</span>
                     {isFr ? 'Autre' : 'Other'}
@@ -473,7 +473,7 @@ export default function Formations() {
                   <button
                     type="submit"
                     disabled={status === 'sending'}
-                    className={`${PILL} justify-center border-[#0C1B4A] bg-[#0C1B4A] text-white hover:bg-[#0C1B4A]/90 disabled:opacity-60`}
+                    className={`${PILL} glass-wine justify-center disabled:opacity-60`}
                   >
                     {status === 'sending' ? (isFr ? 'Envoi…' : 'Sending…') : isFr ? 'Être prévenu(e)' : 'Keep me posted'}
                   </button>
