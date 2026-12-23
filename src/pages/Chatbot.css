@@ -17,6 +17,14 @@
 .anndal .font-display,
 .anndal .site-header { font-family: inherit; }
 .anndal .site-header { --sh-ink: var(--ink); }
+/* A phone turned sideways shrinks the header's own measure: the buttons keep a size a finger can use */
+.anndal .sh-pill { display: inline-flex; align-items: center; min-height: 36px; padding-inline: max(14px, calc(var(--sh-pad-x) - 1px)); font-size: max(14px, var(--sh-body)); }
+/* Small links: the area that answers the finger is larger than the words */
+.anndal .site-header a:not(.sh-pill),
+.ask-warning button { position: relative; }
+.anndal .site-header a:not(.sh-pill)::after,
+.ask-warning button::after { content: ''; position: absolute; inset: -12px -8px; }
+.ask-row > div > button { padding-block: 12px; }
 
 .anndal-title {
   margin: 0;

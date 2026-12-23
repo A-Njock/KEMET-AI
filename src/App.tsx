@@ -1,6 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import NewLookPage from './newlook/NewLookPage';
-import Outils from './pages/Outils';
 import Chatbot from './pages/Chatbot';
 import ScrollToTop from './components/ScrollToTop';
 
@@ -9,7 +8,7 @@ function App() {
     <Router>
       <ScrollToTop />
       <Routes>
-        {/* The new look: four pages. The earlier site is kept in git (tag v-before-new-look): check that tag out to bring it back */}
+        {/* The new look: five pages (the tools are further down). The earlier site is kept in git (tag v-before-new-look): check that tag out to bring it back */}
         <Route path="/" element={<NewLookPage key="home" name="home" />} />
         <Route path="/businesses" element={<NewLookPage key="businesses" name="businesses" />} />
         <Route path="/ai-labs" element={<NewLookPage key="ai-labs" name="ai-labs" />} />
@@ -19,7 +18,7 @@ function App() {
         <Route path="/ai-engineering" element={<Navigate to="/ai-labs" replace />} />
         <Route path="/donnees-ia" element={<Navigate to="/ai-labs" replace />} />
         <Route path="/formations" element={<Navigate to="/training" replace />} />
-        <Route path="/outils" element={<Outils />} />
+        <Route path="/outils" element={<NewLookPage key="tools" name="tools" />} />
         {/* The old "coming soon" marketplace pages are archived (archive/src/pages): their links land on the home page */}
         <Route path="/immobilier" element={<Navigate to="/" replace />} />
         <Route path="/achat-vente" element={<Navigate to="/" replace />} />

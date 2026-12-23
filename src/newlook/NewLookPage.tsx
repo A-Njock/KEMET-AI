@@ -9,10 +9,11 @@ import homeHtml from './home.html?raw';
 import businessesHtml from './businesses.html?raw';
 import aiLabsHtml from './ai-labs.html?raw';
 import trainingHtml from './training.html?raw';
+import toolsHtml from './tools.html?raw';
 
-// The new look: four pages written as plain HTML (src/newlook/*.html) with their own stylesheet (public/new/styles.css).
+// The new look: five pages written as plain HTML (src/newlook/*.html) with their own stylesheet (public/new/styles.css).
 // The stylesheet is attached only while one of these pages is on screen, so it never touches Anndal or the older pages.
-const PAGES = { home: homeHtml, businesses: businessesHtml, 'ai-labs': aiLabsHtml, training: trainingHtml };
+const PAGES = { home: homeHtml, businesses: businessesHtml, 'ai-labs': aiLabsHtml, training: trainingHtml, tools: toolsHtml };
 export type NewLookName = keyof typeof PAGES;
 
 // The particle logo behind the opening text: loaded after the page, so the words never wait for it
@@ -34,7 +35,7 @@ function toFrench(html: string): string {
     .replace(/\?text=([^"]+)"/g, (_, text) => `?text=${encodeURIComponent(fr(decodeURIComponent(text)))}"`);
 }
 
-// One stylesheet for the four pages: kept while going from one to the next, removed when none is on screen
+// One stylesheet for the five pages: kept while going from one to the next, removed when none is on screen
 let sheet: HTMLLinkElement | null = null;
 let users = 0;
 
@@ -146,15 +147,18 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
         menuButton?.focus();
       }
     };
-    const signup = el.querySelector<HTMLFormElement>('#signup');
+    // Email lists: the course dates, and the tools that are not open yet (the form names its tool)
     const onSubmit = (event: Event) => {
+      const form = (event.target as HTMLElement).closest<HTMLFormElement>('.signup');
+      if (!form) return;
       event.preventDefault();
-      if (!signup) return;
-      const email = signup.querySelector('input')?.value.trim() ?? '';
-      const subject = isFr ? 'Dates des formations' : 'Course dates';
-      const body = isFr ? `Merci de me prévenir quand une formation ouvre. Mon email : ${email}` : `Please tell me when a course opens. My email: ${email}`;
+      const email = form.querySelector('input')?.value.trim() ?? '';
+      const tool = form.dataset.tool;
+      const what = tool ? (isFr ? `${tool} ouvre` : `${tool} opens`) : isFr ? 'une formation ouvre' : 'a course opens';
+      const subject = tool ? `${tool} : ${isFr ? 'liste d’attente' : 'waiting list'}` : isFr ? 'Dates des formations' : 'Course dates';
+      const body = isFr ? `Merci de me prévenir quand ${what}. Mon email : ${email}` : `Please tell me when ${what}. My email: ${email}`;
       window.location.href = `mailto:${SIGNUP_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      const note = signup.querySelector('.signup-note');
+      const note = form.querySelector('.signup-note');
       if (note) {
         note.textContent = isFr
           ? `Votre messagerie devrait s’ouvrir avec un message prêt à envoyer. Sinon, écrivez à ${SIGNUP_EMAIL}.`
@@ -163,11 +167,11 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
     };
     el.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
-    signup?.addEventListener('submit', onSubmit);
+    el.addEventListener('submit', onSubmit);
     return () => {
       el.removeEventListener('click', onClick);
       document.removeEventListener('keydown', onKey);
-      signup?.removeEventListener('submit', onSubmit);
+      el.removeEventListener('submit', onSubmit);
     };
   }, [name, navigate, isFr, setLang]);
 

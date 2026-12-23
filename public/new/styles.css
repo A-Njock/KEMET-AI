@@ -394,6 +394,9 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   background: rgb(255 255 255 / 0.74);
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
 }
+/* Where the edge cannot bend the cloth (iPhone, Safari, Firefox) the heart is nearly solid: the text stays readable
+   even when the browser does not blur what is behind */
+.example .glass-lens:not([data-lens="on"]) + .glass-frost { background: rgb(255 255 255 / 0.9); }
 
 @media (max-width: 520px) {
   .example { padding: 12px; }
@@ -1051,6 +1054,34 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   border-spacing: 0;
 }
 
+/* ---------- Tools page ---------- */
+.tool {
+  max-width: 1296px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: clamp(44px, 5vw, 72px) clamp(20px, 5vw, 72px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px clamp(32px, 4.5vw, 64px);
+  align-items: center;
+}
+.tool-screen { display: block; border: 1px solid var(--line); }
+.tool-screen img { display: block; width: 100%; height: auto; }
+.tool-text { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.tool-status { font-size: 16px; font-weight: 600; color: var(--teal-light); }
+.tool-name { margin: 0; line-height: 0; }
+.tool-name img { height: 64px; width: auto; max-width: 100%; }
+.tool-name .tool-logo-square { height: 96px; }
+.tool-blurb { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
+.tool-facts { width: 100%; margin: 4px 0 8px; font-size: 17px; line-height: 1.4; }
+.tool-facts div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+.tool-facts dt { color: var(--muted); }
+.tool-facts dd { margin: 0; }
+.tool-caution { font-size: 16px; }
+.tool-credit { font-size: 13px; color: var(--muted); }
+.tool-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; padding-top: clamp(36px, 4vw, 56px); }
+.tool-lists .signup { margin-top: 0; }
+
 /* ---------- Hover ---------- */
 .nav-link:hover, .phone-link:hover { text-decoration: underline; }
 /* The page the visitor is on, in the colour of its card on the home page */
@@ -1070,8 +1101,9 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- Phone ---------- */
 .phone-menu { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .choices { grid-template-columns: 1fr; }
+  .tool { grid-template-columns: minmax(0, 1fr); }
   .choice-photo { width: min(38%, 220px); }
   .main-nav, .button-header { display: none; }
   .menu-button { display: inline-flex; }

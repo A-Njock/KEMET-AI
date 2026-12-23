@@ -13,7 +13,7 @@
         "description": "GANP builds AI agents and assistants for companies and public services. For AI labs, we supply data in African languages, evaluate models and take them to production."
       }
     },
-    "outils": {
+    "tools": {
       "path": "/outils",
       "fr": {
         "title": "Produits · Anndal et Diwasa · GANP",
