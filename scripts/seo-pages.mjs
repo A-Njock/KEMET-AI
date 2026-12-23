@@ -14,7 +14,10 @@ const swap = (html, re, value) => {
   return html.replace(re, value);
 };
 
-for (const page of Object.values(seo.pages)) {
+// Pages kept only for the older code (marked "legacy") now redirect to the new ones: no file, no sitemap line
+const live = Object.values(seo.pages).filter((p) => !p.legacy);
+
+for (const page of live) {
   // French by default; a page aimed at foreign visitors sets "prerender": "en" to ship its English tags instead
   const lang = page.prerender === 'en' ? 'en' : 'fr';
   const { title, description } = page[lang];
@@ -33,9 +36,9 @@ for (const page of Object.values(seo.pages)) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = Object.values(seo.pages)
+const urls = live
   .map((p) => `  <url><loc>${seo.site}${p.path}</loc><lastmod>${today}</lastmod></url>`)
   .join('\n');
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${seo.site}/sitemap.xml\n`);
-console.log(`seo-pages: ${Object.keys(seo.pages).length} pages, sitemap.xml, robots.txt`);
+console.log(`seo-pages: ${live.length} pages, sitemap.xml, robots.txt`);
