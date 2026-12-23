@@ -52,7 +52,7 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
     return (
       <button
         onClick={() => setOpen(true)}
-        className="self-start pl-1 text-left text-[13px] text-slate/70 hover:text-[#622504] animate-fade-in"
+        className="self-start pl-1 text-left text-[13px] text-[#80604B] hover:text-[#622504] animate-fade-in"
         style={{ animationDelay: '1.2s', animationFillMode: 'backwards' }}
       >
         {french ? 'Besoin d’un professionnel pour ce dossier ? ' : 'Need a professional for this matter? '}
@@ -68,8 +68,8 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
       className="relative mt-3 rounded-xl border border-[#622504]/10 bg-[#F3ECE1] shadow-sm overflow-hidden opacity-90 hover:opacity-100 transition-opacity duration-500 animate-fade-in"
       style={{ animationDelay: '1.5s', animationFillMode: 'backwards' }}
     >
-      <div key={s.name + s.category} className="flex items-center gap-2 px-3 py-1.5 bg-[#EADFCF]/70 text-[12px] leading-tight text-slate/80 animate-fade-in">
-        <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-slate/50">{french ? 'Annonce' : 'Ad'}</span>
+      <div key={s.name + s.category} className="flex items-center gap-2 px-3 py-1.5 bg-[#EADFCF]/70 text-[12px] leading-tight text-[#80604B] animate-fade-in">
+        <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-[#80604B]">{french ? 'Annonce' : 'Ad'}</span>
         <span className="min-w-0 truncate">
           {s.placeholder ? (
             <span className="font-medium text-[#622504]/80">{french ? 'Espace réservé aux professionnels recommandés' : 'Space for recommended professionals'}</span>
@@ -80,7 +80,7 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
           {!s.placeholder && (s.address || s.phone) && <span className="hidden sm:inline"> · {[s.address, s.phone].filter(Boolean).join(' · ')}</span>}
         </span>
         <span className="ml-auto flex shrink-0 gap-3">
-          <button onClick={() => setOpen(false)} className="text-slate/50 hover:text-[#622504]" aria-label={french ? 'Masquer' : 'Hide'}>×</button>
+          <button onClick={() => setOpen(false)} className="text-[#80604B] hover:text-[#622504]" aria-label={french ? 'Masquer' : 'Hide'}>×</button>
           {s.tel && (
             <a
               href={`tel:${s.tel}`}
@@ -96,7 +96,7 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
               href={s.website}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              className="text-slate/60 hover:text-[#622504] underline underline-offset-2"
+              className="text-[#80604B] hover:text-[#622504] underline underline-offset-2"
             >
               {french ? 'Site' : 'Web'}
             </a>

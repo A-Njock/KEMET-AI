@@ -94,9 +94,9 @@ export default function ChatSidebar(props: Props) {
             type="button"
             onClick={onNew}
             disabled={busy}
-            className="group w-full flex items-center gap-3 pl-1 pr-4 py-1 rounded-full glass-gold text-sm font-semibold disabled:opacity-40"
+            className="group w-full flex items-center gap-3 pl-1 pr-4 py-1 rounded-full glass-amber-soft text-sm font-semibold disabled:opacity-40"
           >
-            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/90 text-royal transition-transform group-hover:rotate-90">
+            <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/90 text-[#AC571C] transition-transform group-hover:rotate-90">
               {icon(NEW_ICON, 'w-4 h-4')}
             </span>
             {newLabel}
@@ -105,7 +105,7 @@ export default function ChatSidebar(props: Props) {
 
         <div className="flex-1 overflow-y-auto no-scrollbar px-3 pb-3">
           {chats.length === 0 && (
-            <p className="px-2 pt-6 text-center text-sm text-slate/70 leading-relaxed">
+            <p className="px-2 pt-6 text-center text-sm text-[#80604B] leading-relaxed">
               {french ? 'Vos questions apparaîtront ici.' : 'Your questions will appear here.'}
             </p>
           )}
@@ -124,7 +124,7 @@ export default function ChatSidebar(props: Props) {
                         disabled={busy}
                         aria-current={on}
                         title={chat.title}
-                        className={`flex-1 min-w-0 truncate text-left text-sm pl-3 pr-1 py-2.5 disabled:cursor-not-allowed ${on ? 'text-[#4D1806] font-medium' : 'text-navy/80'}`}
+                        className={`flex-1 min-w-0 truncate text-left text-sm pl-3 pr-1 py-2.5 disabled:cursor-not-allowed ${on ? 'text-[#4D1806] font-medium' : 'text-[#3A1A08]/80'}`}
                       >
                         {chat.title}
                       </button>
@@ -133,7 +133,7 @@ export default function ChatSidebar(props: Props) {
                         onClick={() => onDelete(chat.id)}
                         disabled={busy}
                         aria-label={`${french ? 'Supprimer' : 'Delete'} : ${chat.title}`}
-                        className="p-2 text-slate/40 hover:text-red-700 transition-opacity lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                        className="p-2 text-[#80604B]/70 hover:text-red-700 transition-opacity lg:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
                       >
                         {icon(BIN_ICON, 'w-4 h-4')}
                       </button>
@@ -145,7 +145,7 @@ export default function ChatSidebar(props: Props) {
           ))}
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-[#622504]/10 text-[11px] text-slate/70">
+        <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-[#622504]/10 text-[11px] text-[#80604B]">
           <span>{french ? 'Gardées sur cet appareil' : 'Kept on this device'}</span>
           {chats.length > 0 && (
             <button type="button" onClick={onClear} disabled={busy} className="hover:text-red-700 underline underline-offset-2">

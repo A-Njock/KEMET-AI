@@ -29,6 +29,7 @@ import styles from "./Scene.module.css";
 import { INK, INK_DEPTH, LANDING_THEME, PAPER, PAPER_HIGH, PAPER_LOW } from "./theme";
 
 const BG = 0x0c1b4a; // the site navy
+const DEEP = 0x081233; // the water between the rings: the navy, a touch darker
 const MAX_PIXEL_RATIO = 1.75;
 const SMALL_SCREEN = 700; // fewer logo points below this width (CSS px), decided once at mount
 const INTRO_SECONDS = 2.4; // sphere → logo
@@ -49,18 +50,27 @@ const FOLLOW_Y = 0.035; // rotation easing per 60 fps frame (y, then x and z)
 const FOLLOW_XZ = 0.03;
 const REDUCED_TIME = 2; // the moment the scene stands still at, with reduced motion
 const LOGO_BASE = 0.12; // the logo's base in its group (logo.ts: LOGO_BASE)
+const LOGO_H = 6.9; // the logo's height in world units (logo.ts: LOGO_H)
 const LOGO_MID = 3.57; // the logo's vertical centre in its group (logo.ts: LOGO_BASE + LOGO_H / 2)
 
 type Props = {
   store: MutableRefObject<Store>;
   onReady: () => void; // first frame drawn
   onIntroEnd: () => void; // the logo has formed (not called with reduced motion: Home reveals the page itself)
+  // Set when the scene fills a panel of a page instead of the window: always the glowing version, on these colours
+  // `space` is the element the logo is fitted into, wherever the layout puts it
+  panel?: { night: number; deep: number; space?: () => Element | null };
 };
 
-export function Scene({ store, onReady, onIntroEnd }: Props) {
+export function Scene({ store, onReady, onIntroEnd, panel }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const callbacks = useRef({ onReady, onIntroEnd });
   callbacks.current = { onReady, onIntroEnd };
+  const night = panel?.night ?? BG;
+  const deep = panel?.deep ?? DEEP;
+  const inPanel = !!panel;
+  const spaceRef = useRef(panel?.space);
+  spaceRef.current = panel?.space;
 
   useEffect(() => {
     const root = rootRef.current!;
@@ -102,13 +112,14 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
       });
 
     function start(renderer: WebGLRenderer, data: Awaited<ReturnType<typeof buildLogo>>) {
+      const light = LANDING_THEME === "light" && !inPanel;
       const dpr = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
       renderer.setPixelRatio(dpr);
       renderer.outputColorSpace = SRGBColorSpace;
 
       const scene = new ThreeScene();
       // Taken as written: the post pass does no colour conversion, so an sRGB hex would come out darker
-      scene.background = new Color().setHex(BG, LinearSRGBColorSpace);
+      scene.background = new Color().setHex(night, LinearSRGBColorSpace);
       const camera = new PerspectiveCamera(CAMERA.fov, window.innerWidth / window.innerHeight, 0.1, 100);
       camera.position.set(0, CAMERA.y, CAMERA.z);
 
@@ -119,9 +130,9 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
           tDiffuse: { value: null },
           uResolution: { value: new Vector2(window.innerWidth, window.innerHeight) },
           uStrength: { value: 2 },
-          uLight: { value: LANDING_THEME === 'light' ? 1 : 0 },
+          uLight: { value: light ? 1 : 0 },
           uPaper: { value: new Color().setHex(PAPER, LinearSRGBColorSpace) },
-          uNight: { value: new Color().setHex(BG, LinearSRGBColorSpace) },
+          uNight: { value: new Color().setHex(night, LinearSRGBColorSpace) },
           uInk: { value: new Color().setHex(INK ?? 0, LinearSRGBColorSpace) },
           uMono: { value: INK === null ? 0 : 1 },
           uDepth: { value: INK_DEPTH },
@@ -194,7 +205,7 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
         geometry(new PlaneGeometry(42, 26, 220, 140).rotateX(-Math.PI / 2)),
         material(
           new ShaderMaterial({
-            uniforms: { uTime },
+            uniforms: { uTime, uDeep: { value: new Color().setHex(deep, LinearSRGBColorSpace) } },
             transparent: true,
             depthWrite: false,
             side: DoubleSide,
@@ -278,7 +289,7 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
           new ShaderMaterial({
             ...additive,
             depthTest: true,
-            uniforms: { uTime, uPixelRatio, uLogo: starLogo, uAspect: starAspect, uFalloff: { value: LANDING_THEME === "light" ? 1 : 0 } },
+            uniforms: { uTime, uPixelRatio, uLogo: starLogo, uAspect: starAspect, uFalloff: { value: light ? 1 : 0 } },
             vertexShader: glsl.starVertex,
             fragmentShader: glsl.starFragment,
           }),
@@ -316,8 +327,20 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
         camera.aspect = w / h;
         const tanHalf = Math.max(Math.tan((CAMERA.fov / 2) * (Math.PI / 180)), HALF_WIDTH / CAMERA.z / camera.aspect);
         camera.fov = 2 * Math.atan(tanHalf) * (180 / Math.PI);
+        const space = spaceRef.current?.();
+        if (space) {
+          // Zoom until the logo is as tall as its space, then slide the picture so the logo sits in the middle of it
+          const box = root.getBoundingClientRect();
+          const r = space.getBoundingClientRect();
+          const unit = Math.min(r.height / LOGO_H, r.width / (LOGO_H * 1.3)); // px per world unit at the logo
+          camera.fov = 2 * Math.atan(h / (2 * CAMERA.z * unit)) * (180 / Math.PI);
+          const x = r.left + r.width / 2 - box.left;
+          const y = r.top + r.height / 2 - box.top;
+          camera.setViewOffset(w, h, w / 2 - x, h / 2 - y, w, h);
+        }
         camera.updateProjectionMatrix();
-        narrow = clamp01((WIDE_ASPECT - camera.aspect) / (WIDE_ASPECT - PHONE_ASPECT));
+        // In a panel the logo stays in the middle; on the landing page a narrow screen lifts it above the copy
+        narrow = inPanel ? 0 : clamp01((WIDE_ASPECT - camera.aspect) / (WIDE_ASPECT - PHONE_ASPECT));
         starAspect.value = camera.aspect;
         // As many stars as the screen has room for: all of them at 1440×900, about a third on a phone
         starGeo.setDrawRange(0, Math.round(STARS * Math.min(1, Math.max(0.3, (w * h) / (1440 * 900)))));
@@ -329,6 +352,10 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
       resize();
       const observer = new ResizeObserver(resize);
       observer.observe(root);
+      // Nothing is drawn while the scene is scrolled out of view
+      let onScreen = true;
+      const watcher = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
+      watcher.observe(root);
 
       renderer.compile(scene, camera);
 
@@ -340,7 +367,7 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
 
       function frame(now: number) {
         raf = requestAnimationFrame(frame);
-        if (!canvas.clientWidth || !canvas.clientHeight) return;
+        if (!onScreen || !canvas.clientWidth || !canvas.clientHeight) return;
         const dt = Math.min(0.1, (now - last) / 1000);
         last = now;
         const t = s.reduced ? REDUCED_TIME : (now - t0) / 1000;
@@ -408,6 +435,7 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
       return () => {
         cancelAnimationFrame(raf);
         observer.disconnect();
+        watcher.disconnect();
         disposables.forEach((d) => d.dispose());
         aberration.dispose();
         composer.dispose();
@@ -422,11 +450,11 @@ export function Scene({ store, onReady, onIntroEnd }: Props) {
       renderer.forceContextLoss();
       canvas.remove();
     };
-  }, [store]);
+  }, [store, night, deep, inPanel]);
 
   return (
-    <div ref={rootRef} className={styles.root}>
-      <div className={styles.vignette} aria-hidden="true" />
+    <div ref={rootRef} className={inPanel ? styles.panel : styles.root}>
+      {!inPanel && <div className={styles.vignette} aria-hidden="true" />}
     </div>
   );
 }

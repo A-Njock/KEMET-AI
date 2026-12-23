@@ -10,11 +10,7 @@ const getInitialLang = (): 'fr' | 'en' => {
       if (stored === 'fr' || stored === 'en') return stored;
     }
   } catch {}
-  const browserLang =
-    typeof navigator !== 'undefined' && typeof navigator.language === 'string'
-      ? navigator.language.toLowerCase()
-      : 'en';
-  return browserLang.startsWith('fr') ? 'fr' : 'en';
+  return 'fr'; // everyone lands in French; English is one click away and remembered
 };
 
 const initialLang = getInitialLang();

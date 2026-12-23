@@ -4,6 +4,12 @@
   inset: 0;
 }
 
+/* …or fills a panel of a page */
+.panel {
+  position: absolute;
+  inset: 0;
+}
+
 .canvas {
   position: absolute;
   inset: 0;

@@ -284,16 +284,20 @@ void main() {
   gl_FragColor = vec4(ink, a * vGlow * mix(0.85, 0.3, vDepth));
 }`;
 
-export default function SolutionsParticles({ shape }: { shape: ParticleShape }) {
+// phones: also drawn on small screens (elsewhere the pieces are for large screens only)
+export default function SolutionsParticles({ shape, phones = false }: { shape: ParticleShape; phones?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host || !window.matchMedia('(min-width: 1024px)').matches) return;
+    if (!host || (!phones && !window.matchMedia('(min-width: 1024px)').matches)) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let disposed = false;
     let raf = 0;
+    let onScreen = true; // nothing is drawn while the piece is scrolled out of view
+    const watcher = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
+    watcher.observe(host);
     let renderer: WebGLRenderer | null = null;
     let geometry: BufferGeometry | null = null;
     let material: ShaderMaterial | null = null;
@@ -301,6 +305,7 @@ export default function SolutionsParticles({ shape }: { shape: ParticleShape }) 
     try {
       renderer = new WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false });
     } catch {
+      watcher.disconnect();
       return;
     }
     const canvas = renderer.domElement;
@@ -374,6 +379,7 @@ export default function SolutionsParticles({ shape }: { shape: ParticleShape }) 
         let prev = t0;
         const frame = (now: number) => {
           raf = requestAnimationFrame(frame);
+          if (!onScreen) return;
           // The scene fades the wrapper out after step 01: stop drawing once it is gone
           if (Number(getComputedStyle(host.parentElement ?? host).opacity) < 0.002) return;
           const t = (now - t0) / 1000;
@@ -431,6 +437,7 @@ export default function SolutionsParticles({ shape }: { shape: ParticleShape }) 
       window.removeEventListener('pointermove', point);
       document.documentElement.removeEventListener('pointerleave', away);
       disposed = true;
+      watcher.disconnect();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', size);
       geometry?.dispose();
@@ -438,7 +445,7 @@ export default function SolutionsParticles({ shape }: { shape: ParticleShape }) 
       renderer?.dispose();
       canvas.remove();
     };
-  }, [shape]);
+  }, [shape, phones]);
 
   return (
     <div

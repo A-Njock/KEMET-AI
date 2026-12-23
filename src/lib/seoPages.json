@@ -4,14 +4,13 @@
   "pages": {
     "home": {
       "path": "/",
-      "prerender": "en",
       "fr": {
-        "title": "GANP: AI that answers people in their own language",
-        "description": "GANP builds AI assistants for companies and public services in Cameroon, on WhatsApp, a website or the phone. Diagnostic from 500,000 FCFA."
+        "title": "GANP : L’IA qui parle votre langue",
+        "description": "GANP conçoit des agents et assistants IA pour les entreprises et les services publics. Pour les labs IA, nous fournissons des données en langues africaines, évaluons les modèles et les mettons en production."
       },
       "en": {
-        "title": "GANP: AI that answers people in their own language",
-        "description": "GANP builds AI assistants for companies and public services in Cameroon, on WhatsApp, a website or the phone. Diagnostic from 500,000 FCFA."
+        "title": "GANP: The AI that speaks your language",
+        "description": "GANP builds AI agents and assistants for companies and public services. For AI labs, we supply data in African languages, evaluate models and take them to production."
       }
     },
     "outils": {
@@ -38,34 +37,31 @@
     },
     "businesses": {
       "path": "/businesses",
-      "prerender": "en",
       "fr": {
-        "title": "AI assistants for businesses in Cameroon | GANP",
-        "description": "Answer customers, stop retyping invoices and ask your figures a question. GANP sets up AI assistants and trains your team."
+        "title": "IA pour les entreprises et les services publics | GANP",
+        "description": "Répondez aux clients, ne retapez plus vos factures et posez une question à vos chiffres. GANP installe des assistants IA et forme votre équipe."
       },
       "en": {
-        "title": "AI assistants for businesses in Cameroon | GANP",
+        "title": "AI for companies and public services | GANP",
         "description": "Answer customers, stop retyping invoices and ask your figures a question. GANP sets up AI assistants and trains your team."
       }
     },
-    "ai-teams": {
-      "path": "/ai-teams",
-      "prerender": "en",
+    "ai-labs": {
+      "path": "/ai-labs",
       "fr": {
-        "title": "Language data from Cameroon for AI teams | GANP",
-        "description": "Annotation, response rating, transcription and voice data in French, English and the main languages of Cameroon."
+        "title": "Données en langues africaines pour les labs IA | GANP",
+        "description": "Annotation, évaluation des réponses, transcription et données vocales en français, en anglais et en langues africaines."
       },
       "en": {
-        "title": "Language data from Cameroon for AI teams | GANP",
-        "description": "Annotation, response rating, transcription and voice data in French, English and the main languages of Cameroon."
+        "title": "African language data for AI labs | GANP",
+        "description": "Annotation, response rating, transcription and voice data in French, English and African languages."
       }
     },
     "training": {
       "path": "/training",
-      "prerender": "en",
       "fr": {
-        "title": "AI training in French and English | GANP",
-        "description": "Eight AI courses in French or English, in a room or online, for beginners, businesses and builders."
+        "title": "Formations IA en français et en anglais | GANP",
+        "description": "Huit formations IA en français ou en anglais, en salle ou en ligne, pour débutants, entreprises et concepteurs."
       },
       "en": {
         "title": "AI training in French and English | GANP",

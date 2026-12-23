@@ -1,0 +1,167 @@
+/* The Anndal page: brown, amber and cream from its logo, with the letters of the new site. Author: A.Njock */
+@font-face { font-family: Onest; src: url(/new/fonts/onest-latin-ext.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: Onest; src: url(/new/fonts/onest-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
+
+.anndal {
+  --brown: #622504;
+  --wood: #ac571c;
+  --amber: #eba01c;
+  --ink: #3a1a08;
+  --soft: #80604b;
+  --line: #ead9c6;
+  --pale: #f7e6cd;
+  background: #fcf8f2;
+  color: var(--ink);
+  font-family: Onest, system-ui, sans-serif;
+}
+.anndal .font-display,
+.anndal .site-header { font-family: inherit; }
+.anndal .site-header { --sh-ink: var(--ink); }
+
+.anndal-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(29px, 4.2vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Bars of decreasing length, threaded on two cords */
+.balafon {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 0.8vw, 8px);
+  width: 100%;
+  max-width: 600px;
+  height: 150px;
+  margin: 30px auto 18px;
+  padding: 0 14px;
+}
+.balafon::before,
+.balafon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9px;
+  border-radius: 9px;
+  background: linear-gradient(#7d3408, var(--brown));
+}
+.balafon::before { top: 34px; transform: rotate(1.6deg); }
+.balafon::after { bottom: 34px; transform: rotate(-1.6deg); }
+
+.balafon-bar {
+  --hole: #3d1602;
+  --grain: #8a3c0c, #ad5a1c 32%, #a3511a 62%, #7d340a;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  height: calc(150px - var(--step) * 9px);
+  padding: 0 2px;
+  border-radius: 12px / 9px;
+  color: #fff;
+  font-size: clamp(11.5px, 1.9vw, 16px);
+  font-weight: 600;
+  background:
+    radial-gradient(circle at 50% 21px, var(--hole) 3.5px, transparent 4.2px),
+    radial-gradient(circle at 50% calc(100% - 21px), var(--hole) 3.5px, transparent 4.2px),
+    linear-gradient(90deg, var(--grain));
+  box-shadow: inset 0 2px 1px #e0a061, inset 0 -4px 2px #6f2d08, 0 8px 12px -7px #622504b0;
+  transition: transform 0.18s, filter 0.18s;
+}
+.balafon-bar:hover { filter: brightness(1.08); }
+.balafon-bar[aria-pressed='true'] {
+  --hole: #6b2f04;
+  --grain: #dd9012, #f9bf4b 34%, #eda421 64%, #d0850d;
+  color: #4a1b02;
+  transform: translateY(-5px);
+}
+.balafon-bar[aria-pressed='true']::before,
+.balafon-bar[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  border: 3px solid;
+  border-color: var(--amber) transparent transparent;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: balafon-sound 1.4s ease-out both;
+}
+.balafon-bar[aria-pressed='true']::after { width: 46px; height: 46px; top: -21px; animation-delay: 0.2s; }
+@keyframes balafon-sound { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0.7; } }
+
+/* The question box */
+.ask {
+  position: relative;
+  padding: 20px 20px 14px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 44px -22px #62250466, 0 0 0 1px var(--line);
+  transition: box-shadow 0.18s;
+}
+.ask:focus-within { box-shadow: 0 18px 44px -20px #62250480, 0 0 0 2px var(--amber); }
+.ask textarea {
+  display: block;
+  width: 100%;
+  max-height: 150px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.ask textarea::placeholder { color: #8f7460; opacity: 1; }
+.ask-row { display: flex; align-items: center; gap: 18px; margin-top: 10px; }
+.ask-length { display: flex; gap: 4px; margin-left: -8px; font-size: 15px; }
+.ask-length button { padding: 7px 12px; border-radius: 99px; color: var(--soft); }
+.ask-length button:hover { color: var(--brown); }
+.ask-length button[aria-pressed='true'] { background: var(--pale); color: var(--brown); font-weight: 600; }
+.ask-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--brown);
+  color: #fff;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ask-send:hover { background: #7d3408; }
+.ask-send:disabled { background: var(--pale); color: var(--wood); cursor: default; }
+
+/* During a conversation the box is a little tighter, to leave the room to the answers */
+.ask-talking { padding: 14px 16px 10px; }
+.ask-talking .ask-row { margin-top: 4px; }
+.ask-talking .ask-send { width: 42px; height: 42px; }
+
+.ask-warning { margin: 12px auto 0; max-width: 640px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--soft); }
+.ask-warning button { text-decoration: underline; text-underline-offset: 3px; }
+.ask-warning button:hover { color: var(--brown); }
+
+.ask-examples { display: grid; margin-top: 20px; }
+.ask-examples button { padding: 13px 4px; border-top: 1px solid var(--line); text-align: left; font-size: 17px; }
+.ask-examples button:hover { color: var(--wood); }
+
+.anndal :is(.balafon-bar, .ask button, .ask-warning button, .ask-examples button):focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .ask-warning { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balafon-bar::before,
+  .balafon-bar::after { animation: none !important; }
+}

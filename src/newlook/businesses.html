@@ -4,19 +4,19 @@
 <a class="logo" href="/"><svg width="50" height="41" viewBox="30 20 706 572" fill="none" stroke-width="42" aria-hidden="true"><defs><linearGradient id="g1" x1="58" y1="180" x2="650" y2="520" gradientUnits="userSpaceOnUse"><stop offset="0.05" stop-color="#386676"></stop><stop offset="0.5" stop-color="#7a657e"></stop><stop offset="1" stop-color="#de7680"></stop></linearGradient><linearGradient id="g2" x1="100" y1="204" x2="640" y2="500" gradientUnits="userSpaceOnUse"><stop offset="0.1" stop-color="#386676"></stop><stop offset="0.45" stop-color="#7a657e"></stop><stop offset="0.72" stop-color="#de7680"></stop><stop offset="1" stop-color="#d3a57d"></stop></linearGradient></defs><path stroke="url(#g2)" d="M58 335H700M178 488H578M174 204V495M384 204V560M578 204V495M274 108H489"></path><path stroke="url(#g1)" d="M58 204H708V335L578 500L384 565L178 500L58 335ZM274 204V46H489V204"></path></svg>GANP</a>
 <nav class="main-nav" aria-label="Main">
 <a class="nav-link" href="/businesses" aria-current="page">For businesses</a>
-<a class="nav-link" href="/ai-teams">For AI teams</a>
+<a class="nav-link" href="/ai-labs">For AI labs</a>
 <a class="nav-link" href="/training">Training</a>
 <a class="nav-link" href="/chatbot">Anndal</a>
 </nav>
 <div class="header-actions">
-<!-- French: add the FR link here when the French pages exist -->
+<button class="lang-button" type="button">FR</button>
 <a class="button-header" href="#contact">Contact us</a>
 <button class="menu-button" type="button" aria-expanded="false" aria-controls="phone-menu">Menu</button>
 </div>
 </div>
 <nav class="phone-menu" id="phone-menu" aria-label="Phone menu" hidden>
-<a class="phone-link" href="/businesses">For businesses</a>
-<a class="phone-link" href="/ai-teams">For AI teams</a>
+<a class="phone-link" href="/businesses" aria-current="page">For businesses</a>
+<a class="phone-link" href="/ai-labs">For AI labs</a>
 <a class="phone-link" href="/training">Training</a>
 <a class="phone-link" href="/chatbot">Anndal</a>
 <a class="phone-link" href="#contact">Contact us</a>
@@ -33,17 +33,28 @@
 <div class="band-page band" aria-hidden="true"></div>
 <section class="section grid-three">
 <article class="job">
-<figure class="figure"><p class="figure-title">What customers wrote about this week</p><div class="stack"><div><div class="bar-label"><span>Delivery time</span><span>48</span></div><div class="bar bar-first"></div></div><div><div class="bar-label"><span>Mobile money</span><span>27</span></div><div class="bar" style="width: 56%"></div></div><div><div class="bar-label"><span>Opening hours</span><span>15</span></div><div class="bar" style="width: 31%"></div></div></div><figcaption class="figure-note">Example figures</figcaption></figure>
+<figure class="figure"><p class="case"><strong class="case-who">Clinic</strong><span>A patient moves an appointment</span></p><div class="chat">
+<p class="chat-in" lang="wes">A no fit come for Tuesday again. Friday morning dey?</p>
+<p class="chat-out">Friday is free at 9:00 and 10:30.</p>
+<p class="chat-in">9:00</p>
+</div><p class="case-result">Moved to Friday, 9:00. The Tuesday slot is free for another patient.</p><figcaption class="figure-note">Hypothetical case</figcaption></figure>
 <h2 class="job-title">Answer every customer, and hear what they say</h2>
 <p>Replies on WhatsApp, your website or by phone, and a handover to your team when needed. Feedback is sorted by topic and mood.</p>
 </article>
 <article class="job">
-<figure class="figure"><div class="paper"><div class="paper-row paper-head"><span>Invoice</span><span class="nowrap">No. 0412</span></div><div class="paper-row paper-line"><span>Printer paper, 20 boxes</span><span class="nowrap">240,000</span></div><div class="paper-row"><span>Delivery</span><span class="nowrap">5,000</span></div><div class="paper-row paper-head paper-line"><span>Total</span><span class="nowrap">245,000 FCFA</span></div></div><p class="paper-status">Read, entered and waiting for approval.</p><figcaption class="figure-note figure-note-dark">Example document</figcaption></figure>
+<figure class="figure"><p class="case"><strong class="case-who">Town hall</strong><span>A parent asks for a copy of a birth certificate</span></p><div class="paper">
+<div class="paper-row paper-head"><span>Request for a copy</span><span class="nowrap">No. 0412</span></div>
+<div class="paper-row paper-line"><span>Child</span><span class="right">Marie Ebelle</span></div>
+<div class="paper-row"><span>Born on</span><span class="right">14 March 2019</span></div>
+<div class="paper-row"><span>Parent’s ID</span><span class="missing">Missing</span></div>
+</div><p class="case-result">Paper form read. The parent has been asked for the missing ID on WhatsApp.</p><figcaption class="figure-note">Hypothetical case</figcaption></figure>
 <h2 class="job-title">Stop typing what is already written</h2>
 <p>Invoices, contracts and forms are read, extracted and filed. Your tools are connected, and approvals reach the right person.</p>
 </article>
 <article class="job">
-<figure class="figure"><p class="figure-question">Which products will run out before Friday?</p><table class="stock-table"><thead><tr><th class="cell-head w46" scope="col">Product</th><th class="cell-head right w18" scope="col">Left</th><th class="cell-head right w36" scope="col">Runs out</th></tr></thead><tbody><tr><th class="cell-name" scope="row">Rice, 25 kg</th><td class="cell right">12</td><td class="cell right strong">Wednesday</td></tr><tr><th class="cell-name" scope="row">Oil, 5 litres</th><td class="cell right">31</td><td class="cell right">Thursday</td></tr></tbody></table><figcaption class="figure-note">Example figures</figcaption></figure>
+<figure class="figure"><p class="case"><strong class="case-who">Bank</strong><span>The manager asks a question</span></p><p class="case-question">Which deposits above the limit skipped the procedure this week?</p>
+<table class="stock-table"><thead><tr><th class="cell-head" scope="col">Branch</th><th class="cell-head right" scope="col">FCFA</th><th class="cell-head right" scope="col">Missing step</th></tr></thead><tbody><tr><th class="cell-name" scope="row">Akwa</th><td class="cell right nowrap">2,400,000</td><td class="cell right strong">Supervisor</td></tr><tr><th class="cell-name" scope="row">Bonabéri</th><td class="cell right nowrap">1,850,000</td><td class="cell right strong">Reason</td></tr></tbody></table>
+<p class="case-result">2 deposits to check out of 37.</p><figcaption class="figure-note">Hypothetical case</figcaption></figure>
 <h2 class="job-title">Ask your figures a question</h2>
 <p>Write it the way you would say it and get a sentence or a table back, with alerts on sales, stock and fraud.</p>
 </article>
@@ -74,6 +85,6 @@
 <div class="band-footer band" aria-hidden="true"></div>
 <div class="footer-row">
 <span><strong class="footer-name">GANP</strong>&nbsp; Generative AI for Next-gen Productivity</span>
-<span>© 2026 GANP, Douala, Cameroon. [STREET ADDRESS, LOCAL PHONE]</span>
+<span>© 2026 GANP, Douala, Cameroon.</span><a class="footer-home" href="/">Home page</a>
 </div>
 </footer>

@@ -42,7 +42,7 @@ body {
 :where(p) { margin: 0; }
 :where(img) { height: auto; }
 :where(a) { color: var(--teal); }
-a { text-underline-offset: 4px; }
+a { text-decoration: underline; text-underline-offset: 4px; }
 :where(a:hover) { color: var(--teal-light); }
 :focus-visible {
   outline: 3px solid var(--sand);
@@ -59,7 +59,13 @@ a { text-underline-offset: 4px; }
 .skip-link:focus { top: 12px; }
 
 /* The Ndop cloth, large in the opening and as a woven band elsewhere */
-.cloth { background: #1c4a59 url(/new/images/ndop-cloth.webp) center top / 800px auto; }
+/* --cloth-veil: how much white lies over the cloth (0 = full colour) */
+.cloth {
+  --cloth-veil: 0.28;
+  background:
+    linear-gradient(rgba(255, 255, 255, var(--cloth-veil)), rgba(255, 255, 255, var(--cloth-veil))),
+    #1c4a59 url(/new/images/ndop-cloth.webp) center top / 800px auto;
+}
 .band { background: #1c4a59 url(/new/images/ndop-band.webp) left center / auto 100%; }
 
 /* ---------- Header ---------- */
@@ -114,6 +120,19 @@ a { text-underline-offset: 4px; }
   font-size: 16px;
   font-weight: 600;
 }
+.lang-button {
+  min-width: 46px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang-button:hover { background: var(--soft); }
 .menu-button {
   align-items: center;
   height: 46px;
@@ -158,10 +177,38 @@ a { text-underline-offset: 4px; }
   justify-content: center;
   gap: 24px;
   color: var(--white);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
+/* Behind the text: the GANP logo in points of light, on water (src/newlook/HeroScene.tsx), under a see-through teal veil.
+   --veil is how strongly the teal covers it: 0 is fully clear, 1 hides it */
+.hero-text { --veil: 0.4; --logo-h: 55%; --logo-x: 50%; --logo-y: 50%; }
+/* Where the logo sits behind the text, and how big: the scene fits it to this box (it may run past the panel's edges) */
+.hero-logo-space {
+  position: absolute;
+  z-index: -2;
+  height: var(--logo-h);
+  aspect-ratio: 1.3;
+  left: var(--logo-x);
+  top: var(--logo-y);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* The other opening, chosen at random on each visit: the logo large, to the right, cut off by the edge */
+.hero-text[data-logo="right"] { --veil: 0.45; --logo-h: 82%; --logo-x: 80%; --logo-y: 47%; }
+.hero-scene { position: absolute; inset: 0; z-index: -1; }
+.hero-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(25 64 77 / var(--veil));
+}
+.hero-scene-box { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s; }
+.hero-scene-box[data-ready="true"] { opacity: 1; }
 .hero-title {
   margin: 0;
-  font-size: clamp(37px, 4.4vw, 63px);
+  font-size: clamp(33px, 4.4vw, 63px);
   line-height: 1.04;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -307,6 +354,55 @@ a { text-underline-offset: 4px; }
   color: var(--muted);
 }
 
+/* ---------- The example card in glass, over the cloth ---------- */
+.glass-lens, .glass-frost { position: absolute; pointer-events: none; }
+.example { position: relative; background: none; }
+.example > :not(.glass-lens, .glass-frost) { position: relative; }
+.example .example-tabs { padding: 14px 14px 0; gap: 4px; }
+.example .example-tab { background: none; border-radius: 999px; min-height: 46px; }
+.example .example-tab[aria-pressed="true"] { background: rgb(25 64 77 / 0.86); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 12px rgb(20 50 61 / 0.25); }
+.example :is(.voice-note-label, .small-label, .example-source, .example-note) { color: #2b4650; }
+.example .voice-note { background: rgb(255 255 255 / 0.5); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8); }
+/* The answer is the other side of the conversation: a teal bubble, set in from the left, its sharp corner on the right */
+.example .example-answer {
+  margin-left: clamp(14px, 2vw, 28px);
+  padding: 14px 17px 15px;
+  border: 0;
+  border-radius: 20px 4px 20px 20px;
+  background: rgb(25 64 77 / 0.92);
+  color: var(--white);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 8px 20px rgb(20 50 61 / 0.22);
+}
+.example .example-answer :is(.small-label, .example-source) { color: var(--on-teal); }
+.example .example-note { border-top-color: rgb(20 50 61 / 0.18); font-size: 13px; font-style: italic; }
+
+/* A thick edge that bends the cloth like a lens, around a frosted heart where the text sits */
+.example { padding: 18px; box-sizing: border-box; border-radius: 38px; }
+.example .glass-lens {
+  inset: 0;
+  border-radius: 38px;
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  backdrop-filter: blur(6px) saturate(150%);
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45), inset 1.5px 2px 1px rgb(255 255 255 / 0.9), inset -1.5px -2px 1px rgb(255 255 255 / 0.5), inset 0 0 18px rgb(255 255 255 / 0.35), 0 26px 54px rgb(12 34 42 / 0.45);
+}
+.example .glass-frost {
+  inset: 18px;
+  border-radius: 22px;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  background: rgb(255 255 255 / 0.74);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+@media (max-width: 520px) {
+  .example { padding: 12px; }
+  .example .glass-frost { inset: 12px; border-radius: 27px; }
+  .example .example-tabs { padding: 10px 8px 0; grid-template-columns: auto auto auto; justify-content: space-between; }
+  .example .example-tab { padding: 0 12px; font-size: 16px; }
+  .voice-note-top { flex-wrap: wrap; gap: 4px 14px; }
+}
+
 /* ---------- Home page: sections ---------- */
 .section {
   max-width: 1296px;
@@ -325,24 +421,63 @@ a { text-underline-offset: 4px; }
 .choices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 36px clamp(28px, 4vw, 56px);
+  gap: 20px;
 }
+/* Colour cards: photo on the left, one colour per audience. The link covers the whole card. */
 .choice {
+  position: relative;
+  display: flex;
+  min-height: 216px;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--white);
+  transition: background-color 0.2s;
+}
+.choice-adviser { --card: #19404d; --card-hover: #245665; }
+.choice-engineer { --card: #5f4864; --card-hover: #705676; }
+.choice-student { --card: #a3414f; --card-hover: #93333f; }
+.choice:hover { background: var(--card-hover); }
+.choice-photo {
+  flex: none;
+  width: 38%;
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.choice-text {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  padding: 22px 20px;
 }
-.choice-photo {
-  display: block;
-  width: 100%;
-  object-fit: cover;
-  aspect-ratio: 16 / 9;
-  object-position: 50% 35%;
-  margin-bottom: 10px;
+.choice-info {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.choice-link {
+  margin-top: auto;
+  padding-top: 6px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.choice-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.choice-link:focus-visible { outline: none; }
+.choice-link:focus-visible::after {
+  outline: 3px solid var(--white);
+  outline-offset: -6px;
 }
 .choice-title {
   margin: 0;
-  font-size: clamp(25px, 2.2vw, 31px);
+  font-size: clamp(23px, 1.9vw, 27px);
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -356,9 +491,6 @@ a { text-underline-offset: 4px; }
   padding: 9px 0;
   color: var(--teal);
   font-weight: 600;
-}
-.choice-photo-high {
-  object-position: 50% 12%;
 }
 .soft-band {
   background: var(--soft);
@@ -403,6 +535,7 @@ a { text-underline-offset: 4px; }
   background: var(--white);
   padding: clamp(22px, 2.4vw, 34px);
 }
+.anndal-link { display: block; width: fit-content; max-width: 100%; }
 .anndal-logo {
   display: block;
   width: 220px;
@@ -419,13 +552,6 @@ a { text-underline-offset: 4px; }
   line-height: 1.3;
   font-weight: 500;
   text-decoration: none;
-}
-.work-note {
-  margin: 0;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  font-size: 15px;
-  color: var(--muted);
 }
 .section-title-spaced {
   margin: 0 0 30px;
@@ -481,12 +607,25 @@ a { text-underline-offset: 4px; }
   gap: 32px clamp(36px, 5vw, 80px);
   align-items: center;
 }
-.wide-photo {
-  display: block;
-  width: 100%;
-  object-fit: cover;
-  aspect-ratio: 3 / 2;
+@media (min-width: 901px) {
+  .split:has(.cube-cloth) { grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr); }
 }
+/* The particle cube, framed by the Ndop cloth */
+.cube-cloth {
+  /* a white veil over the cloth keeps the frame quiet, so the cube comes first */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.76)),
+    url("/new/images/ndop-cloth.webp") 0 0 / 596px auto;
+  padding: clamp(15px, 2.2vw, 29px);
+  max-width: 432px;
+  box-sizing: border-box;
+}
+.cube-slot {
+  aspect-ratio: 4 / 3;
+  background: var(--white);
+  box-shadow: 0 0 16px 8px var(--white); /* the cloth dissolves towards the cube, no hard inner edge */
+}
+
 .stack {
   display: flex;
   flex-direction: column;
@@ -513,18 +652,18 @@ a { text-underline-offset: 4px; }
   max-width: 1296px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: clamp(44px, 4.5vw, 64px) clamp(20px, 5vw, 72px);
+  padding: clamp(30px, 2.8vw, 40px) clamp(20px, 5vw, 72px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 28px 64px;
+  gap: 22px 64px;
 }
 .contact-text {
   flex: 1 1 460px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 .contact-intro {
   margin: 0;
@@ -536,6 +675,7 @@ a { text-underline-offset: 4px; }
   flex-wrap: wrap;
   gap: 14px;
 }
+.contact .section-title { font-size: clamp(27px, 2.7vw, 37px); }
 .button-outline {
   display: inline-flex;
   align-items: center;
@@ -548,28 +688,56 @@ a { text-underline-offset: 4px; }
   text-decoration: none;
 }
 .site-footer {
+  position: relative;
   background: var(--ink);
   color: var(--on-teal);
-  font-size: 16px;
+  font-size: 15px;
 }
+/* The cloth's green stripe starts at the top of the footer and dissolves down into it. All of it stays inside the footer:
+   the contact band above is left alone. The stops are eased, so the cloth has no visible lower edge. */
 .band-footer {
-  height: 56px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 60px;
+  pointer-events: none;
+  background: url(/new/images/ndop-band-green.webp) left top / auto 96px;
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.90) 0%, rgba(0, 0, 0, 0.87) 10%, rgba(0, 0, 0, 0.78) 20%, rgba(0, 0, 0, 0.66) 30%, rgba(0, 0, 0, 0.52) 40%, rgba(0, 0, 0, 0.38) 50%, rgba(0, 0, 0, 0.24) 60%, rgba(0, 0, 0, 0.13) 70%, rgba(0, 0, 0, 0.05) 80%, rgba(0, 0, 0, 0.01) 90%, rgba(0, 0, 0, 0.00) 100%);
+  mask-image: linear-gradient(rgba(0, 0, 0, 0.90) 0%, rgba(0, 0, 0, 0.87) 10%, rgba(0, 0, 0, 0.78) 20%, rgba(0, 0, 0, 0.66) 30%, rgba(0, 0, 0, 0.52) 40%, rgba(0, 0, 0, 0.38) 50%, rgba(0, 0, 0, 0.24) 60%, rgba(0, 0, 0, 0.13) 70%, rgba(0, 0, 0, 0.05) 80%, rgba(0, 0, 0, 0.01) 90%, rgba(0, 0, 0, 0.00) 100%);
 }
 .footer-row {
+  position: relative;
   max-width: 1296px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 34px clamp(20px, 5vw, 72px);
+  padding: 38px clamp(20px, 5vw, 72px) 9px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 36px;
+  gap: 4px 28px;
 }
 .footer-name {
   color: var(--white);
   font-weight: 800;
-  font-size: 20px;
+  font-size: 19px;
+}
+.footer-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 1px solid var(--slate);
+  color: var(--white);
+  font-weight: 600;
+  text-decoration: none;
+}
+.footer-home:hover { background: var(--white); color: var(--ink); }
+/* phones: one line, the address (which names GANP) and the button */
+@media (max-width: 700px) {
+  .footer-row { font-size: 14px; flex-wrap: nowrap; gap: 12px; }
+  .footer-row > span:first-child { display: none; }
+  .footer-home { flex: none; padding: 0 12px; }
 }
 
 /* ---------- Top of the inner pages ---------- */
@@ -620,10 +788,14 @@ a { text-underline-offset: 4px; }
 
 /* ---------- Businesses page ---------- */
 .job {
-  display: flex;
-  flex-direction: column;
+  /* figure, title and text share their rows across the cards, so they line up */
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
+.job > p { margin: 0; }
 .figure {
   margin: 0;
   box-sizing: border-box;
@@ -636,28 +808,66 @@ a { text-underline-offset: 4px; }
   font-size: 17px;
   line-height: 1.4;
 }
-.figure-title {
-  margin: 0 0 18px;
-  font-size: 20px;
-  font-weight: 700;
-}
-.bar-label {
+/* Each figure continues a story told on the home page: who it is, then what happens */
+.case {
+  margin: 0 0 16px;
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
+  flex-direction: column;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  text-wrap: balance;
 }
-.bar.bar-first {
+.case-who {
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--teal-light);
+}
+.case-question {
+  margin: 0 0 10px;
+  padding: 11px 14px;
+  background: var(--white);
+  border-radius: 14px 14px 14px 0;
+}
+.case-result {
+  margin: 14px 0 0;
+  font-weight: 600;
+}
+.missing {
+  align-self: center;
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: #fbe3e5;
+  color: #8d2733;
+  font-weight: 600;
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.chat p {
+  margin: 0;
+  max-width: 88%;
+  padding: 10px 14px;
+}
+.chat-in {
+  background: var(--white);
+  border-radius: 14px 14px 14px 0;
+}
+.chat-out {
+  align-self: flex-end;
   background: var(--teal);
-}
-.bar {
-  height: 16px;
-  background: var(--slate);
+  color: var(--white);
+  border-radius: 14px 14px 0 14px;
 }
 .figure-note {
   margin-top: auto;
   padding-top: 16px;
-  font-size: 15px;
+  font-size: 14px;
+  font-style: italic;
   color: var(--muted);
 }
 .job-title {
@@ -690,25 +900,12 @@ a { text-underline-offset: 4px; }
   justify-content: space-between;
   gap: 12px;
 }
-.paper-status {
-  margin: 16px 0 0;
-  font-size: 18px;
-  font-weight: 600;
-}
-.figure-note-dark {
-  color: var(--ink);
-}
-.figure-question {
-  margin: 0 0 14px;
-  font-size: 20px;
-  line-height: 1.25;
-  font-weight: 700;
-}
 .stock-table {
   width: 100%;
 }
+.stock-table .cell-head:first-child { padding-left: 0; }
 .cell-head {
-  padding: 8px 0;
+  padding: 8px 0 8px 10px;
   border-bottom: 2px solid var(--teal);
   font-weight: 600;
   text-align: left;
@@ -720,7 +917,7 @@ a { text-underline-offset: 4px; }
   font-weight: 500;
 }
 .cell {
-  padding: 11px 0;
+  padding: 11px 0 11px 10px;
   border-bottom: 1px solid var(--line);
 }
 .section-under {
@@ -746,7 +943,7 @@ a { text-underline-offset: 4px; }
   letter-spacing: -0.02em;
 }
 
-/* ---------- AI teams page ---------- */
+/* ---------- AI labs page ---------- */
 .section-languages {
   padding-top: clamp(44px, 4.6vw, 66px);
   padding-bottom: 0;
@@ -856,6 +1053,17 @@ a { text-underline-offset: 4px; }
 
 /* ---------- Hover ---------- */
 .nav-link:hover, .phone-link:hover { text-decoration: underline; }
+/* The page the visitor is on, in the colour of its card on the home page */
+.nav-link[aria-current="page"], .phone-link[aria-current="page"] {
+  background: var(--here, var(--teal));
+  color: var(--white);
+  text-decoration: none;
+}
+[href="/ai-labs"][aria-current="page"] { --here: var(--plum); }
+[href="/training"][aria-current="page"] { --here: #a3414f; }
+/* the padding makes the block, the equal negative margin keeps the menu from moving */
+.nav-link[aria-current="page"] { padding: 10px 16px; margin: 2px -16px; }
+.phone-link[aria-current="page"] { padding-left: 16px; padding-right: 16px; }
 .button-light:hover { background: var(--on-teal); }
 .button-dark:hover, .button-header:hover, .signup-button:hover, .menu-button:hover { background: var(--teal-light); }
 .button-outline:hover { background: var(--white); color: var(--plum); }
@@ -863,7 +1071,14 @@ a { text-underline-offset: 4px; }
 /* ---------- Phone ---------- */
 .phone-menu { display: none; }
 @media (max-width: 900px) {
+  .choices { grid-template-columns: 1fr; }
+  .choice-photo { width: min(38%, 220px); }
   .main-nav, .button-header { display: none; }
   .menu-button { display: inline-flex; }
   .phone-menu:not([hidden]) { display: flex; }
+}
+@media (max-width: 520px) {
+  .figure { padding: 22px 18px; }
+  .stock-table { font-size: 15px; }
+  .cell-head, .cell { padding-left: 8px; }
 }

@@ -10,14 +10,14 @@ function App() {
       <ScrollToTop />
       <Routes>
         {/* The new look: four pages. The earlier site is kept in git (tag v-before-new-look): check that tag out to bring it back */}
-        <Route path="/" element={<NewLookPage name="home" />} />
-        <Route path="/businesses" element={<NewLookPage name="businesses" />} />
-        <Route path="/ai-teams" element={<NewLookPage name="ai-teams" />} />
-        <Route path="/training" element={<NewLookPage name="training" />} />
+        <Route path="/" element={<NewLookPage key="home" name="home" />} />
+        <Route path="/businesses" element={<NewLookPage key="businesses" name="businesses" />} />
+        <Route path="/ai-labs" element={<NewLookPage key="ai-labs" name="ai-labs" />} />
+        <Route path="/training" element={<NewLookPage key="training" name="training" />} />
         {/* Links to the earlier pages land on their new home */}
         <Route path="/solutions" element={<Navigate to="/businesses" replace />} />
-        <Route path="/ai-engineering" element={<Navigate to="/ai-teams" replace />} />
-        <Route path="/donnees-ia" element={<Navigate to="/ai-teams" replace />} />
+        <Route path="/ai-engineering" element={<Navigate to="/ai-labs" replace />} />
+        <Route path="/donnees-ia" element={<Navigate to="/ai-labs" replace />} />
         <Route path="/formations" element={<Navigate to="/training" replace />} />
         <Route path="/outils" element={<Outils />} />
         {/* The old "coming soon" marketplace pages are archived (archive/src/pages): their links land on the home page */}

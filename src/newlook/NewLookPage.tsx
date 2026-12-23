@@ -1,45 +1,107 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import meta from './meta.json';
+import { useTranslation } from 'react-i18next';
+import { usePageMeta } from '../lib/seo';
+import { attachLens } from '../lib/useLens';
+import FR from './fr.json';
 import homeHtml from './home.html?raw';
 import businessesHtml from './businesses.html?raw';
-import aiTeamsHtml from './ai-teams.html?raw';
+import aiLabsHtml from './ai-labs.html?raw';
 import trainingHtml from './training.html?raw';
 
 // The new look: four pages written as plain HTML (src/newlook/*.html) with their own stylesheet (public/new/styles.css).
 // The stylesheet is attached only while one of these pages is on screen, so it never touches Anndal or the older pages.
-const PAGES = { home: homeHtml, businesses: businessesHtml, 'ai-teams': aiTeamsHtml, training: trainingHtml };
+const PAGES = { home: homeHtml, businesses: businessesHtml, 'ai-labs': aiLabsHtml, training: trainingHtml };
 export type NewLookName = keyof typeof PAGES;
+
+// The particle logo behind the opening text: loaded after the page, so the words never wait for it
+const HeroScene = lazy(() => import('./HeroScene'));
+// The particle cube (GANP in front, the logo behind) in the home page's last section
+const Cube = lazy(() => import('../vision/ParticleArt'));
 
 const SIGNUP_EMAIL = 'ganp@proton.me'; // receives course sign-ups by email
 
+// The pages are written in English; fr.json gives the French for each piece of text, title and WhatsApp message.
+// Anything missing from it would show in English.
+function toFrench(html: string): string {
+  const table = FR as Record<string, string>;
+  const fr = (text: string) => table[text.trim()] ?? text;
+  return html
+    .replace('data-bank>In English<', '>En anglais<')
+    .replace(/(<svg[\s\S]*?<\/svg>)|>([^<]+)</g, (all, svg, text) => (svg || !text.trim() ? all : `>${text.replace(text.trim(), () => fr(text))}<`))
+    .replace(/ (alt|aria-label|placeholder)="([^"]+)"/g, (_, name, text) => ` ${name}="${fr(text)}"`)
+    .replace(/\?text=([^"]+)"/g, (_, text) => `?text=${encodeURIComponent(fr(decodeURIComponent(text)))}"`);
+}
+
+// One stylesheet for the four pages: kept while going from one to the next, removed when none is on screen
+let sheet: HTMLLinkElement | null = null;
+let users = 0;
+
+// Which of the two places the logo takes behind the opening text, drawn once per visit: the right one three times in four
+const LOGO_PLACE = Math.random() < 0.25 ? 'centre' : 'right';
+
+let refocusLang = false; // after a language change the button is a new element: give it the keyboard focus back
+
 export default function NewLookPage({ name }: { name: NewLookName }) {
+  const { i18n } = useTranslation();
+  const lang = i18n.language.startsWith('fr') ? 'fr' : 'en';
+  usePageMeta(name);
+  return <Page key={lang} name={name} isFr={lang === 'fr'} setLang={(l) => i18n.changeLanguage(l)} />;
+}
+
+function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLang: (lang: 'fr' | 'en') => void }) {
   const root = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const [, title, description] = meta[name] as [string, string, string];
-
-  // Stylesheet, title and description, put back as they were when the page is left
+  const [styled, setStyled] = useState(() => !!sheet?.sheet);
+  const html = useMemo(() => ({ __html: isFr ? toFrench(PAGES[name]) : PAGES[name] }), [name, isFr]);
+  const [sceneSlot, setSceneSlot] = useState<Element | null>(null);
+  const [cubeSlot, setCubeSlot] = useState<Element | null>(null);
   useEffect(() => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/new/styles.css';
-    document.head.appendChild(link);
-    const oldTitle = document.title;
-    const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const oldDesc = desc?.content;
-    const oldLang = document.documentElement.lang;
-    document.title = title;
-    if (desc) desc.content = description;
-    document.documentElement.lang = 'en';
-    document.documentElement.setAttribute('data-newlook', '');
+    root.current?.querySelector('.hero-text')?.setAttribute('data-logo', LOGO_PLACE);
+    const button = root.current?.querySelector<HTMLButtonElement>('.lang-button');
+    if (!button) return;
+    button.textContent = isFr ? 'EN' : 'FR';
+    button.lang = isFr ? 'en' : 'fr';
+    button.setAttribute('aria-label', isFr ? 'Switch to English' : 'Passer en français');
+    if (refocusLang) button.focus({ preventScroll: true });
+    refocusLang = false;
+  }, [name, isFr]);
+  // The example card is glass: its thick edge bends the cloth behind it (Chrome, Edge, Android; frosted elsewhere)
+  useEffect(() => {
+    const lens = root.current?.querySelector<HTMLElement>('.glass-lens');
+    if (lens) return attachLens(lens, { strength: 90, corner: 38, bezel: 46, finish: 'blur(0.4px) saturate(140%) brightness(1.08)' });
+  }, [name, isFr]);
+  useEffect(() => {
+    setSceneSlot(root.current?.querySelector('.hero-scene') ?? null);
+    setCubeSlot(root.current?.querySelector('.cube-slot') ?? null);
+  }, [name]);
+
+  // The page stays hidden until its stylesheet is in, so it never flashes unstyled
+  useEffect(() => {
+    users++;
+    if (!sheet) {
+      sheet = document.createElement('link');
+      sheet.rel = 'stylesheet';
+      sheet.href = '/new/styles.css';
+      document.head.appendChild(sheet);
+    }
+    const link = sheet;
+    const show = () => setStyled(true);
+    if (link.sheet) show();
+    link.addEventListener('load', show);
+    link.addEventListener('error', show);
     return () => {
-      link.remove();
-      document.title = oldTitle;
-      if (desc && oldDesc !== undefined) desc.content = oldDesc;
-      document.documentElement.lang = oldLang;
-      document.documentElement.removeAttribute('data-newlook');
+      link.removeEventListener('load', show);
+      link.removeEventListener('error', show);
+      users--;
+      window.setTimeout(() => {
+        if (users || !sheet) return;
+        sheet.remove();
+        sheet = null;
+      });
     };
-  }, [title, description]);
+  }, []);
 
   // Phone menu, examples tabs, course sign-up, and links inside the site that move without a reload
   useEffect(() => {
@@ -51,12 +113,17 @@ export default function NewLookPage({ name }: { name: NewLookName }) {
       if (!menuButton || !phoneMenu) return;
       phoneMenu.hidden = !open;
       menuButton.setAttribute('aria-expanded', String(open));
-      menuButton.textContent = open ? 'Close' : 'Menu';
+      menuButton.textContent = open ? (isFr ? 'Fermer' : 'Close') : 'Menu';
     };
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
       if (menuButton && target.closest('.menu-button')) setMenu(!!phoneMenu?.hidden);
       else if (phoneMenu && target.closest('#phone-menu a')) setMenu(false);
+      if (target.closest('.lang-button')) {
+        refocusLang = true;
+        setLang(isFr ? 'en' : 'fr');
+        return;
+      }
       const tab = target.closest<HTMLElement>('.example-tab');
       if (tab) {
         el.querySelectorAll('.example-tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
@@ -68,7 +135,9 @@ export default function NewLookPage({ name }: { name: NewLookName }) {
       const href = a?.getAttribute('href');
       if (a && href && href.startsWith('/') && !event.metaKey && !event.ctrlKey && !event.shiftKey && a.target !== '_blank') {
         event.preventDefault();
-        navigate(href);
+        // a link to the page we are already on goes back to its top
+        if (href === window.location.pathname) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        else navigate(href);
       }
     };
     const onKey = (event: KeyboardEvent) => {
@@ -82,10 +151,15 @@ export default function NewLookPage({ name }: { name: NewLookName }) {
       event.preventDefault();
       if (!signup) return;
       const email = signup.querySelector('input')?.value.trim() ?? '';
-      const body = `Please tell me when a course opens. My email: ${email}`;
-      window.location.href = `mailto:${SIGNUP_EMAIL}?subject=${encodeURIComponent('Course dates')}&body=${encodeURIComponent(body)}`;
+      const subject = isFr ? 'Dates des formations' : 'Course dates';
+      const body = isFr ? `Merci de me prévenir quand une formation ouvre. Mon email : ${email}` : `Please tell me when a course opens. My email: ${email}`;
+      window.location.href = `mailto:${SIGNUP_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       const note = signup.querySelector('.signup-note');
-      if (note) note.textContent = `Your email app should open with a message ready to send. If it does not, write to ${SIGNUP_EMAIL}.`;
+      if (note) {
+        note.textContent = isFr
+          ? `Votre messagerie devrait s’ouvrir avec un message prêt à envoyer. Sinon, écrivez à ${SIGNUP_EMAIL}.`
+          : `Your email app should open with a message ready to send. If it does not, write to ${SIGNUP_EMAIL}.`;
+      }
     };
     el.addEventListener('click', onClick);
     document.addEventListener('keydown', onKey);
@@ -95,8 +169,14 @@ export default function NewLookPage({ name }: { name: NewLookName }) {
       document.removeEventListener('keydown', onKey);
       signup?.removeEventListener('submit', onSubmit);
     };
-  }, [name, navigate]);
+  }, [name, navigate, isFr, setLang]);
 
   // The HTML is our own file, bundled at build time: no visitor input ever goes into it
-  return <div ref={root} dangerouslySetInnerHTML={{ __html: PAGES[name] }} />;
+  return (
+    <>
+      <div ref={root} style={styled ? undefined : { visibility: 'hidden' }} dangerouslySetInnerHTML={html} />
+      {sceneSlot && createPortal(<Suspense fallback={null}><HeroScene /></Suspense>, sceneSlot)}
+      {cubeSlot && createPortal(<Suspense fallback={null}><Cube shape="cube" phones /></Suspense>, cubeSlot)}
+    </>
+  );
 }

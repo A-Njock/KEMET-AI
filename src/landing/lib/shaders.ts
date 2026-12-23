@@ -125,6 +125,7 @@ void main() {
 
 export const waterFragment = /* glsl */ `
 uniform float uTime;
+uniform vec3 uDeep;
 varying vec3 vP;
 varying float vH;
 
@@ -142,7 +143,7 @@ void main() {
   float shimmer = pow(max(0.0, sin(vP.x * 2.8 + uTime * 0.85) * cos(vP.z * 4.2 - uTime * 0.62)), 18.0) * fade;
   // The logo's gradient across the water: slate-teal on the left, rose on the right
   vec3 tint = mix(vec3(0.17, 0.37, 0.44), vec3(0.85, 0.45, 0.49), smoothstep(-9.0, 9.0, vP.x));
-  vec3 col = mix(vec3(0.03, 0.07, 0.2), tint * 0.75, rings * 0.5 + spec); // site navy, a touch darker
+  vec3 col = mix(uDeep, tint * 0.75, rings * 0.5 + spec);
   col += tint * (shimmer * 0.3 + spec * 0.24 + halo * fade * 0.045);
   gl_FragColor = vec4(col, 0.48 + fade * 0.18 + rings * 0.11 + halo * fade * 0.025 + shimmer * 0.13);
 }`;

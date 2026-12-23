@@ -16,6 +16,8 @@ const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'))
 import { usePageMeta } from '../lib/seo';
 import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
+import Balafon, { SUBJECTS } from '../components/Balafon';
+import './Chatbot.css';
 
 interface Source {
   num?: number;
@@ -64,7 +66,7 @@ function ClarifyChoices({ options, french, onPick, onOther }: {
           value={own}
           onChange={(e) => setOwn(e.target.value)}
           placeholder={french ? 'Autre : écrivez ce que vous voulez dire' : 'Other: write what you mean'}
-          className="flex-1 min-w-0 rounded-xl border border-[#622504]/20 bg-white px-3 py-2 text-[15px] text-navy focus:outline-none focus:border-[#AC571C]"
+          className="flex-1 min-w-0 rounded-xl border border-[#622504]/20 bg-white px-3 py-2 text-[15px] text-[#3A1A08] focus:outline-none focus:border-[#AC571C]"
         />
         <button type="submit" disabled={!own.trim()} className="text-[14px] text-[#AC571C] underline underline-offset-2 disabled:opacity-40">
           {french ? 'Envoyer' : 'Send'}
@@ -82,7 +84,7 @@ function WaitingWord() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <span className="text-sm text-slate font-medium ml-1">{words[step % words.length]}...</span>
+    <span className="text-sm text-[#80604B] font-medium ml-1">{words[step % words.length]}...</span>
   );
 }
 
@@ -139,7 +141,7 @@ function renderMarkdown(text: string) {
 
     // Horizontal rule
     if (/^---+$/.test(line.trim())) {
-      elements.push(<hr key={i} className="border-[#DDE2EE] my-3" />);
+      elements.push(<hr key={i} className="border-[#EAD9C6] my-3" />);
       i++;
       continue;
     }
@@ -188,7 +190,7 @@ function inlineFormat(text: string): React.ReactNode {
   return parts.map((part, i) => {
     if (/^\*\*(.+)\*\*$/.test(part) || /^__(.+)__$/.test(part)) {
       const inner = part.replace(/^\*\*|\*\*$|^__|__$/g, '');
-      return <strong key={i} className="font-semibold text-navy">{inner}</strong>;
+      return <strong key={i} className="font-semibold text-[#3A1A08]">{inner}</strong>;
     }
     return <span key={i}>{part}</span>;
   });
@@ -234,6 +236,8 @@ export default function Chatbot() {
   const [panelOpen, setPanelOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [subject, setSubject] = useState<number | null>(null);   // the bar of the balafon the reader touched
+  const [noticeOpen, setNoticeOpen] = useState(false);           // the full legal notice under the question box
   // Short or detailed answers: the choice stays on this device
   const [brief, setBrief] = useState(() => localStorage.getItem('anndal.brief') === '1');
   // The owner's settings from the brain (admin/settings.ini); the site keeps its own defaults when they are not there
@@ -253,6 +257,21 @@ export default function Chatbot() {
     if (messages.length === 0) window.scrollTo({ top: 0 });
     else messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // The box follows its text, also when an example fills it or sending empties it
+  useEffect(() => {
+    const box = inputRef.current;
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = `${Math.min(box.scrollHeight, 150)}px`;
+  }, [input, messages.length]);
+
+  // The cursor comes back once the answer has landed; not on a phone, where the keyboard would cover the answer
+  const wasLoading = useRef(false);
+  useEffect(() => {
+    if (wasLoading.current && !loading && window.matchMedia('(hover: hover)').matches) inputRef.current?.focus({ preventScroll: true });
+    wasLoading.current = loading;
+  }, [loading]);
 
   // Keep the conversation on screen in the saved list
   useEffect(() => {
@@ -347,7 +366,6 @@ export default function Chatbot() {
       }]);
     } finally {
       setLoading(false);
-      inputRef.current?.focus();
     }
   };
 
@@ -372,20 +390,17 @@ export default function Chatbot() {
     }
   };
 
-  const suggestedFr = [
-    'Quels sont mes droits en cas de licenciement?',
-    'Comment créer une SARL au Cameroun?',
-    "Qu'est-ce que le code pénal prévoit pour le vol?",
-    "C'est quoi le mandat impératif?",
-  ];
-  const suggestedEn = [
-    'What are my rights if dismissed?',
-    'How to create a company in Cameroon?',
-    'What does the penal code say about theft?',
-  ];
+  // The start screen: a bar of the balafon brings its own questions. When the owner has written questions in the
+  // settings, those come first, until the reader touches a bar.
+  const atStart = messages.length === 0;
+  const subjects = isFr ? SUBJECTS.fr : SUBJECTS.en;
+  const ownQuestions = (isFr ? config?.chat.suggested_fr : config?.chat.suggested_en) ?? [];
+  const chosen = subject ?? (ownQuestions.length > 0 ? null : 0);
+  const examples = chosen === null ? ownQuestions : subjects[chosen].questions;
+  const useExample = (question: string) => { setInput(question); inputRef.current?.focus(); };
 
   return (
-    <div className="min-h-screen bg-ivory font-sans flex flex-col">
+    <div className="anndal min-h-screen flex flex-col">
       <Header simple={true} chatMode={true} />
       <ChatSidebar
         open={panelOpen}
@@ -401,32 +416,15 @@ export default function Chatbot() {
       />
 
       <div className={`flex-1 flex flex-col transition-[padding] duration-200 ${panelOpen ? 'lg:pl-[18.5rem]' : ''}`}>
-      <main className="flex-1 flex flex-col max-w-5xl w-full mx-auto pt-28 sm:pt-40 lg:pt-24 pb-4 px-3 sm:px-4">
+      <main className={`flex-1 flex flex-col w-full mx-auto pt-32 sm:pt-40 lg:pt-28 px-4 ${atStart ? 'max-w-[792px] justify-center pb-10' : 'max-w-[880px]'}`}>
 
-        {/* Messages area */}
+        {atStart ? (
+          <div className="animate-fade-in-up">
+            <h1 className="anndal-title">{t('chatbot_title')}</h1>
+            <Balafon subjects={subjects} chosen={chosen} label={isFr ? 'Choisissez un sujet' : 'Choose a subject'} onChoose={setSubject} />
+          </div>
+        ) : (
         <div className="flex-1 overflow-y-auto py-4 sm:py-8">
-          {messages.length === 0 && (
-            <div className="text-center py-8 sm:py-16 animate-fade-in-up">
-              <h2 className="font-display text-3xl sm:text-5xl font-semibold text-navy mb-4">{t('chatbot_title')}</h2>
-              <p className="text-slate text-base sm:text-lg max-w-md mx-auto">{t('chatbot_start')}</p>
-
-              <div className="mt-6 sm:mt-10 flex flex-wrap justify-center gap-2 sm:gap-3 max-w-lg mx-auto px-1">
-                {((isFr ? config?.chat.suggested_fr : config?.chat.suggested_en)?.length
-                  ? (isFr ? config!.chat.suggested_fr : config!.chat.suggested_en)
-                  : (isFr ? suggestedFr : suggestedEn)).map((q, i) => (
-                  <button
-                    key={q}
-                    onClick={() => setInput(q)}
-                    // on a phone only the first two fit comfortably; the third shows from the small-tablet width up
-                    className={`glass-amber-soft px-3 py-2 sm:px-4 rounded-full text-sm sm:text-base text-left ${i >= 2 ? 'hidden sm:inline-block' : ''}`}
-                  >
-                    {q}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           <div className="space-y-6">
             {messages.map((msg, idx) => (
               <div
@@ -434,7 +432,7 @@ export default function Chatbot() {
                 className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'} animate-slide-up`}
               >
                 {msg.role === 'assistant' && (
-                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#DDE2EE] flex items-center justify-center">
+                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#EAD9C6] flex items-center justify-center">
                     <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain" />
                   </div>
                 )}
@@ -443,8 +441,8 @@ export default function Chatbot() {
                   <div
                     className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] ${
                       msg.role === 'assistant'
-                        ? `bg-[#FCFAF7] border border-[#622504]/10 text-navy shadow-card ${idx === messages.length - 1 ? 'answer-rim answer-arrived' : ''}`
-                        : 'bg-royal text-white'
+                        ? `bg-[#FCFAF7] border border-[#622504]/10 text-[#3A1A08] shadow-card ${idx === messages.length - 1 ? 'answer-rim answer-arrived' : ''}`
+                        : 'bg-[#F7E6CD] text-[#3A1A08]'
                     }`}
                   >
                     {/* Rendered content */}
@@ -460,20 +458,20 @@ export default function Chatbot() {
 
                     {/* Legal sources */}
                     {msg.sources && msg.sources.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-[#DDE2EE]">
+                      <div className="mt-4 pt-4 border-t border-[#EAD9C6]">
                         <p className="text-xs font-bold text-[#622504] uppercase tracking-widest mb-3">
                           {msg.french ? 'Sources juridiques' : 'Legal Sources'}
                         </p>
                         <div className="space-y-2">
                           {msg.sources.map((source, i) => (
-                            <div key={i} className="flex flex-col px-3 py-2 bg-ivory rounded-lg border border-[#DDE2EE]">
+                            <div key={i} className="flex flex-col px-3 py-2 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
                               <div className="flex items-center gap-2 mb-0.5">
-                                <span className="w-4 h-4 rounded-full bg-royal-pale flex items-center justify-center text-[11px] font-bold text-royal border border-royal/20">
+                                <span className="w-4 h-4 rounded-full bg-[#F7E6CD] flex items-center justify-center text-[11px] font-bold text-[#622504] border border-[#AC571C]/20">
                                   {source.num ?? i + 1}
                                 </span>
-                                <span className="text-sm font-semibold text-navy">{source.article}</span>
+                                <span className="text-sm font-semibold text-[#3A1A08]">{source.article}</span>
                               </div>
-                              <span className="text-xs text-slate italic pl-6 truncate">{source.law}</span>
+                              <span className="text-xs text-[#80604B] italic pl-6 truncate">{source.law}</span>
                             </div>
                           ))}
                         </div>
@@ -515,19 +513,19 @@ export default function Chatbot() {
                   {msg.role === 'assistant' && msg.showRating && (
                     <div className="flex items-center gap-2 pl-1">
                       {msg.rated ? (
-                        <span className="text-[13px] text-slate/60 italic">
+                        <span className="text-[13px] text-[#80604B] italic">
                           {msg.rated === 'up'
                             ? (msg.french ? 'Merci pour votre retour !' : 'Thanks for your feedback!')
                             : (msg.french ? 'Noté, nous allons améliorer cela.' : 'Noted, we\'ll work on improving this.')}
                         </span>
                       ) : (
                         <>
-                          <span className="text-[13px] text-slate/60">
+                          <span className="text-[13px] text-[#80604B]">
                             {msg.french ? 'Cette réponse vous a-t-elle aidé ?' : 'Was this response helpful?'}
                           </span>
                           <button
                             onClick={() => handleRate(idx, 'up')}
-                            className="p-1.5 rounded-lg hover:bg-green-50 hover:text-green-600 text-slate/40 transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-green-50 hover:text-green-600 text-[#80604B]/70 transition-colors"
                             title={msg.french ? 'Utile' : 'Helpful'}
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -536,7 +534,7 @@ export default function Chatbot() {
                           </button>
                           <button
                             onClick={() => handleRate(idx, 'down')}
-                            className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-slate/40 transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-[#80604B]/70 transition-colors"
                             title={msg.french ? 'Pas utile' : 'Not helpful'}
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -561,7 +559,7 @@ export default function Chatbot() {
 
             {loading && (
               <div className="flex gap-3 justify-start animate-fade-in">
-                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#DDE2EE] flex items-center justify-center">
+                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#EAD9C6] flex items-center justify-center">
                   <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain animate-pulse" />
                 </div>
                 {/* the waiting pill slowly takes the shape of the answer box */}
@@ -585,69 +583,62 @@ export default function Chatbot() {
             <div ref={messagesEndRef} />
           </div>
         </div>
+        )}
 
-        {/* Input: stays at the bottom of the window while the answers scroll */}
-        <div className="sticky bottom-0 z-30 pb-6 pt-12 bg-gradient-to-t from-ivory from-75% to-transparent">
-          <p className="text-xs text-center text-slate/60 mb-3 max-w-lg mx-auto">
-            <span className="font-semibold text-red-700">{t('disclaimer_text').split(':')[0].trim()}</span>
-            {t('disclaimer_text').slice(t('disclaimer_text').split(':')[0].trimEnd().length)}
-          </p>
-          <form onSubmit={handleSubmit} className="bg-white border border-[#DDE2EE] rounded-2xl shadow-card flex flex-col p-2">
-            <div className="flex items-end">
+        {/* The question box: in the middle of the start screen, then at the bottom of the window while the answers scroll */}
+        <div className={atStart ? 'relative z-30' : 'sticky bottom-0 z-30 w-full pb-4 pt-10 bg-gradient-to-t from-[#FCF8F2] from-80% to-transparent'}>
+          <form onSubmit={handleSubmit} className={`ask ${atStart ? '' : 'ask-talking'}`}>
             <textarea
               ref={inputRef}
               value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                e.target.style.height = 'auto';
-                e.target.style.height = Math.min(e.target.scrollHeight, 150) + 'px';
-              }}
+              onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t('chatbot_placeholder')}
-              rows={1}
-              className="flex-1 bg-transparent text-navy px-4 py-3 max-h-[150px] resize-none focus:outline-none placeholder-slate/40 text-base sm:text-[17px]"
+              aria-label={isFr ? 'Votre question' : 'Your question'}
+              rows={atStart ? 2 : 1}
               disabled={loading}
-              style={{ minHeight: '48px' }}
             />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className={`flex-shrink-0 mb-1 mr-1 p-3 rounded-xl transition-all duration-200 ${
-                loading || !input.trim()
-                  ? 'bg-[#DDE2EE] text-slate/40 cursor-not-allowed'
-                  : 'glass-amber'
-              }`}
-            >
-              {loading ? (
-                <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
-              )}
-            </button>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-0.5">
-              <div className="inline-flex rounded-md border border-[#DDE2EE] bg-[#F6F7FB] p-0.5 text-[13px]" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
+            <div className="ask-row">
+              <div className="ask-length" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
                 {[true, false].map(short => (
-                  <button
-                    key={String(short)}
-                    type="button"
-                    onClick={() => chooseLength(short)}
-                    aria-pressed={brief === short}
-                    className={`px-3 py-1 rounded-[5px] transition-colors ${brief === short ? 'glass-gold font-semibold' : 'text-slate/70 hover:text-[#622504]'}`}
-                  >
-                    {short ? (isFr ? 'Réponse courte' : 'Short answer') : (isFr ? 'Détaillée' : 'Detailed')}
+                  <button key={String(short)} type="button" onClick={() => chooseLength(short)} aria-pressed={brief === short}>
+                    {short ? (isFr ? 'Courte' : 'Short') : (isFr ? 'Détaillée' : 'Detailed')}
                   </button>
                 ))}
               </div>
               <LocalLanguageButton isFr={isFr} />
+              <button type="submit" className="ask-send" disabled={loading || !input.trim()} aria-label={isFr ? 'Envoyer' : 'Send'}>
+                {loading ? (
+                  <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle className="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" />
+                    <path d="M21 12a9 9 0 00-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                ) : (
+                  <svg className="w-[22px] h-[22px]" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
+                  </svg>
+                )}
+              </button>
             </div>
           </form>
+          <p className="ask-warning">
+            {noticeOpen ? t('disclaimer_text') : t('disclaimer_short')}{' '}
+            <button type="button" onClick={() => setNoticeOpen(o => !o)} aria-expanded={noticeOpen}>
+              {noticeOpen ? (isFr ? 'Réduire' : 'Show less') : (isFr ? 'En savoir plus' : 'Learn more')}
+            </button>
+          </p>
         </div>
+
+        {atStart && (
+          <div className="ask-examples">
+            {examples.map((q, i) => (
+              // on a phone only the first two fit comfortably
+              <button key={q} type="button" onClick={() => useExample(q)} className={i >= 2 ? 'hidden sm:block' : ''}>
+                {q.replace(/ \?/g, '\u00a0?')}
+              </button>
+            ))}
+          </div>
+        )}
       </main>
       </div>
     </div>

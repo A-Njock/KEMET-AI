@@ -82,70 +82,77 @@ function lensMap(w: number, h: number, bezel: number, corner = h / 2): string {
   return canvas.toDataURL();
 }
 
-export function useLens<T extends HTMLElement>(strength = 26, corner?: number) {
-  const ref = useRef<T>(null);
+// strength: how far the rim bends the picture. corner: the element's corner radius (a pill when left out).
+// bezel: how wide the bent rim is. finish: the filters that follow the bending.
+type Lens = { strength?: number; corner?: number; bezel?: number; finish?: string };
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !canBend()) return;
-    const id = `lens-${++counter}`;
-    const filter = document.createElementNS(NS, 'filter');
-    filter.setAttribute('id', id);
-    filter.setAttribute('filterUnits', 'userSpaceOnUse');
-    filter.setAttribute('color-interpolation-filters', 'sRGB');
-    const image = document.createElementNS(NS, 'feImage');
-    image.setAttribute('x', '0');
-    image.setAttribute('y', '0');
-    image.setAttribute('result', 'map');
-    const shift = document.createElementNS(NS, 'feDisplacementMap');
-    shift.setAttribute('in', 'SourceGraphic');
-    shift.setAttribute('in2', 'map');
-    shift.setAttribute('scale', String(strength));
-    shift.setAttribute('xChannelSelector', 'R');
-    shift.setAttribute('yChannelSelector', 'G');
-    filter.append(image, shift);
-    sharedDefs().appendChild(filter);
-
-    let size = '';
-    let frame = 0;
-    const apply = () => {
-      const w = Math.round(el.offsetWidth);
-      const h = Math.round(el.offsetHeight);
-      if (w < 8 || h < 8) {
-        // hidden (the link pill is not shown below 1024 px): use the ordinary look
-        el.style.backdropFilter = '';
-        el.removeAttribute('data-lens');
-        size = '';
-        return;
-      }
-      if (`${w}x${h}` === size) return;
-      size = `${w}x${h}`;
-      // the filter area is wider than the element, or the rim of the picture comes out empty
-      filter.setAttribute('x', '-60');
-      filter.setAttribute('y', '-60');
-      filter.setAttribute('width', String(w + 120));
-      filter.setAttribute('height', String(h + 120));
-      image.setAttribute('width', String(w));
-      image.setAttribute('height', String(h));
-      image.setAttribute('href', lensMap(w, h, Math.min(h * 0.6, 28), corner));
-      el.style.backdropFilter = `url(#${id}) blur(0.6px) saturate(150%) brightness(1.03)`;
-      el.setAttribute('data-lens', 'on');
-    };
-    const watch = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(apply);
-    });
-    watch.observe(el);
-    apply();
-
-    return () => {
-      watch.disconnect();
-      cancelAnimationFrame(frame);
-      filter.remove();
+// Turns the glass on for one element; returns the function that takes it off
+export function attachLens(
+  el: HTMLElement,
+  { strength = 26, corner, bezel = 28, finish = 'blur(0.6px) saturate(150%) brightness(1.03)' }: Lens = {},
+): () => void {
+  if (!canBend()) return () => {};
+  const id = `lens-${++counter}`;
+  const filter = document.createElementNS(NS, 'filter');
+  filter.setAttribute('id', id);
+  filter.setAttribute('filterUnits', 'userSpaceOnUse');
+  filter.setAttribute('color-interpolation-filters', 'sRGB');
+  const image = document.createElementNS(NS, 'feImage');
+  image.setAttribute('x', '0');
+  image.setAttribute('y', '0');
+  image.setAttribute('result', 'map');
+  const shift = document.createElementNS(NS, 'feDisplacementMap');
+  shift.setAttribute('in', 'SourceGraphic');
+  shift.setAttribute('in2', 'map');
+  shift.setAttribute('scale', String(strength));
+  shift.setAttribute('xChannelSelector', 'R');
+  shift.setAttribute('yChannelSelector', 'G');
+  filter.append(image, shift);
+  sharedDefs().appendChild(filter);
+  
+  let size = '';
+  let frame = 0;
+  const apply = () => {
+    const w = Math.round(el.offsetWidth);
+    const h = Math.round(el.offsetHeight);
+    if (w < 8 || h < 8) {
+      // hidden (the link pill is not shown below 1024 px): use the ordinary look
       el.style.backdropFilter = '';
       el.removeAttribute('data-lens');
-    };
-  }, [strength]);
+      size = '';
+      return;
+    }
+    if (`${w}x${h}` === size) return;
+    size = `${w}x${h}`;
+    // the filter area is wider than the element, or the rim of the picture comes out empty
+    filter.setAttribute('x', '-60');
+    filter.setAttribute('y', '-60');
+    filter.setAttribute('width', String(w + 120));
+    filter.setAttribute('height', String(h + 120));
+    image.setAttribute('width', String(w));
+    image.setAttribute('height', String(h));
+    image.setAttribute('href', lensMap(w, h, Math.min(h * 0.6, bezel), corner));
+    el.style.backdropFilter = `url(#${id}) ${finish}`;
+    el.setAttribute('data-lens', 'on');
+  };
+  const watch = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(apply);
+  });
+  watch.observe(el);
+  apply();
+  
+  return () => {
+    watch.disconnect();
+    cancelAnimationFrame(frame);
+    filter.remove();
+    el.style.backdropFilter = '';
+    el.removeAttribute('data-lens');
+  };
+}
 
+export function useLens<T extends HTMLElement>(strength = 26, corner?: number) {
+  const ref = useRef<T>(null);
+  useEffect(() => (ref.current ? attachLens(ref.current, { strength, corner }) : undefined), [strength, corner]);
   return ref;
 }
