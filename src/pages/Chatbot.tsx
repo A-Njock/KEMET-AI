@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense, Fragment } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
@@ -16,15 +16,9 @@ const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'))
 import { usePageMeta } from '../lib/seo';
 import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
+import SourceList, { type Source } from '../components/SourceList';
 import Balafon, { SUBJECTS } from '../components/Balafon';
 import './Chatbot.css';
-
-interface Source {
-  num?: number;
-  article: string;
-  law: string;
-  citation: string;
-}
 
 interface Message {
   role: 'user' | 'assistant';
@@ -289,7 +283,12 @@ export default function Chatbot() {
     try {
       localStorage.setItem(STORE, JSON.stringify(chats));
     } catch {
-      // storage refused: the conversations last as long as the page
+      // storage full: the articles go first, the conversations stay
+      try {
+        localStorage.setItem(STORE, JSON.stringify(chats, (key, value) => (key === 'text' ? undefined : value)));
+      } catch {
+        // storage refused: the conversations last as long as the page
+      }
     }
   }, [chats]);
 
@@ -339,7 +338,9 @@ export default function Chatbot() {
 
     try {
       const history = newMessages.map(m => ({ role: m.role, content: m.apiText ?? m.content }));
-      const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full', !!opts.clarified);
+      // the laws under the last answer that has some, so that "send me the document" is understood
+      const cited = [...messages].reverse().find((m) => m.sources?.length)?.sources?.map((s) => s.law) ?? [];
+      const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full', !!opts.clarified, cited);
       const showRating = shouldShowRating(newMessages);
       // the band goes under every Nth answer that rests on sources (the owner sets N)
       const withSources = newMessages.filter(m => m.role === 'assistant' && m.offer).length + 1;
@@ -457,30 +458,7 @@ export default function Chatbot() {
                     </div>
 
                     {/* Legal sources */}
-                    {msg.sources && msg.sources.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-[#EAD9C6]">
-                        <p className="text-xs font-bold text-[#622504] uppercase tracking-widest mb-3">
-                          {msg.french ? 'Sources juridiques' : 'Legal Sources'}
-                        </p>
-                        {/* every reference is shown whole: a long title goes on to the next line, never cut */}
-                        <ol className="space-y-2">
-                          {msg.sources.map((source, i) => (
-                            <li key={i} className="px-3 py-2.5 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
-                              <p className="flex items-start gap-2.5 text-[15px] leading-6 font-semibold text-[#3A1A08]">
-                                <span className="shrink-0 min-w-6 h-6 px-1.5 rounded-full bg-[#F7E6CD] flex items-center justify-center text-xs font-bold text-[#622504] border border-[#AC571C]/20">
-                                  {source.num ?? i + 1}
-                                </span>
-                                <span className="min-w-0 break-words">{source.article}</span>
-                              </p>
-                              {/* a number such as 0001/R/SG/2016 may only turn at a slash */}
-                              <p className="mt-1 sm:pl-[2.125rem] text-sm leading-normal text-[#6B4A35] break-words">
-                                {source.law.split('/').map((part, n) => <Fragment key={n}>{n > 0 && <>/<wbr /></>}{part}</Fragment>)}
-                              </p>
-                            </li>
-                          ))}
-                        </ol>
-                      </div>
-                    )}
+                    {msg.sources && msg.sources.length > 0 && <SourceList sources={msg.sources} french={!!msg.french} />}
                   </div>
 
                   {msg.role === 'assistant' && msg.clarify && idx === messages.length - 1 && !loading && (

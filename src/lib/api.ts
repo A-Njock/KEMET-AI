@@ -9,7 +9,8 @@ export async function chatbot(
   conversationHistory: Array<{ role: string; content: string }> = [],
   language: string = 'fr',
   length: 'short' | 'full' = 'full',
-  clarified: boolean = false
+  clarified: boolean = false,
+  cited: string[] = []
 ): Promise<{ answer: string; sources: any[]; sponsors: any[]; offer: boolean; clarify?: { question: string; options: string[] } }> {
   try {
     const backendUrl = getBackendUrl();
@@ -20,6 +21,7 @@ export async function chatbot(
       language,
       length,
       clarified,
+      cited,
     });
     const post = (path: string) =>
       fetch(`${backendUrl}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
