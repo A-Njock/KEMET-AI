@@ -14,11 +14,11 @@ export interface Source {
 
 const WORDS = {
   fr: {
-    title: 'Sources juridiques', read: "Lire l'article", close: "Fermer l'article", official: 'Voir le texte officiel',
+    read: "Lire l'article", close: "Fermer l'article", official: 'Voir le texte officiel',
     cut: 'Article très long : seul le début est affiché ici.', newTab: ' (nouvel onglet)',
   },
   en: {
-    title: 'Legal Sources', read: 'Read the article', close: 'Close the article', official: 'See the official text',
+    read: 'Read the article', close: 'Close the article', official: 'See the official text',
     cut: 'Very long article: only its beginning is shown here.', newTab: ' (new tab)',
   },
 };
@@ -72,23 +72,19 @@ export function Reference({ source, position, french, always = false }: { source
   );
 }
 
-/** The references of an answer: each opens on the article it cites and leads to the official text when there is one.
-    On a phone or a tablet they start folded on one line. */
-export default function SourceList({ sources, french, folded = false }: { sources: Source[]; french: boolean; folded?: boolean }) {
+/** The references of an answer, folded on one line: each opens on the article it cites and leads to the official text
+    when there is one. */
+export default function SourceList({ sources, french }: { sources: Source[]; french: boolean }) {
   const [opened, setOpened] = useState(false);
   const list = useId();
   const many = sources.length > 1 ? 's' : '';
   return (
-    <div className={folded ? 'sources-line' : 'mt-4 pt-4 border-t border-[#EAD9C6]'}>
-      {folded ? (
-        <button type="button" className="fold" onClick={() => setOpened((o) => !o)} aria-expanded={opened} aria-controls={list}>
-          <span>{sources.length} {french ? `source${many} juridique${many}` : `legal source${many}`}</span>
-          <span className="fold-sign" aria-hidden="true" />
-        </button>
-      ) : (
-        <p className="text-xs font-bold text-[#622504] uppercase tracking-widest mb-3">{french ? WORDS.fr.title : WORDS.en.title}</p>
-      )}
-      <ol id={list} hidden={folded && !opened} className="space-y-2">
+    <div className="sources-line">
+      <button type="button" className="fold" onClick={() => setOpened((o) => !o)} aria-expanded={opened} aria-controls={list}>
+        <span>{sources.length} {french ? `source${many} juridique${many}` : `legal source${many}`}</span>
+        <span className="fold-sign" aria-hidden="true" />
+      </button>
+      <ol id={list} hidden={!opened} className="space-y-2">
         {sources.map((source, i) => (
           <li key={i} className="px-3 py-2.5 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
             <Reference source={source} position={i + 1} french={french} />

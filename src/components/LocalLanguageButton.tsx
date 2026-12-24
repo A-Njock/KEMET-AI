@@ -23,7 +23,7 @@ export default function LocalLanguageButton({ isFr }: { isFr: boolean }) {
         aria-expanded={open}
         className="text-sm text-[#80604B] hover:text-[#622504]"
       >
-        {isFr ? 'Langues locales, bientôt' : 'Local languages, soon'}
+        {isFr ? 'Langues Locales' : 'Local Languages'}
       </button>
 
       {/* opens upward: during a conversation the question box sits at the bottom of the window */}

@@ -402,7 +402,7 @@ export default function Chatbot() {
       />
 
       <div className={`flex-1 flex flex-col transition-[padding] duration-200 ${panelOpen ? 'lg:pl-[18.5rem]' : ''}`}>
-      <main className={`flex-1 flex flex-col w-full mx-auto pt-32 sm:pt-40 lg:pt-28 ${atStart ? 'px-4 max-w-[792px] justify-center pb-10' : touch ? 'px-3 sm:px-4 max-w-[48rem]' : 'px-4 max-w-[880px]'}`}>
+      <main className={`flex-1 flex flex-col w-full mx-auto pt-32 sm:pt-40 lg:pt-28 ${atStart ? 'px-4 max-w-[792px] justify-center pb-10' : 'px-3 sm:px-4 max-w-[48rem]'}`}>
 
         {atStart ? (
           <div className="animate-fade-in-up">
@@ -411,29 +411,22 @@ export default function Chatbot() {
           </div>
         ) : (
         // a scroll box here would keep the open titles from staying pinned
-        <div className={`flex-1 ${touch ? 'pt-4 answers-touch' : 'py-4 sm:py-8 overflow-y-auto'}`}>
-          <div className={touch ? 'space-y-3' : 'space-y-6'}>
+        <div className="flex-1 pt-4 answers">
+          <div className="space-y-3">
             {messages.map((msg, idx) => (
               <div
                 key={`${chatId}-${idx}`}
                 data-asked={msg.role === 'user' ? '' : undefined}
                 className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'} animate-slide-up ${idx === messages.length - 1 && msg.role === 'assistant' ? 'last-row' : ''}`}
               >
-                {msg.role === 'assistant' && !touch && (
-                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#EAD9C6] flex items-center justify-center">
-                    <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain" />
-                  </div>
-                )}
-
-                <div className={`flex flex-col gap-2 min-w-0 ${msg.role === 'user' ? 'max-w-[85vw] sm:max-w-xl' : touch ? 'w-full' : 'max-w-[85vw] sm:max-w-[44rem]'}`}>
+                <div className={`flex flex-col gap-2 min-w-0 ${msg.role === 'user' ? 'max-w-[85vw] sm:max-w-xl' : 'w-full'}`}>
                   {msg.role === 'assistant' ? (
-                    <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} touch={touch} />
+                    <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} />
                   ) : (
                     <div className="rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] bg-[#F7E6CD] text-[#3A1A08]">
                       <p>{msg.content}</p>
                     </div>
                   )}
-                  {touch && msg.role === 'assistant' && idx === messages.length - 1 && warning}
 
                   {msg.role === 'assistant' && msg.clarify && idx === messages.length - 1 && !loading && (
                     <ClarifyChoices
@@ -514,14 +507,10 @@ export default function Chatbot() {
             ))}
 
             {loading && (
-              <div className={`gap-3 justify-start animate-fade-in last-row ${touch ? '' : 'flex'}`}>
-                {touch ? <AnswerHead waiting /> : (
-                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#EAD9C6] flex items-center justify-center">
-                    <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain animate-pulse" />
-                  </div>
-                )}
+              <div className="animate-fade-in last-row">
+                <AnswerHead waiting />
                 {/* the waiting pill slowly takes the shape of the answer box */}
-                <div className={touch ? '' : 'flex-1 min-w-0 max-w-[85vw] sm:max-w-3xl'}>
+                <div>
                   <div className="answer-rim answer-waiting bg-white shadow-card flex items-center justify-center gap-2 px-6">
                     <div className="flex space-x-1">
                       <div className="w-1.5 h-1.5 bg-[#622504] rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
@@ -538,8 +527,8 @@ export default function Chatbot() {
         )}
 
         {/* The question box: in the middle of the start screen, then at the bottom of the window while the answers scroll */}
-        <div ref={boxRef} className={atStart ? 'relative z-30' : `sticky bottom-0 z-30 w-full bg-gradient-to-t from-[#FCF8F2] from-80% to-transparent ${touch ? 'pb-3 pt-4' : 'pb-4 pt-10'}`}>
-          <form onSubmit={handleSubmit} className={`ask ${atStart ? '' : 'ask-talking'} ${small ? 'ask-small' : ''}`}>
+        <div ref={boxRef} className={atStart ? 'relative z-30' : `sticky bottom-0 z-30 w-full bg-gradient-to-t from-[#FCF8F2] from-80% to-transparent pb-2.5 pt-4 ask-dock`}>
+          <form onSubmit={handleSubmit} className={`ask ${atStart ? '' : touch ? 'ask-talking' : 'ask-line'} ${small ? 'ask-small' : ''}`}>
             <textarea
               ref={inputRef}
               value={input}
@@ -574,7 +563,7 @@ export default function Chatbot() {
               </button>
             </div>
           </form>
-          {(atStart || !touch) && warning}
+          {warning}
         </div>
 
         {atStart && (

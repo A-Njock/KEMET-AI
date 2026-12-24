@@ -1,5 +1,6 @@
-// The article behind a number such as [2], in a panel that rises from the bottom of a phone or a tablet. It is a native
-// dialog: Escape and the browser close it, and the reader comes back to the same line. Author: A.Njock
+// The article behind a number such as [2], in a panel that rises from the bottom of a phone or a tablet and stands
+// beside the answer on a computer. It is a native dialog: Escape and the browser close it, and the reader comes back
+// to the same line. Author: A.Njock
 
 import { useEffect, useRef } from 'react';
 import { Reference, type Source } from './SourceList';
@@ -10,7 +11,10 @@ export default function ArticleSheet({ source, position, french, onClose }: {
   const sheet = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = sheet.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    if (!dialog || dialog.open) return;
+    // the room on the left of the answer, for the width of the panel on a computer (Chatbot.css)
+    dialog.style.setProperty('--beside', `${(dialog.parentElement?.getBoundingClientRect().left ?? 0) - 12}px`);
+    dialog.showModal();
   }, []);
 
   return (
