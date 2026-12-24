@@ -28,14 +28,16 @@ const WORDS = {
 
 const quiet = 'inline-flex min-h-11 sm:min-h-8 items-center text-[13px] font-semibold text-[#AC571C] hover:text-[#622504] underline underline-offset-2';
 
-function Reference({ source, position, french }: { source: Source; position: number; french: boolean }) {
-  const [open, setOpen] = useState(false);
+/** One reference. `always` shows its article at once, without the button that opens it. */
+export function Reference({ source, position, french, always = false }: { source: Source; position: number; french: boolean; always?: boolean }) {
+  const [opened, setOpen] = useState(false);
+  const open = always || opened;
   const panel = useId();
   const words = french ? WORDS.fr : WORDS.en;
   // only a web address may become a link
   const official = source.official && /^https:\/\//.test(source.official.url) ? source.official : null;
   return (
-    <li className="px-3 py-2.5 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
+    <>
       <p className="flex items-start gap-2.5 text-[15px] leading-6 font-semibold text-[#3A1A08]">
         <span className="shrink-0 min-w-6 h-6 px-1.5 rounded-full bg-[#F7E6CD] flex items-center justify-center text-xs font-bold text-[#622504] border border-[#AC571C]/20">
           {source.num ?? position}
@@ -47,9 +49,9 @@ function Reference({ source, position, french }: { source: Source; position: num
         <p className="mt-1 text-sm leading-normal text-[#6B4A35] break-words">
           {source.law.split('/').map((part, n) => <Fragment key={n}>{n > 0 && <>/<wbr /></>}{part}</Fragment>)}
         </p>
-        {(source.text || official) && (
+        {((source.text && !always) || official) && (
           <div className="flex flex-wrap gap-x-5 mt-0.5">
-            {source.text && (
+            {source.text && !always && (
               <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls={panel} className={quiet}>
                 {open ? words.close : words.read}
               </button>
@@ -73,17 +75,32 @@ function Reference({ source, position, french }: { source: Source; position: num
           <p className="mt-1 text-[13px] text-[#6B4A35]">{words.ask}{source.ask}.</p>
         )}
       </div>
-    </li>
+    </>
   );
 }
 
-/** The references of an answer: each opens on the article it cites and leads to the official text when there is one. */
-export default function SourceList({ sources, french }: { sources: Source[]; french: boolean }) {
+/** The references of an answer: each opens on the article it cites and leads to the official text when there is one.
+    On a phone or a tablet they start folded on one line. */
+export default function SourceList({ sources, french, folded = false }: { sources: Source[]; french: boolean; folded?: boolean }) {
+  const [opened, setOpened] = useState(false);
+  const list = useId();
+  const many = sources.length > 1 ? 's' : '';
   return (
-    <div className="mt-4 pt-4 border-t border-[#EAD9C6]">
-      <p className="text-xs font-bold text-[#622504] uppercase tracking-widest mb-3">{french ? WORDS.fr.title : WORDS.en.title}</p>
-      <ol className="space-y-2">
-        {sources.map((source, i) => <Reference key={i} source={source} position={i + 1} french={french} />)}
+    <div className={folded ? 'sources-line' : 'mt-4 pt-4 border-t border-[#EAD9C6]'}>
+      {folded ? (
+        <button type="button" className="fold" onClick={() => setOpened((o) => !o)} aria-expanded={opened} aria-controls={list}>
+          <span>{sources.length} {french ? `source${many} juridique${many}` : `legal source${many}`}</span>
+          <span className="fold-sign" aria-hidden="true" />
+        </button>
+      ) : (
+        <p className="text-xs font-bold text-[#622504] uppercase tracking-widest mb-3">{french ? WORDS.fr.title : WORDS.en.title}</p>
+      )}
+      <ol id={list} hidden={folded && !opened} className="space-y-2">
+        {sources.map((source, i) => (
+          <li key={i} className="px-3 py-2.5 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
+            <Reference source={source} position={i + 1} french={french} />
+          </li>
+        ))}
       </ol>
     </div>
   );

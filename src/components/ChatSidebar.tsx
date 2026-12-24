@@ -15,6 +15,7 @@ interface Props {
   currentId: string;
   busy: boolean; // an answer is on its way: we stay in this conversation until it lands
   french: boolean;
+  tucked?: boolean; // out of the way while an answer is read on a small screen
   onToggle: () => void;
   onNew: () => void;
   onPick: (id: string) => void;
@@ -57,13 +58,13 @@ function byAge(chats: SavedChat[], french: boolean) {
 }
 
 export default function ChatSidebar(props: Props) {
-  const { open, chats, currentId, busy, french, onToggle, onNew, onPick, onDelete, onClear } = props;
+  const { open, chats, currentId, busy, french, tucked, onToggle, onNew, onPick, onDelete, onClear } = props;
   const newLabel = french ? 'Nouvelle conversation' : 'New conversation';
 
   if (!open) {
     return (
       // A small capsule: across the page on a phone, standing at the left edge on a wide screen
-      <div className={`fixed left-3 lg:left-5 top-[4.5rem] sm:top-28 z-40 flex lg:flex-col gap-1 p-1 rounded-full ${GLASS}`}>
+      <div className={`fixed left-3 lg:left-5 top-[4.5rem] sm:top-28 z-40 flex lg:flex-col gap-1 p-1 rounded-full transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none ${tucked ? 'max-lg:invisible max-lg:opacity-0 max-lg:-translate-y-3' : ''} ${GLASS}`}>
         <button type="button" className={ROUND} onClick={onToggle} aria-label={french ? 'Ouvrir le panneau' : 'Open the panel'} aria-expanded={false}>
           {icon(PANEL_ICON)}
         </button>

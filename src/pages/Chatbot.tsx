@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +16,10 @@ const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'))
 import { usePageMeta } from '../lib/seo';
 import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
-import SourceList, { type Source } from '../components/SourceList';
+import Answer, { AnswerHead } from '../components/Answer';
+import { stopReading } from '../components/ListenButton';
+import { type Source } from '../components/SourceList';
+import { TOUCH, useMedia } from '../hooks/useMedia';
 import Balafon, { SUBJECTS } from '../components/Balafon';
 import './Chatbot.css';
 
@@ -94,102 +97,6 @@ function isFrenchText(text: string, fallback: boolean): boolean {
   return french === english ? fallback : french > english;
 }
 
-// Simple markdown renderer: bold, bullet lists, numbered lists, line breaks
-function renderMarkdown(text: string) {
-  const lines = text.split('\n');
-  const elements: React.ReactNode[] = [];
-  let i = 0;
-
-  while (i < lines.length) {
-    const line = lines[i];
-
-    // Bullet list
-    if (/^[-*•]\s/.test(line)) {
-      const items: string[] = [];
-      while (i < lines.length && /^[-*•]\s/.test(lines[i])) {
-        items.push(lines[i].replace(/^[-*•]\s/, ''));
-        i++;
-      }
-      elements.push(
-        <ul key={i} className="list-disc list-inside space-y-1 my-2 pl-2">
-          {items.map((it, j) => <li key={j}>{inlineFormat(it)}</li>)}
-        </ul>
-      );
-      continue;
-    }
-
-    // Numbered list
-    if (/^\d+[.)]\s/.test(line)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\d+[.)]\s/.test(lines[i])) {
-        items.push(lines[i].replace(/^\d+[.)]\s/, ''));
-        i++;
-      }
-      elements.push(
-        <ol key={i} className="list-decimal list-inside space-y-1 my-2 pl-2">
-          {items.map((it, j) => <li key={j}>{inlineFormat(it)}</li>)}
-        </ol>
-      );
-      continue;
-    }
-
-    // Horizontal rule
-    if (/^---+$/.test(line.trim())) {
-      elements.push(<hr key={i} className="border-[#EAD9C6] my-3" />);
-      i++;
-      continue;
-    }
-
-    // Heading (# through ####)
-    if (/^#{1,4}\s/.test(line)) {
-      elements.push(
-        <p key={i} className="font-semibold text-[#622504] mt-4 mb-1">
-          {inlineFormat(line.replace(/^#{1,4}\s/, ''))}
-        </p>
-      );
-      i++;
-      continue;
-    }
-
-    // Empty line → spacing
-    if (!line.trim()) {
-      elements.push(<div key={i} className="h-2" />);
-      i++;
-      continue;
-    }
-
-    // The one deadline or amount the answer turns on
-    if (/^\*\*(À retenir|Key point)\s*:?\s*\*\*/i.test(line.trim())) {
-      elements.push(
-        <div key={i} className="my-3 rounded-xl border-l-4 border-[#EBA01C] bg-[#FFF6E5] px-4 py-3 text-[#622504]">
-          {inlineFormat(line.trim())}
-        </div>
-      );
-      i++;
-      continue;
-    }
-
-    // The first paragraph is the direct answer: a little larger, so it reads first
-    const isLead = elements.every(el => (el as any)?.props?.className === 'h-2');
-    elements.push(<p key={i} className={isLead ? 'mb-1 font-medium' : 'mb-1'}>{inlineFormat(line)}</p>);
-    i++;
-  }
-
-  return elements;
-}
-
-function inlineFormat(text: string): React.ReactNode {
-  // Bold **text** or __text__
-  const parts = text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g);
-  return parts.map((part, i) => {
-    if (/^\*\*(.+)\*\*$/.test(part) || /^__(.+)__$/.test(part)) {
-      const inner = part.replace(/^\*\*|\*\*$|^__|__$/g, '');
-      return <strong key={i} className="font-semibold text-[#3A1A08]">{inner}</strong>;
-    }
-    return <span key={i}>{part}</span>;
-  });
-}
-
 // Show rating prompt on ~40% of responses, but never two in a row
 function shouldShowRating(messages: Message[]): boolean {
   const lastRated = [...messages].reverse().findIndex(m => m.showRating);
@@ -243,14 +150,75 @@ export default function Chatbot() {
     });
   }, []);
   const chooseLength = (short: boolean) => { setBrief(short); localStorage.setItem('anndal.brief', short ? '1' : '0'); };
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const touch = useMedia(TOUCH);
+  const [asking, setAsking] = useState(false);                   // on a phone or a tablet: the question box is open, to write in it
+  const [readingOn, setReadingOn] = useState(false);             // the reader is going down the answer
+  const pageRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const landing = useRef<ScrollBehavior | null>(null);           // set when the last question must come to the top
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    // An empty chat stays at the top, so its title is not scrolled under the header
+  // The last question comes up under the header and its answer appears right below; nothing moves afterwards.
+  // Of a very long question we keep the end in view, so that the answer is on the screen too
+  useLayoutEffect(() => {
     if (messages.length === 0) window.scrollTo({ top: 0 });
-    else messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const how = landing.current;
+    landing.current = null;
+    const asked = pageRef.current?.querySelectorAll('[data-asked]');
+    const question = asked?.[asked.length - 1]?.getBoundingClientRect();
+    if (!how || !question) return;
+    const head = pageRef.current?.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0;
+    const kept = Math.min(question.height, document.documentElement.clientHeight / 4);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: window.scrollY + question.bottom - kept - head - 12, behavior: still ? 'instant' : how });
   }, [messages]);
+
+  // The heights of the header and of the question box, for the titles that stay pinned and the voice controls (Chatbot.css)
+  useEffect(() => {
+    const page = pageRef.current;
+    const header = page?.querySelector<HTMLElement>('.site-header');
+    if (!page || !header || !boxRef.current) return;
+    const measure = () => {
+      page.style.setProperty('--head', `${header.offsetHeight}px`);
+      page.style.setProperty('--ask', `${boxRef.current?.offsetHeight ?? 0}px`);
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(header, { box: 'border-box' });
+    watch.observe(boxRef.current, { box: 'border-box' });
+    return () => watch.disconnect();
+  }, []);
+
+  // On a phone or a tablet, the question box goes back to one line when the reader touches the page elsewhere, unless
+  // something is written in it. We wait for the touch to end, so that what it was aimed at does not move
+  useEffect(() => {
+    if (!touch || !asking || input) return;
+    const leave = (e: PointerEvent) => {
+      if (boxRef.current?.contains(e.target as Node)) return;
+      setTimeout(() => { setAsking(false); inputRef.current?.blur(); }, 250);
+    };
+    window.addEventListener('pointerup', leave);
+    window.addEventListener('pointercancel', leave);   // the finger has started to scroll
+    return () => {
+      window.removeEventListener('pointerup', leave);
+      window.removeEventListener('pointercancel', leave);
+    };
+  }, [touch, asking, input]);
+
+  // The capsule of the side panel would cover the text: it leaves on the way down and comes back on the way up.
+  // A single jump up is the page folding a part, not the reader
+  useEffect(() => {
+    let before = window.scrollY;
+    let up: number[] = [];
+    const follow = () => {
+      const moved = window.scrollY - before;
+      before = window.scrollY;
+      if (moved > 0) { up = []; setReadingOn(true); }
+      if (moved < 0) up.push(-moved);
+      if (window.scrollY < 20 || (up.length > 2 && up.reduce((a, b) => a + b, 0) > 40)) setReadingOn(false);
+    };
+    window.addEventListener('scroll', follow, { passive: true });
+    return () => window.removeEventListener('scroll', follow);
+  }, []);
 
   // The box follows its text, also when an example fills it or sending empties it
   useEffect(() => {
@@ -258,7 +226,7 @@ export default function Chatbot() {
     if (!box) return;
     box.style.height = 'auto';
     box.style.height = `${Math.min(box.scrollHeight, 150)}px`;
-  }, [input, messages.length]);
+  }, [input, messages.length, asking, touch]);
 
   // The cursor comes back once the answer has landed; not on a phone, where the keyboard would cover the answer
   const wasLoading = useRef(false);
@@ -305,8 +273,10 @@ export default function Chatbot() {
   const openChat = (id: string) => {
     const chat = chats.find((c) => c.id === id);
     if (!chat) return;
+    landing.current = 'instant';
     setChatId(id);
     setMessages(chat.messages);
+    setAsking(false);
     closeOnPhone();
   };
   const deleteChat = (id: string) => {
@@ -331,6 +301,10 @@ export default function Chatbot() {
 
     const userMessage: Message = { role: 'user', content: (opts.shown ?? text).trim(), apiText: opts.shown ? text.trim() : undefined };
     const newMessages = [...messages, userMessage];
+    landing.current = 'smooth';
+    pageRef.current?.style.removeProperty('--room');
+    stopReading();
+    setAsking(false);
     setMessages(newMessages);
     setInput('');
     setLoading(true);
@@ -400,8 +374,18 @@ export default function Chatbot() {
   const examples = chosen === null ? ownQuestions : subjects[chosen].questions;
   const useExample = (question: string) => { setInput(question); inputRef.current?.focus(); };
 
+  const small = touch && !atStart && !asking;                    // the question box on one line
+  const warning = (
+    <p className="ask-warning">
+      {noticeOpen ? t('disclaimer_text') : t('disclaimer_short')}{' '}
+      <button type="button" onClick={() => setNoticeOpen(o => !o)} aria-expanded={noticeOpen}>
+        {noticeOpen ? (isFr ? 'Réduire' : 'Show less') : (isFr ? 'En savoir plus' : 'Learn more')}
+      </button>
+    </p>
+  );
+
   return (
-    <div className="anndal min-h-screen flex flex-col">
+    <div ref={pageRef} className="anndal min-h-screen flex flex-col">
       <Header simple={true} chatMode={true} />
       <ChatSidebar
         open={panelOpen}
@@ -409,6 +393,7 @@ export default function Chatbot() {
         currentId={chatId}
         busy={loading}
         french={isFr}
+        tucked={touch && !atStart && readingOn}
         onToggle={() => setPanelOpen((o) => !o)}
         onNew={startNew}
         onPick={openChat}
@@ -417,7 +402,7 @@ export default function Chatbot() {
       />
 
       <div className={`flex-1 flex flex-col transition-[padding] duration-200 ${panelOpen ? 'lg:pl-[18.5rem]' : ''}`}>
-      <main className={`flex-1 flex flex-col w-full mx-auto pt-32 sm:pt-40 lg:pt-28 px-4 ${atStart ? 'max-w-[792px] justify-center pb-10' : 'max-w-[880px]'}`}>
+      <main className={`flex-1 flex flex-col w-full mx-auto pt-32 sm:pt-40 lg:pt-28 ${atStart ? 'px-4 max-w-[792px] justify-center pb-10' : touch ? 'px-3 sm:px-4 max-w-[48rem]' : 'px-4 max-w-[880px]'}`}>
 
         {atStart ? (
           <div className="animate-fade-in-up">
@@ -425,41 +410,30 @@ export default function Chatbot() {
             <Balafon subjects={subjects} chosen={chosen} label={isFr ? 'Choisissez un sujet' : 'Choose a subject'} onChoose={setSubject} />
           </div>
         ) : (
-        <div className="flex-1 overflow-y-auto py-4 sm:py-8">
-          <div className="space-y-6">
+        // a scroll box here would keep the open titles from staying pinned
+        <div className={`flex-1 ${touch ? 'pt-4 answers-touch' : 'py-4 sm:py-8 overflow-y-auto'}`}>
+          <div className={touch ? 'space-y-3' : 'space-y-6'}>
             {messages.map((msg, idx) => (
               <div
-                key={idx}
-                className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'} animate-slide-up`}
+                key={`${chatId}-${idx}`}
+                data-asked={msg.role === 'user' ? '' : undefined}
+                className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'} animate-slide-up ${idx === messages.length - 1 && msg.role === 'assistant' ? 'last-row' : ''}`}
               >
-                {msg.role === 'assistant' && (
+                {msg.role === 'assistant' && !touch && (
                   <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#EAD9C6] flex items-center justify-center">
                     <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain" />
                   </div>
                 )}
 
-                <div className={`flex flex-col gap-2 min-w-0 max-w-[85vw] ${msg.role === 'assistant' ? 'sm:max-w-[44rem]' : 'sm:max-w-xl'}`}>
-                  <div
-                    className={`rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] ${
-                      msg.role === 'assistant'
-                        ? `bg-[#FCFAF7] border border-[#622504]/10 text-[#3A1A08] shadow-card ${idx === messages.length - 1 ? 'answer-rim answer-arrived' : ''}`
-                        : 'bg-[#F7E6CD] text-[#3A1A08]'
-                    }`}
-                  >
-                    {/* Rendered content */}
-                    <div
-                      className={msg.role === 'assistant' ? 'prose-sm' : 'prose-sm'}
-                      lang={msg.role === 'assistant' ? (msg.french ? 'fr' : 'en') : undefined}
-                    >
-                      {msg.role === 'assistant'
-                        ? renderMarkdown(msg.content)
-                        : <p>{msg.content}</p>
-                      }
+                <div className={`flex flex-col gap-2 min-w-0 ${msg.role === 'user' ? 'max-w-[85vw] sm:max-w-xl' : touch ? 'w-full' : 'max-w-[85vw] sm:max-w-[44rem]'}`}>
+                  {msg.role === 'assistant' ? (
+                    <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} touch={touch} />
+                  ) : (
+                    <div className="rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] bg-[#F7E6CD] text-[#3A1A08]">
+                      <p>{msg.content}</p>
                     </div>
-
-                    {/* Legal sources */}
-                    {msg.sources && msg.sources.length > 0 && <SourceList sources={msg.sources} french={!!msg.french} />}
-                  </div>
+                  )}
+                  {touch && msg.role === 'assistant' && idx === messages.length - 1 && warning}
 
                   {msg.role === 'assistant' && msg.clarify && idx === messages.length - 1 && !loading && (
                     <ClarifyChoices
@@ -493,7 +467,7 @@ export default function Chatbot() {
 
                   {/* Rating prompt — shown on selected assistant messages */}
                   {msg.role === 'assistant' && msg.showRating && (
-                    <div className="flex items-center gap-2 pl-1">
+                    <div className="flex items-center gap-2 pl-1 min-h-7">
                       {msg.rated ? (
                         <span className="text-[13px] text-[#80604B] italic">
                           {msg.rated === 'up'
@@ -540,18 +514,15 @@ export default function Chatbot() {
             ))}
 
             {loading && (
-              <div className="flex gap-3 justify-start animate-fade-in">
-                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#EAD9C6] flex items-center justify-center">
-                  <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain animate-pulse" />
-                </div>
+              <div className={`gap-3 justify-start animate-fade-in last-row ${touch ? '' : 'flex'}`}>
+                {touch ? <AnswerHead waiting /> : (
+                  <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-white border border-[#EAD9C6] flex items-center justify-center">
+                    <img src="/tools/anndal-symbol.svg" alt="Anndal" className="w-10 h-10 object-contain animate-pulse" />
+                  </div>
+                )}
                 {/* the waiting pill slowly takes the shape of the answer box */}
-                <div className="flex-1 min-w-0 max-w-[85vw] sm:max-w-3xl">
-                  <div
-                    className="answer-rim answer-waiting bg-white shadow-card flex items-center justify-center gap-2 px-6"
-                    onAnimationEnd={(e) => {
-                      if (e.animationName === 'answer-grow') messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                  >
+                <div className={touch ? '' : 'flex-1 min-w-0 max-w-[85vw] sm:max-w-3xl'}>
+                  <div className="answer-rim answer-waiting bg-white shadow-card flex items-center justify-center gap-2 px-6">
                     <div className="flex space-x-1">
                       <div className="w-1.5 h-1.5 bg-[#622504] rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
                       <div className="w-1.5 h-1.5 bg-[#AC571C] rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
@@ -562,19 +533,19 @@ export default function Chatbot() {
                 </div>
               </div>
             )}
-            <div ref={messagesEndRef} />
           </div>
         </div>
         )}
 
         {/* The question box: in the middle of the start screen, then at the bottom of the window while the answers scroll */}
-        <div className={atStart ? 'relative z-30' : 'sticky bottom-0 z-30 w-full pb-4 pt-10 bg-gradient-to-t from-[#FCF8F2] from-80% to-transparent'}>
-          <form onSubmit={handleSubmit} className={`ask ${atStart ? '' : 'ask-talking'}`}>
+        <div ref={boxRef} className={atStart ? 'relative z-30' : `sticky bottom-0 z-30 w-full bg-gradient-to-t from-[#FCF8F2] from-80% to-transparent ${touch ? 'pb-3 pt-4' : 'pb-4 pt-10'}`}>
+          <form onSubmit={handleSubmit} className={`ask ${atStart ? '' : 'ask-talking'} ${small ? 'ask-small' : ''}`}>
             <textarea
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
+              onFocus={() => setAsking(true)}
               placeholder={t('chatbot_placeholder')}
               aria-label={isFr ? 'Votre question' : 'Your question'}
               rows={atStart ? 2 : 1}
@@ -603,12 +574,7 @@ export default function Chatbot() {
               </button>
             </div>
           </form>
-          <p className="ask-warning">
-            {noticeOpen ? t('disclaimer_text') : t('disclaimer_short')}{' '}
-            <button type="button" onClick={() => setNoticeOpen(o => !o)} aria-expanded={noticeOpen}>
-              {noticeOpen ? (isFr ? 'Réduire' : 'Show less') : (isFr ? 'En savoir plus' : 'Learn more')}
-            </button>
-          </p>
+          {(atStart || !touch) && warning}
         </div>
 
         {atStart && (
