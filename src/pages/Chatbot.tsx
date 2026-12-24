@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense, Fragment } from 'react';
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
@@ -462,19 +462,23 @@ export default function Chatbot() {
                         <p className="text-xs font-bold text-[#622504] uppercase tracking-widest mb-3">
                           {msg.french ? 'Sources juridiques' : 'Legal Sources'}
                         </p>
-                        <div className="space-y-2">
+                        {/* every reference is shown whole: a long title goes on to the next line, never cut */}
+                        <ol className="space-y-2">
                           {msg.sources.map((source, i) => (
-                            <div key={i} className="flex flex-col px-3 py-2 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
-                              <div className="flex items-center gap-2 mb-0.5">
-                                <span className="w-4 h-4 rounded-full bg-[#F7E6CD] flex items-center justify-center text-[11px] font-bold text-[#622504] border border-[#AC571C]/20">
+                            <li key={i} className="px-3 py-2.5 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
+                              <p className="flex items-start gap-2.5 text-[15px] leading-6 font-semibold text-[#3A1A08]">
+                                <span className="shrink-0 min-w-6 h-6 px-1.5 rounded-full bg-[#F7E6CD] flex items-center justify-center text-xs font-bold text-[#622504] border border-[#AC571C]/20">
                                   {source.num ?? i + 1}
                                 </span>
-                                <span className="text-sm font-semibold text-[#3A1A08]">{source.article}</span>
-                              </div>
-                              <span className="text-xs text-[#80604B] italic pl-6 truncate">{source.law}</span>
-                            </div>
+                                <span className="min-w-0 break-words">{source.article}</span>
+                              </p>
+                              {/* a number such as 0001/R/SG/2016 may only turn at a slash */}
+                              <p className="mt-1 sm:pl-[2.125rem] text-sm leading-normal text-[#6B4A35] break-words">
+                                {source.law.split('/').map((part, n) => <Fragment key={n}>{n > 0 && <>/<wbr /></>}{part}</Fragment>)}
+                              </p>
+                            </li>
                           ))}
-                        </div>
+                        </ol>
                       </div>
                     )}
                   </div>
