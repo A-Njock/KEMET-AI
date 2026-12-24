@@ -10,19 +10,16 @@ export interface Source {
   note?: string;                                  // set when the article was repealed or replaced
   cut?: boolean;                                  // only the beginning of a very long article is given
   official?: { url: string; site: string } | null;
-  ask?: string;                                   // who publishes the text, when we know no official page
 }
 
 const WORDS = {
   fr: {
     title: 'Sources juridiques', read: "Lire l'article", close: "Fermer l'article", official: 'Voir le texte officiel',
-    ask: 'Pas de page officielle connue. Demandez ce texte à : ', cut: 'Article très long : seul le début est affiché ici.',
-    proof: 'Texte tel que nous le conservons. Seule la version officielle fait foi.', newTab: ' (nouvel onglet)',
+    cut: 'Article très long : seul le début est affiché ici.', newTab: ' (nouvel onglet)',
   },
   en: {
     title: 'Legal Sources', read: 'Read the article', close: 'Close the article', official: 'See the official text',
-    ask: 'No official page known. Ask for this text from: ', cut: 'Very long article: only its beginning is shown here.',
-    proof: 'Text as we hold it, in its original language. Only the official version is authoritative.', newTab: ' (new tab)',
+    cut: 'Very long article: only its beginning is shown here.', newTab: ' (new tab)',
   },
 };
 
@@ -68,11 +65,7 @@ export function Reference({ source, position, french, always = false }: { source
             {source.note && <p className="mb-2 text-[13px] font-semibold text-[#9A3412]">{source.note}</p>}
             <p lang="fr" className="whitespace-pre-line break-words text-[15px] leading-relaxed text-[#3A1A08]">{source.text}</p>
             {source.cut && <p className="mt-2 text-[13px] text-[#6B4A35]">{words.cut}</p>}
-            <p className="mt-2 text-[13px] text-[#6B4A35]">{words.proof}</p>
           </div>
-        )}
-        {!official && source.ask && (open || !source.text) && (
-          <p className="mt-1 text-[13px] text-[#6B4A35]">{words.ask}{source.ask}.</p>
         )}
       </div>
     </>
