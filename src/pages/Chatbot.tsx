@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, laz
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
+import { withoutCopyRemarks } from '../lib/copyRemarks';
 import { chatbot, submitFeedback, getConfig, getBackendUrl, type SiteConfig } from '../lib/api';
 
 // three.js loads only when a recommendation is shown
@@ -118,7 +119,7 @@ const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).sli
 
 function loadChats(): Chat[] {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
+    const saved = JSON.parse(withoutCopyRemarks(localStorage.getItem(STORE) ?? '[]'));
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
