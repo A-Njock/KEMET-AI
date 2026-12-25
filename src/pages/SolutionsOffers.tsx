@@ -1,6 +1,7 @@
 import { DOTTED_PAPER } from '../vision/theme';
 import { useReveal } from '../hooks/useReveal';
 import { whatsapp } from '../lib/contact';
+import { SITE } from '../lib/site';
 
 // "Comment nous travaillons": GANP's five engagement steps, after the Nos Solutions scene.
 // Same idiom as Notre Vision: paper, a wine index, a Figtree title with a wine Cormorant italic line, soft glass cards.
@@ -17,7 +18,7 @@ const OFFERS: Offer[] = [
       fr: 'Deux semaines d’entretiens et d’analyse de vos données. Vous recevez un rapport écrit : vos projets classés par priorité, les gains estimés et une revue des risques (données personnelles selon la loi n° 2024/017, contrôle humain).',
       en: 'Two weeks of interviews and a look at your data. You receive a written report: your projects ranked by priority, estimated gains and a risk review (personal data under law no. 2024/017, human oversight).',
     },
-    price: { fr: 'à partir de 500\u00a0000\u00a0FCFA', en: 'from 500,000\u00a0FCFA' },
+    price: { fr: `${SITE.fr.from_diagnostic} ${SITE.fr.price_diagnostic}`, en: `${SITE.en.from_diagnostic} ${SITE.en.price_diagnostic}` },
     cta: { fr: 'Réserver un diagnostic', en: 'Book a diagnostic' },
     ask: {
       fr: 'Bonjour, je souhaite réserver un diagnostic IA, avec la revue des risques, pour mon entreprise.',
@@ -31,7 +32,7 @@ const OFFERS: Offer[] = [
       fr: 'Trois jours chez vous ou chez nous, avec votre équipe, sur vos données. Vous repartez avec un prototype qui fonctionne. Un ingénieur GANP peut ensuite vous accompagner jusqu’à la mise en service.',
       en: 'Three days at your premises or ours, with your team, on your data. You leave with a working prototype. A GANP engineer can then stay with you until it goes live.',
     },
-    price: { fr: 'à partir de 750\u00a0000\u00a0FCFA', en: 'from 750,000\u00a0FCFA' },
+    price: { fr: `${SITE.fr.from_bootcamp} ${SITE.fr.price_bootcamp}`, en: `${SITE.en.from_bootcamp} ${SITE.en.price_bootcamp}` },
     cta: { fr: 'Réserver un bootcamp', en: 'Book a bootcamp' },
     ask: {
       fr: 'Bonjour, je souhaite réserver un bootcamp IA de trois jours pour mon équipe.',

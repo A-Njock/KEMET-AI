@@ -701,6 +701,8 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   flex-wrap: wrap;
   gap: 14px;
 }
+.contact-more { flex-basis: 100%; font-size: 16px; line-height: 1.6; }
+.contact-more a { color: inherit; }
 .contact .section-title { font-size: clamp(27px, 2.7vw, 37px); }
 .button-outline {
   display: inline-flex;

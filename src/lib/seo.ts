@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import SEO from './seoPages.json';
+import { SITE } from './site';
+import { fill } from './siteSettings.mjs';
 
 // Each page's title, description and share tags, in the visitor's language. The same table (seoPages.json) is
 // written into the built HTML of every route by scripts/seo-pages.mjs, so search engines and link previews see
-// the right tags before any JavaScript runs. Change the site address there once the domain exists.
+// the right tags before any JavaScript runs. The site's address is in admin/site.ini.
 export type PageKey = keyof typeof SEO.pages;
 
 const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
@@ -23,8 +25,9 @@ export function usePageMeta(page: PageKey) {
 
   useEffect(() => {
     const p = SEO.pages[page];
-    const { title, description } = p[lang];
-    const url = SEO.site + p.path;
+    const { title } = p[lang];
+    const description = fill(p[lang].description, SITE[lang]);
+    const url = SITE.fr.site + p.path;
     document.title = title;
     document.documentElement.lang = lang;
     setMeta('name', 'description', description);

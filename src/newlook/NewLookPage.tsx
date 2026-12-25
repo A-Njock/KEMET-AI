@@ -3,6 +3,9 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../lib/seo';
+import { EMAIL } from '../lib/contact';
+import { SITE } from '../lib/site';
+import { escapeHtml, fill } from '../lib/siteSettings.mjs';
 import { attachLens } from '../lib/useLens';
 import FR from './fr.json';
 import homeHtml from './home.html?raw';
@@ -21,7 +24,6 @@ const HeroScene = lazy(() => import('./HeroScene'));
 // The particle cube (GANP in front, the logo behind) in the home page's last section
 const Cube = lazy(() => import('../vision/ParticleArt'));
 
-const SIGNUP_EMAIL = 'ganp@proton.me'; // receives course sign-ups by email
 
 // The pages are written in English; fr.json gives the French for each piece of text, title and WhatsApp message.
 // Anything missing from it would show in English.
@@ -33,6 +35,14 @@ function toFrench(html: string): string {
     .replace(/(<svg[\s\S]*?<\/svg>)|>([^<]+)</g, (all, svg, text) => (svg || !text.trim() ? all : `>${text.replace(text.trim(), () => fr(text))}<`))
     .replace(/ (alt|aria-label|placeholder)="([^"]+)"/g, (_, name, text) => ` ${name}="${fr(text)}"`)
     .replace(/\?text=([^"]+)"/g, (_, text) => `?text=${encodeURIComponent(fr(decodeURIComponent(text)))}"`);
+}
+
+// Contact details, prices and short texts come from admin/site.ini. The optional lines show only when they are filled in
+function withSettings(html: string, lang: 'fr' | 'en'): string {
+  const values = SITE[lang];
+  const phone = values.phone && `<a href="tel:${values.phone.replace(/[^\d+]/g, '')}">${escapeHtml(values.phone)}</a>`;
+  const more = [phone, escapeHtml(values.address), escapeHtml(values.hours)].filter(Boolean).join('<br>');
+  return fill(html.replace('<div class="contact-more"></div>', () => (more ? `<p class="contact-more">${more}</p>` : '')), values, escapeHtml);
 }
 
 // One stylesheet for the five pages: kept while going from one to the next, removed when none is on screen
@@ -55,7 +65,7 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
   const root = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [styled, setStyled] = useState(() => !!sheet?.sheet);
-  const html = useMemo(() => ({ __html: isFr ? toFrench(PAGES[name]) : PAGES[name] }), [name, isFr]);
+  const html = useMemo(() => ({ __html: withSettings(isFr ? toFrench(PAGES[name]) : PAGES[name], isFr ? 'fr' : 'en') }), [name, isFr]);
   const [sceneSlot, setSceneSlot] = useState<Element | null>(null);
   const [cubeSlot, setCubeSlot] = useState<Element | null>(null);
   useEffect(() => {
@@ -159,12 +169,12 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
       const what = tool ? (isFr ? `${tool} ouvre` : `${tool} opens`) : isFr ? 'une formation ouvre' : 'a course opens';
       const subject = tool ? `${tool} : ${isFr ? 'liste d’attente' : 'waiting list'}` : isFr ? 'Dates des formations' : 'Course dates';
       const body = isFr ? `Merci de me prévenir quand ${what}. Mon email : ${email}` : `Please tell me when ${what}. My email: ${email}`;
-      window.location.href = `mailto:${SIGNUP_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       const note = form.querySelector('.signup-note');
       if (note) {
         note.textContent = isFr
-          ? `Votre messagerie devrait s’ouvrir avec un message prêt à envoyer. Sinon, écrivez à ${SIGNUP_EMAIL}.`
-          : `Your email app should open with a message ready to send. If it does not, write to ${SIGNUP_EMAIL}.`;
+          ? `Votre messagerie devrait s’ouvrir avec un message prêt à envoyer. Sinon, écrivez à ${EMAIL}.`
+          : `Your email app should open with a message ready to send. If it does not, write to ${EMAIL}.`;
       }
     };
     el.addEventListener('click', onClick);

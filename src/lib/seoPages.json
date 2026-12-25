@@ -1,5 +1,4 @@
 {
-  "site": "https://kemet-ai.vercel.app",
   "image": "/og-image.png",
   "pages": {
     "home": {
@@ -72,11 +71,11 @@
       "path": "/solutions",
       "fr": {
         "title": "Nos Solutions · GANP",
-        "description": "Agents IA et chatbots, automatisation des tâches et des documents, rapports et prévisions en langage courant. Diagnostic IA à partir de 500 000 FCFA."
+        "description": "Agents IA et chatbots, automatisation des tâches et des documents, rapports et prévisions en langage courant. Diagnostic IA {{from_diagnostic}} {{price_diagnostic}}."
       },
       "en": {
         "title": "Our Solutions · GANP",
-        "description": "AI agents and chatbots, task and document automation, reports and forecasts in plain language. AI diagnostic from 500,000 FCFA."
+        "description": "AI agents and chatbots, task and document automation, reports and forecasts in plain language. AI diagnostic {{from_diagnostic}} {{price_diagnostic}}."
       },
       "legacy": true
     },

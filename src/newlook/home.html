@@ -96,7 +96,7 @@
 <div class="work">
 <div class="work-text">
 <h2 class="work-title">See our work before you call us</h2>
-<p class="narrow">Anndal is an assistant of the same kind as ChatGPT, developed by GANP, that answers your questions in the context of Cameroonian law and cites the articles. It is free, in French and English.</p>
+<p class="narrow">{{anndal_text}}</p>
 </div>
 <div class="work-card">
 <div class="ask-head">
@@ -104,9 +104,9 @@
 <a class="button-dark ask-button" href="/chatbot"><svg class="ask-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Ask your question</span></a>
 </div>
 <p class="ask-label">Examples of questions to ask</p>
-<a class="question-link" href="/chatbot">What are my rights if dismissed?</a>
-<a class="question-link" href="/chatbot">How to create a company in Cameroon?</a>
-<a class="question-link" href="/chatbot">Does a police officer have the right to hit me?</a>
+<a class="question-link" href="/chatbot">{{question_1}}</a>
+<a class="question-link" href="/chatbot">{{question_2}}</a>
+<a class="question-link" href="/chatbot">{{question_3}}</a>
 </div>
 </div>
 </section>
@@ -116,20 +116,20 @@
 <article class="price-card">
 <h3 class="price-title">AI diagnostic</h3>
 <p class="price-text">Two weeks. A written report ranks your projects, with expected gains and risks.</p>
-<p class="price-label">from<br><strong class="price-amount">500,000 FCFA</strong></p>
-<a class="button-dark" href="https://wa.me/8618017112310?text=Hello%2C%20I%20would%20like%20to%20book%20an%20AI%20diagnostic.">Book a diagnostic</a>
+<p class="price-label">{{from_diagnostic}}<br><strong class="price-amount">{{price_diagnostic}}</strong></p>
+<a class="button-dark" href="https://wa.me/{{whatsapp}}?text=Hello%2C%20I%20would%20like%20to%20book%20an%20AI%20diagnostic.">Book a diagnostic</a>
 </article>
 <article class="price-card">
 <h3 class="price-title">Bootcamp</h3>
 <p class="price-text">Three days with your team, on your data. You leave with a working prototype.</p>
-<p class="price-label">from<br><strong class="price-amount">750,000 FCFA</strong></p>
-<a class="button-dark" href="https://wa.me/8618017112310?text=Hello%2C%20I%20would%20like%20to%20book%20a%20three-day%20AI%20bootcamp.">Book a bootcamp</a>
+<p class="price-label">{{from_bootcamp}}<br><strong class="price-amount">{{price_bootcamp}}</strong></p>
+<a class="button-dark" href="https://wa.me/{{whatsapp}}?text=Hello%2C%20I%20would%20like%20to%20book%20a%20three-day%20AI%20bootcamp.">Book a bootcamp</a>
 </article>
 <article class="price-card">
 <h3 class="price-title">Compliance and support</h3>
 <p class="price-text">A personal data audit with a partner lawyer, then hosting and monitoring.</p>
-<p class="price-label">price<br><strong class="price-amount">On quotation</strong></p>
-<a class="button-dark" href="https://wa.me/8618017112310">Ask for a quote</a>
+<p class="price-label">{{from_compliance}}<br><strong class="price-amount">{{price_compliance}}</strong></p>
+<a class="button-dark" href="https://wa.me/{{whatsapp}}">Ask for a quote</a>
 </article>
 </div>
 </section>
@@ -147,8 +147,9 @@
 <p class="contact-intro">One sentence is enough. We tell you whether AI can help, what it would cost, and when it is not worth it.</p>
 </div>
 <div class="contact-actions">
-<a class="button-light" href="https://wa.me/8618017112310">Write on WhatsApp</a>
-<a class="button-outline" href="mailto:ganp@proton.me">ganp@proton.me</a>
+<a class="button-light" href="https://wa.me/{{whatsapp}}">Write on WhatsApp</a>
+<a class="button-outline" href="mailto:{{email}}">{{email}}</a>
+<div class="contact-more"></div>
 </div>
 </div>
 </section>
@@ -157,7 +158,7 @@
 <footer class="site-footer">
 <div class="band-footer band" aria-hidden="true"></div>
 <div class="footer-row">
-<span><strong class="footer-name">GANP</strong>&nbsp; Generative AI for Next-gen Productivity</span>
-<span>© 2026 GANP, Douala, Cameroon.</span><a class="footer-home" href="/">Back to top</a>
+<span><strong class="footer-name">GANP</strong>&nbsp; {{slogan}}</span>
+<span>© {{year}} GANP, {{city}}, {{country}}.</span><a class="footer-home" href="/">Back to top</a>
 </div>
 </footer>

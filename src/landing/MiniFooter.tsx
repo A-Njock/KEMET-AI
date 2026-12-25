@@ -1,3 +1,4 @@
+import { SITE } from '../lib/site';
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import styles from "./MiniFooter.module.css";
@@ -16,7 +17,7 @@ export function MiniFooter() {
   ];
   return (
     <footer className={styles.root}>
-      <p className={styles.copy}>© {new Date().getFullYear()} GANP · Douala, Cameroun</p>
+      <p className={styles.copy}>© {new Date().getFullYear()} GANP · {SITE.fr.city}, {SITE.fr.country}</p>
       <nav className={styles.links} aria-label="Footer">
         {links.map((l) => (
           <Link key={l.to} to={l.to}>

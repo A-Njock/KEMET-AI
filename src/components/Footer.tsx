@@ -1,4 +1,5 @@
 import { EMAIL, WHATSAPP } from '../lib/contact';
+import { SITE } from '../lib/site';
 // Bare-minimum footer: one slim line (copyright left, contact icons right), like the landing's MiniFooter.
 // The header already carries the page links, so they are not repeated here.
 // tone "ink": a deep navy-ink with a faint rose rule, for pages that end dark (Notre Vision, night palette)
@@ -16,7 +17,7 @@ export default function Footer({ tone = 'navy' }: { tone?: keyof typeof TONES })
   return (
     <footer className={TONES[tone]}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8 h-12 flex items-center justify-between gap-4 text-xs">
-        <p className="truncate">© {new Date().getFullYear()} GANP · Douala, Cameroun</p>
+        <p className="truncate">© {new Date().getFullYear()} GANP · {SITE.fr.city}, {SITE.fr.country}</p>
         <div className="flex items-center gap-4 flex-shrink-0">
           {icons.map(({ href, label, path }) => (
             <a

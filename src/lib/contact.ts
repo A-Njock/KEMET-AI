@@ -1,13 +1,10 @@
-// GANP's contact details: the ONE place to change them. Every button and icon on the site reads from here.
-//
-// TO FILL IN:
-// - WHATSAPP_NUMBER: the Cameroon WhatsApp number, digits only with the country code (e.g. '2376XXXXXXXX').
-//   The current number stays live until it is replaced.
-// - EMAIL: the contact email (e.g. 'contact@ganp.cm'). While empty, no email link is shown anywhere.
-// - FORM_ENDPOINT: the form service URL that sends sign-ups to your inbox (e.g. 'https://formspree.io/f/xxxxxxx').
-//   While empty, the Formations interest form falls back to WhatsApp with the details pre-typed.
-export const WHATSAPP_NUMBER = '8618017112310';
-export const EMAIL = 'ganp@proton.me';
+// GANP's contact details. They are written in admin/site.ini, the one file to change; every button and icon reads them here.
+import { SITE } from './site';
+
+export const WHATSAPP_NUMBER = SITE.fr.whatsapp;
+export const EMAIL = SITE.fr.email;
+// The form service URL that sends sign-ups to our inbox (e.g. 'https://formspree.io/f/xxxxxxx').
+// While empty, a sign-up opens a ready-written email instead.
 export const FORM_ENDPOINT = '';
 
 export const WHATSAPP = `https://wa.me/${WHATSAPP_NUMBER}`;

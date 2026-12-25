@@ -4,8 +4,11 @@
 // Vercel serves these real files before its catch-all rewrite to index.html, so search engines and link previews
 // see each page's own tags without running JavaScript.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fill, readSettings, siteValues } from '../src/lib/siteSettings.mjs';
 
 const seo = JSON.parse(readFileSync('src/lib/seoPages.json', 'utf8'));
+const settings = readSettings(readFileSync('admin/site.ini', 'utf8'));
+seo.site = settings.site.adresse_du_site;
 const base = readFileSync('dist/index.html', 'utf8');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -20,7 +23,8 @@ const live = Object.values(seo.pages).filter((p) => !p.legacy);
 for (const page of live) {
   // French by default; a page aimed at foreign visitors sets "prerender": "en" to ship its English tags instead
   const lang = page.prerender === 'en' ? 'en' : 'fr';
-  const { title, description } = page[lang];
+  const { title } = page[lang];
+  const description = fill(page[lang].description, siteValues(settings, lang));
   const url = seo.site + page.path;
   let html = base;
   html = swap(html, /<html lang="[^"]*"/, `<html lang="${lang}"`);
