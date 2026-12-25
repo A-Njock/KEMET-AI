@@ -136,8 +136,10 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
       const href = a?.getAttribute('href');
       if (a && href && href.startsWith('/') && !event.metaKey && !event.ctrlKey && !event.shiftKey && a.target !== '_blank') {
         event.preventDefault();
+        // an example question is asked as soon as the chat opens
+        if (a.classList.contains('question-link')) navigate(href, { state: { ask: a.textContent?.trim() } });
         // a link to the page we are already on goes back to its top
-        if (href === window.location.pathname) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        else if (href === window.location.pathname) window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         else navigate(href);
       }
     };

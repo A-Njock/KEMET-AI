@@ -542,12 +542,32 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 .anndal-logo {
   display: block;
   width: 220px;
-  max-width: 80%;
+  max-width: 100%;
   height: auto;
-  margin-bottom: 18px;
 }
+.ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.ask-head .anndal-link { flex: 1 1 106px; max-width: 200px; }   /* the logo gives way so that the button stays on its right */
+.ask-button { flex: none; gap: 8px; min-height: 48px; padding: 0 14px; font-size: 16px; white-space: nowrap; }
+.ask-hand { width: 24px; height: 24px; flex: none; }
+@media (max-width: 480px) {
+  .ask-head { gap: 10px; }
+  .ask-button { gap: 6px; padding: 0 10px; font-size: 15px; }
+  .ask-button .ask-hand { width: 20px; height: 20px; }
+}
+@media (max-width: 405px) { .ask-button { width: 100%; } }     /* beside it, the logo would be too small to read */
+.ask-label { padding-bottom: 10px; color: var(--muted); font-size: 16px; }
 .question-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   padding: 13px 0;
   border-top: 1px solid var(--line);
   color: var(--ink);
@@ -556,6 +576,9 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   font-weight: 500;
   text-decoration: none;
 }
+.question-link::after { content: "\2192" / ""; flex: none; color: var(--field); transition: transform 0.15s; }
+.question-link:hover::after { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .question-link::after { transition: none; } }
 .section-title-spaced {
   margin: 0 0 30px;
   font-size: clamp(30px, 3.2vw, 44px);
@@ -692,15 +715,16 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 }
 .site-footer {
   position: relative;
+  overflow: hidden;
   background: var(--ink);
   color: var(--on-teal);
   font-size: 15px;
 }
-/* The cloth's green stripe starts at the top of the footer and dissolves down into it. All of it stays inside the footer:
-   the contact band above is left alone. The stops are eased, so the cloth has no visible lower edge. */
+/* The cloth's green stripe dissolves down into the footer, which shows only its lower part (the first 32px are cut). All of it
+   stays inside the footer: the contact band above is left alone. The stops are eased, so the cloth has no visible lower edge. */
 .band-footer {
   position: absolute;
-  inset: 0 0 auto;
+  inset: -32px 0 auto;
   height: 60px;
   pointer-events: none;
   background: url(/new/images/ndop-band-green.webp) left top / auto 96px;
@@ -712,7 +736,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   max-width: 1296px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 38px clamp(20px, 5vw, 72px) 9px;
+  padding: 6px clamp(20px, 5vw, 72px) 9px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -742,6 +766,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   .footer-row > span:first-child { display: none; }
   .footer-home { flex: none; padding: 0 12px; }
 }
+@media (max-width: 390px) { .footer-row { font-size: 13px; } }
 
 /* ---------- Top of the inner pages ---------- */
 .hero-page {

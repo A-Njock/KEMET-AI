@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, laz
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { withoutCopyRemarks } from '../lib/copyRemarks';
 import { chatbot, submitFeedback, getConfig, getBackendUrl, type SiteConfig } from '../lib/api';
 
@@ -344,6 +345,19 @@ export default function Chatbot() {
       setLoading(false);
     }
   };
+
+  // An example question touched on the home page: asked once. It leaves the history entry, so a reload does not ask it again
+  const { state, pathname } = useLocation();
+  const navigate = useNavigate();
+  const brought = useRef(false);
+  useEffect(() => {
+    const ask: unknown = state?.ask;
+    if (brought.current || typeof ask !== 'string' || !ask) return;
+    brought.current = true;
+    navigate(pathname, { replace: true, state: null });
+    send(ask);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only what the page was opened with counts
+  }, []);
 
   const handleRate = useCallback(async (msgIdx: number, rating: 'up' | 'down') => {
     setMessages(prev => prev.map((m, i) =>
