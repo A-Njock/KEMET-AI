@@ -3,7 +3,7 @@
 
 import { Fragment, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { mend, splitAnswer } from '../lib/answerParts';
+import { draftOf, mend, splitAnswer } from '../lib/answerParts';
 import SourceList, { type Source } from './SourceList';
 import ArticleSheet from './ArticleSheet';
 import ListenButton, { type Reading } from './ListenButton';
@@ -98,15 +98,44 @@ function inPlace(element: HTMLElement, change: () => void) {
   }
 }
 
-interface Props { text: string; sources: Source[]; french: boolean; last: boolean }
+const WRITING = {
+  fr: { next: 'Suite en cours d’écriture', check: 'Vérification avec les articles de loi' },
+  en: { next: 'Writing the rest', check: 'Checking against the articles of law' },
+};
 
-export default function Answer({ text: written, sources, french, last }: Props) {
+/** The answer while it is being written. The numbers of the sources open once it is complete. */
+export function AnswerDraft({ text, checking, french }: { text: string; checking: boolean; french: boolean }) {
+  const { shown, titles } = useMemo(() => draftOf(text), [text]);
+  const words = french ? WRITING.fr : WRITING.en;
+  return (
+    <div>
+      <AnswerHead waiting />
+      <div className="answer-sheet answer-rim answer-writing shadow-card" lang={french ? 'fr' : 'en'} aria-busy="true">
+        <div className="reading">{markdown(shown, (n) => <span className="cite">{n}</span>)}</div>
+        {titles.length > 0 && (
+          <div className="parts">
+            {titles.map((title, i) => <p key={i} className="part part-coming">{title}</p>)}
+          </div>
+        )}
+        <p className="writing-now" role="status">{checking ? words.check : words.next}<span aria-hidden="true">…</span></p>
+      </div>
+    </div>
+  );
+}
+
+interface Props {
+  text: string; sources: Source[]; french: boolean; last: boolean;
+  drafted?: 'whole' | 'titles';     // the reader saw it being written: all of it, or its opening and its titles
+  revised?: boolean;                // the check changed something they had seen
+}
+
+export default function Answer({ text: written, sources, french, last, drafted, revised }: Props) {
   const text = useMemo(() => mend(written), [written]);
   const words = french ? WORDS.fr : WORDS.en;
   const id = useId();
   const split = useMemo(() => splitAnswer(text, french), [text, french]);
   const parts = split?.parts ?? [];
-  const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set(drafted === 'whole' ? parts.keys() : []));   // what was on screen stays
   const [article, setArticle] = useState<number | null>(null);
   const sections = useRef<(HTMLElement | null)[]>([]);
 
@@ -148,8 +177,9 @@ export default function Answer({ text: written, sources, french, last }: Props) 
   return (
     <div>
       <AnswerHead><ListenButton readings={readings} french={french} onPart={reveal} /></AnswerHead>
-      <div className={`answer-sheet shadow-card ${last ? 'answer-rim answer-arrived' : ''}`} lang={french ? 'fr' : 'en'}>
+      <div className={`answer-sheet shadow-card ${last && !drafted ? 'answer-rim answer-arrived' : ''}`} lang={french ? 'fr' : 'en'}>
         <div className="reading">{markdown(split?.essential ?? text, cite)}</div>
+        {revised && <p className="answer-revised">{french ? 'Texte corrigé après vérification avec les articles.' : 'Corrected after checking against the articles.'}</p>}
 
         {parts.length > 0 && (
           <div className="parts">

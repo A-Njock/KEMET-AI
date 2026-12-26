@@ -225,6 +225,14 @@
 }
 .cite::after { content: ''; position: absolute; inset: -10px -2px; }
 
+/* An answer being written: the light turns round it, and its next titles wait their turn */
+.answer-writing::before { --rim-arc: 50%; animation: rim-turn 3.6s linear infinite; }
+.writing-now { margin-top: 14px; font-size: 0.9375rem; color: #6b4a35; }
+.writing-now span { animation: writing 1.4s ease-in-out infinite; }
+@keyframes writing { 50% { opacity: 0.2; } }
+.part-coming { padding-block: 12px; font-weight: 600; color: #80604b; }
+.answer-revised { margin-top: 14px; font-size: 0.9375rem; color: #6b4a35; }
+
 .parts { margin-top: 20px; border-bottom: 1px solid var(--line); }
 .parts-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9375rem; color: #6b4a35; }
 .parts-head button { min-height: 44px; font-weight: 600; color: var(--wood); }
@@ -282,6 +290,6 @@ html:has(.sheet[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .balafon-bar::before,
   .balafon-bar::after { animation: none !important; }
-  .sheet { animation: none; }
+  .sheet, .answer-writing::before, .writing-now span { animation: none; }
   .fold-sign::after { transition: none; }
 }

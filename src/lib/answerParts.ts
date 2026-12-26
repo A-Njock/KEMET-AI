@@ -100,6 +100,25 @@ function opens(block: string, top: number, atStart: boolean): Section | null {
   return { title: numbered ? numbered[2] : title, step: numbered ? Number(numbered[1]) : undefined, blocks: label ? [label[2]] : [] };
 }
 
+/** A half-written answer: its opening, then only the names of the titles that follow, since their text will be folded
+    when the answer is complete. Without titles, all of it. */
+export function draftOf(written: string): { shown: string; titles: string[] } {
+  let text = mend(written).replace(/[\s*#]+$/, '');
+  if ((text.slice(text.lastIndexOf('\n') + 1).match(/\*\*/g)?.length ?? 0) % 2) text += '**';   // a bold word still being written
+  const shown: string[] = [];
+  const titles: string[] = [];
+  let top = 0;
+  for (const block of toBlocks(text)) {
+    if (!top && height(block) && total(shown) >= 25) top = height(block);
+    if (!top) shown.push(block);
+    else if (height(block)) {
+      const title = opens(block, top, false);
+      if (title) titles.push(title.step ? `${title.step}. ${title.title}` : title.title);
+    }
+  }
+  return { shown: shown.join('\n\n'), titles };
+}
+
 /** What stays on screen and what goes behind titles; null when the answer is best shown whole. */
 export function splitAnswer(answer: string, french: boolean): SplitAnswer | null {
   if (count(answer) <= WHOLE) return null;

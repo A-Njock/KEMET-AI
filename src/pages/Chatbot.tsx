@@ -18,7 +18,9 @@ const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'))
 import { usePageMeta } from '../lib/seo';
 import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
-import Answer, { AnswerHead } from '../components/Answer';
+import Answer, { AnswerDraft, AnswerHead } from '../components/Answer';
+import { draftOf } from '../lib/answerParts';
+import { type Draft } from '../lib/liveAnswer';
 import { stopReading } from '../components/ListenButton';
 import { type Source } from '../components/SourceList';
 import { TOUCH, useMedia } from '../hooks/useMedia';
@@ -36,6 +38,8 @@ interface Message {
   sponsors?: any[];       // recommended professionals sent with the answer
   offer?: boolean;        // whether the answer carries the practice link and the professionals line
   showBand?: boolean;     // whether this answer carries the band (every Nth answer)
+  drafted?: 'whole' | 'titles';   // the reader saw the answer being written
+  revised?: boolean;      // the check changed something they had seen
   apiText?: string;       // what was sent to the brain when it differs from what the reader sees (a chosen option)
   clarify?: { question: string; options: string[]; original: string };   // a choice put to the reader instead of an answer
 }
@@ -139,6 +143,7 @@ export default function Chatbot() {
   const [panelOpen, setPanelOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [draft, setDraft] = useState<(Draft & { french: boolean }) | null>(null);   // the answer while it is being written
   const [subject, setSubject] = useState<number | null>(null);   // the bar of the balafon the reader touched
   const [noticeOpen, setNoticeOpen] = useState(false);           // the full legal notice under the question box
   // Short or detailed answers: the choice stays on this device
@@ -311,12 +316,14 @@ export default function Chatbot() {
     setInput('');
     setLoading(true);
     const french = isFrenchText(userMessage.content, isFr);
+    let written = '';
 
     try {
       const history = newMessages.map(m => ({ role: m.role, content: m.apiText ?? m.content }));
       // the laws under the last answer that has some, so that "send me the document" is understood
       const cited = [...messages].reverse().find((m) => m.sources?.length)?.sources?.map((s) => s.law) ?? [];
-      const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full', !!opts.clarified, cited);
+      const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full', !!opts.clarified, cited,
+                                   (d) => { written = d.text; if (d.text) setDraft({ ...d, french }); });
       const showRating = shouldShowRating(newMessages);
       // the band goes under every Nth answer that rests on sources (the owner sets N)
       const withSources = newMessages.filter(m => m.role === 'assistant' && m.offer).length + 1;
@@ -329,6 +336,8 @@ export default function Chatbot() {
         showRating: showRating && !result.clarify,      // a question to the reader is not an answer to rate
         french,
         brief,
+        drafted: !written ? undefined : draftOf(written).titles.length > 0 ? 'titles' : 'whole',
+        revised: result.revised || undefined,
         sponsors: result.sponsors,
         offer: result.offer,
         showBand,
@@ -342,6 +351,7 @@ export default function Chatbot() {
         french,
       }]);
     } finally {
+      setDraft(null);
       setLoading(false);
     }
   };
@@ -432,11 +442,11 @@ export default function Chatbot() {
               <div
                 key={`${chatId}-${idx}`}
                 data-asked={msg.role === 'user' ? '' : undefined}
-                className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'} animate-slide-up ${idx === messages.length - 1 && msg.role === 'assistant' ? 'last-row' : ''}`}
+                className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start items-start'} ${msg.drafted ? '' : 'animate-slide-up'} ${idx === messages.length - 1 && msg.role === 'assistant' ? 'last-row' : ''}`}
               >
                 <div className={`flex flex-col gap-2 min-w-0 ${msg.role === 'user' ? 'max-w-[85vw] sm:max-w-xl' : 'w-full'}`}>
                   {msg.role === 'assistant' ? (
-                    <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} />
+                    <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} drafted={msg.drafted} revised={msg.revised} />
                   ) : (
                     <div className="rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] bg-[#F7E6CD] text-[#3A1A08]">
                       <p>{msg.content}</p>
@@ -521,7 +531,10 @@ export default function Chatbot() {
               </div>
             ))}
 
-            {loading && (
+            {loading && draft && (
+              <div className="last-row"><AnswerDraft text={draft.text} checking={draft.checking} french={draft.french} /></div>
+            )}
+            {loading && !draft && (
               <div className="animate-fade-in last-row">
                 <AnswerHead waiting />
                 {/* the waiting pill slowly takes the shape of the answer box */}
