@@ -623,18 +623,24 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   font-weight: 700;
   letter-spacing: -0.03em;
 }
-.split {
-  max-width: 1296px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  padding: 0 clamp(20px, 5vw, 72px) clamp(48px, 5vw, 72px);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
-  gap: 32px clamp(36px, 5vw, 80px);
-  align-items: center;
-}
+/* The home page closes on the cube and the invitation to write to us, side by side; one above the other on phones.
+   The band keeps its usual small height: the cube fits the band, not the other way round. */
+.closing { display: grid; background: var(--plum); }
 @media (min-width: 901px) {
-  .split:has(.cube-cloth) { grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr); }
+  .closing { grid-template-columns: auto minmax(0, 1fr); }
+  .closing .contact { display: grid; align-items: center; }
+  .closing .contact-row {
+    width: 100%;
+    margin: 0;
+    padding-block: 24px;
+    padding-left: clamp(28px, 3vw, 44px);
+    flex-wrap: nowrap;
+    gap: 32px;
+  }
+  .closing .contact-text { flex: 1 1 380px; }
+  .closing .contact-actions { flex: 0 1 auto; }
+  .closing .cube-cloth { padding: 16px 28px; }
+  .closing .cube-slot { width: 241px; }
 }
 /* The particle cube, framed by the Ndop cloth */
 .cube-cloth {
@@ -643,20 +649,17 @@ a { text-decoration: underline; text-underline-offset: 4px; }
     linear-gradient(rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.76)),
     url("/new/images/ndop-cloth.webp") 0 0 / 596px auto;
   padding: clamp(15px, 2.2vw, 29px);
-  max-width: 432px;
   box-sizing: border-box;
+  display: grid;
+  place-items: center;
 }
 .cube-slot {
+  width: min(100%, 374px);
   aspect-ratio: 4 / 3;
   background: var(--white);
   box-shadow: 0 0 16px 8px var(--white); /* the cloth dissolves towards the cube, no hard inner edge */
 }
 
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
 .section-title {
   margin: 0;
   font-size: clamp(30px, 3.2vw, 44px);
