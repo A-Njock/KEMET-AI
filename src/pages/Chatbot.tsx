@@ -41,16 +41,17 @@ interface Message {
   drafted?: 'whole' | 'titles';   // the reader saw the answer being written
   revised?: boolean;      // the check changed something they had seen
   apiText?: string;       // what was sent to the brain when it differs from what the reader sees (a chosen option)
-  clarify?: { question: string; options: string[]; original: string };   // a choice put to the reader instead of an answer
+  clarify?: { question: string; options: string[]; original: string };   // a choice put to the reader: in place of an answer, or under a broad one
 }
 
 // Options put to the reader when a question can be read several ways: A, B, C ... or their own words
-function ClarifyChoices({ options, french, onPick, onOther }: {
-  options: string[]; french: boolean; onPick: (choice: string) => void; onOther: (own: string) => void;
+function ClarifyChoices({ lead, options, french, onPick, onOther }: {
+  lead?: string; options: string[]; french: boolean; onPick: (choice: string) => void; onOther: (own: string) => void;
 }) {
   const [own, setOwn] = useState('');
   return (
     <div className="flex flex-col gap-2 pl-1" role="group" aria-label={french ? 'Précisez votre question' : 'Clarify your question'}>
+      {lead && <p className="font-semibold text-[15px] text-[#622504]">{lead}</p>}
       {options.map((option, i) => (
         <button
           key={option}
@@ -333,7 +334,7 @@ export default function Chatbot() {
         role: 'assistant',
         content: result.answer,
         sources: result.sources,
-        showRating: showRating && !result.clarify,      // a question to the reader is not an answer to rate
+        showRating: showRating && result.clarify?.question !== result.answer,      // a question to the reader is not an answer to rate
         french,
         brief,
         drafted: !written ? undefined : draftOf(written).titles.length > 0 ? 'titles' : 'whole',
@@ -455,6 +456,7 @@ export default function Chatbot() {
 
                   {msg.role === 'assistant' && msg.clarify && idx === messages.length - 1 && !loading && (
                     <ClarifyChoices
+                      lead={msg.clarify.question !== msg.content ? msg.clarify.question : undefined}
                       options={msg.clarify.options}
                       french={!!msg.french}
                       onPick={(choice) => send(`${msg.clarify!.original} (${choice})`, { shown: choice, clarified: true })}
