@@ -188,3 +188,8 @@ export function splitAnswer(answer: string, french: boolean): SplitAnswer | null
     closing: closing.flatMap(whole).join('\n\n'),
   };
 }
+
+/** Anndal asks the reader something instead of answering: a short text without sources that ends on a question. */
+export function asksBack(text: string, sources: number): boolean {
+  return sources === 0 && text.length < 400 && text.trim().endsWith('?');
+}

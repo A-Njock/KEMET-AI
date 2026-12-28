@@ -19,7 +19,7 @@ import { usePageMeta } from '../lib/seo';
 import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
 import Answer, { AnswerDraft, AnswerHead } from '../components/Answer';
-import { draftOf } from '../lib/answerParts';
+import { asksBack, draftOf } from '../lib/answerParts';
 import { type Draft } from '../lib/liveAnswer';
 import { stopReading } from '../components/ListenButton';
 import { type Source } from '../components/SourceList';
@@ -334,7 +334,7 @@ export default function Chatbot() {
         role: 'assistant',
         content: result.answer,
         sources: result.sources,
-        showRating: showRating && result.clarify?.question !== result.answer,      // a question to the reader is not an answer to rate
+        showRating: showRating && !asksBack(result.answer, result.sources.length),      // a question to the reader is not an answer to rate
         french,
         brief,
         drafted: !written ? undefined : draftOf(written).titles.length > 0 ? 'titles' : 'whole',

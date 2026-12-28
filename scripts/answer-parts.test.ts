@@ -2,7 +2,7 @@
 // Run: npm test. The sample answers are invented and state no real law. Author: A.Njock
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mend, splitAnswer } from '../src/lib/answerParts.ts';
+import { mend, splitAnswer, asksBack } from '../src/lib/answerParts.ts';
 
 /** A sentence of n words that says nothing, to give an answer its length. */
 const filler = (n: number, word = 'mot') => Array.from({ length: n }, (_, i) => `${word}${i + 1}`).join(' ') + '.';
@@ -138,4 +138,11 @@ test('no word is lost, whatever the shape', () => {
   const shown = [split.essential, ...split.parts.flatMap((p) => [p.title, p.text]), split.closing].join('\n');
   assert.deepEqual([...new Set(marked(shown))].sort(), [...new Set(marked(answer))].sort());
   for (const title of ['Titre général', 'Un', 'Détail', 'Gras seul', 'Deux', 'Label', 'À retenir', "Avant d'agir"]) assert.ok(shown.includes(title), title);
+});
+
+test('a question to the reader is not offered for rating; an answer is', () => {
+  assert.ok(asksBack('Voulez-vous savoir si ce goût peut être puni, ou si Alida risque la prison pour une autre raison ?', 0));
+  assert.ok(asksBack('De quel délai parlez-vous ?\n', 0));
+  assert.ok(!asksBack('Non. Aucun texte ne punit ce goût.', 0));
+  assert.ok(!asksBack('Le vol est puni [1]. Voulez-vous porter plainte ?', 1));
 });
