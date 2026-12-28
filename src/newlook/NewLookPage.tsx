@@ -55,6 +55,8 @@ let users = 0;
 
 // Which of the two places the logo takes behind the opening text, drawn once per visit: the right one three times in four
 const LOGO_PLACE = Math.random() < 0.25 ? 'centre' : 'right';
+// And how "votre langue" is drawn in the title: in white, or cut out of the Ndop cloth, one time in two
+const TITLE_LOOK = Math.random() < 0.5 ? 'white' : 'ndop';
 
 let refocusLang = false; // after a language change the button is a new element: give it the keyboard focus back
 
@@ -75,6 +77,7 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
   const cubeFits = useMedia('(min-width: 701px)');   // same limit as .cube-cloth in styles.css: a phone does not load the cube
   useEffect(() => {
     root.current?.querySelector('.hero-text')?.setAttribute('data-logo', LOGO_PLACE);
+    root.current?.querySelector('.hero-title')?.setAttribute('data-look', TITLE_LOOK);
     const button = root.current?.querySelector<HTMLButtonElement>('.lang-button');
     if (!button) return;
     button.textContent = isFr ? 'EN' : 'FR';

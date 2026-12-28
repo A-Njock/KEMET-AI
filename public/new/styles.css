@@ -202,23 +202,64 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   content: "";
   position: absolute;
   inset: 0;
-  background: rgb(25 64 77 / var(--veil));
+  /* stronger behind the words, lighter where only the logo shows */
+  background: radial-gradient(ellipse 78% 62% at 34% 56%, rgb(25 64 77 / calc(var(--veil) + 0.3)), rgb(25 64 77 / calc(var(--veil) + 0.22)) 45%, rgb(25 64 77 / calc(var(--veil) - 0.08)) 100%);
 }
 .hero-scene-box { position: absolute; inset: 0; opacity: 0; transition: opacity 0.8s; }
 .hero-scene-box[data-ready="true"] { opacity: 1; }
-.hero-title {
-  margin: 0;
-  font-size: clamp(33px, 4.4vw, 63px);
-  line-height: 1.04;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
+/* A quiet first line, then "votre langue" in very large. --fit makes the longer English words a little smaller */
+.hero-title { --fit: 1; margin: 0; font-weight: 300; line-height: 0.98; letter-spacing: -0.03em; }
+.hero-title:lang(en) { --fit: 0.87; }
+.hero-title-lead { display: block; font-size: clamp(30px, 3.5vw, 52px); }
+.hero-title-main {
+  display: block;
+  margin-left: -0.04em;
+  font-size: calc(var(--fit) * clamp(42px, 14.2vw, 60px));
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
 }
-.hero-intro {
-  margin: 0;
-  max-width: 34em;
-  font-size: clamp(18px, 1.4vw, 20px);
-  color: var(--on-teal);
+@media (min-width: 701px) { .hero-title-main { font-size: calc(var(--fit) * clamp(56px, 6.3vw, 94px)); } }
+/* The other look, drawn at random on each visit (NewLookPage.tsx): the words cut out of the Ndop cloth, whitened to stay readable */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero-title[data-look="ndop"] .hero-title-lead { font-weight: 500; font-size: clamp(28px, 3.1vw, 46px); }
+  .hero-title[data-look="ndop"] .hero-title-main {
+    padding-bottom: 0.18em;     /* the cloth must reach under the g */
+    margin-bottom: -0.16em;
+    font-weight: 900;
+    background: linear-gradient(rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.66)), url(/new/images/ndop-cloth.webp) 78% 12% / 640px auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+@media (forced-colors: active) { .hero-title[data-look="ndop"] .hero-title-main { background: none; color: CanvasText; } }
+/* What we make, in large, then for whom: two offers, a hairline between them */
+.hero-offer { margin: 0; position: relative; }
+.hero-offer strong {
+  display: block;
+  font-size: clamp(20px, 1.75vw, 25px);
+  line-height: 1.28;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+.hero-offer > span { display: block; margin-top: 4px; font-size: clamp(16px, 1.2vw, 17.5px); color: #dbe7ea; }
+.hero-line { display: block; }
+.hero-offer + .hero-offer { margin-top: -6px; padding-top: 18px; }
+.hero-offer + .hero-offer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(100%, 26em);
+  height: 1px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.42), transparent);
+}
+/* On a phone each half of the second offer keeps to one line, down to the narrowest screens */
+@media (max-width: 480px) {
+  .hero-offer strong { font-size: clamp(13.5px, 4.6vw, 20px); white-space: nowrap; }
+  .hero-text { gap: 20px; }
+  .hero-offer + .hero-offer { padding-top: 16px; }
 }
 .hero-actions {
   display: flex;
