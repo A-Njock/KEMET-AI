@@ -7,21 +7,25 @@ import { EMAIL } from '../lib/contact';
 import { SITE } from '../lib/site';
 import { escapeHtml, fill } from '../lib/siteSettings.mjs';
 import { attachLens } from '../lib/useLens';
+import { useMedia } from '../hooks/useMedia';
 import FR from './fr.json';
 import homeHtml from './home.html?raw';
 import businessesHtml from './businesses.html?raw';
 import aiLabsHtml from './ai-labs.html?raw';
 import trainingHtml from './training.html?raw';
 import toolsHtml from './tools.html?raw';
+import closingHtml from './closing.html?raw';
 
 // The new look: five pages written as plain HTML (src/newlook/*.html) with their own stylesheet (public/new/styles.css).
 // The stylesheet is attached only while one of these pages is on screen, so it never touches Anndal or the older pages.
 const PAGES = { home: homeHtml, businesses: businessesHtml, 'ai-labs': aiLabsHtml, training: trainingHtml, tools: toolsHtml };
+// Every page ends on the same violet band, cube included: written once, in closing.html
+const withClosing = (html: string) => html.replace('<!--closing-->', () => closingHtml);
 export type NewLookName = keyof typeof PAGES;
 
 // The particle logo behind the opening text: loaded after the page, so the words never wait for it
 const HeroScene = lazy(() => import('./HeroScene'));
-// The particle cube (GANP in front, the logo behind) in the home page's last section
+// The particle cube (GANP in front, the logo behind) at the left of the violet band
 const Cube = lazy(() => import('../vision/ParticleArt'));
 
 
@@ -65,9 +69,10 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
   const root = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [styled, setStyled] = useState(() => !!sheet?.sheet);
-  const html = useMemo(() => ({ __html: withSettings(isFr ? toFrench(PAGES[name]) : PAGES[name], isFr ? 'fr' : 'en') }), [name, isFr]);
+  const html = useMemo(() => ({ __html: withSettings(isFr ? toFrench(withClosing(PAGES[name])) : withClosing(PAGES[name]), isFr ? 'fr' : 'en') }), [name, isFr]);
   const [sceneSlot, setSceneSlot] = useState<Element | null>(null);
   const [cubeSlot, setCubeSlot] = useState<Element | null>(null);
+  const cubeFits = useMedia('(min-width: 701px)');   // same limit as .cube-cloth in styles.css: a phone does not load the cube
   useEffect(() => {
     root.current?.querySelector('.hero-text')?.setAttribute('data-logo', LOGO_PLACE);
     const button = root.current?.querySelector<HTMLButtonElement>('.lang-button');
@@ -192,7 +197,7 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
     <>
       <div ref={root} style={styled ? undefined : { visibility: 'hidden' }} dangerouslySetInnerHTML={html} />
       {sceneSlot && createPortal(<Suspense fallback={null}><HeroScene /></Suspense>, sceneSlot)}
-      {cubeSlot && createPortal(<Suspense fallback={null}><Cube shape="cube" phones /></Suspense>, cubeSlot)}
+      {cubeSlot && cubeFits && createPortal(<Suspense fallback={null}><Cube shape="cube" phones /></Suspense>, cubeSlot)}
     </>
   );
 }

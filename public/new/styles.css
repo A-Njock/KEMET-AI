@@ -623,16 +623,22 @@ a { text-decoration: underline; text-underline-offset: 4px; }
   font-weight: 700;
   letter-spacing: -0.03em;
 }
-/* The home page closes on the cube and the invitation to write to us, side by side; one above the other on phones.
+/* Every page closes on the cube and the invitation to write to us, side by side; phones show the invitation alone.
    The band keeps its usual small height: the cube fits the band, not the other way round. */
-.closing { display: grid; background: var(--plum); }
-@media (min-width: 901px) {
-  .closing { grid-template-columns: auto minmax(0, 1fr); }
+.closing { background: var(--plum); }
+@media (max-width: 700px) { .closing .cube-cloth { display: none; } }
+@media (min-width: 701px) {
+  .closing { display: grid; grid-template-columns: auto minmax(0, 1fr); }
   .closing .contact { display: grid; align-items: center; }
+  .closing .contact-row { width: 100%; padding: 24px 28px; }
+  .closing .contact-text { flex-basis: 300px; }
+  .closing .cube-cloth { padding: 16px 20px; }
+  .closing .cube-slot { width: 200px; }
+}
+@media (min-width: 1101px) {
   .closing .contact-row {
-    width: 100%;
     margin: 0;
-    padding-block: 24px;
+    padding-right: clamp(20px, 5vw, 72px);
     padding-left: clamp(28px, 3vw, 44px);
     flex-wrap: nowrap;
     gap: 32px;
@@ -766,7 +772,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 }
 .footer-home:hover { background: var(--white); color: var(--ink); }
 /* phones: one line, the address (which names GANP) and the button */
-@media (max-width: 700px) {
+@media (max-width: 860px) {
   .footer-row { font-size: 14px; flex-wrap: nowrap; gap: 12px; }
   .footer-row > span:first-child { display: none; }
   .footer-home { flex: none; padding: 0 12px; }
@@ -1075,6 +1081,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 }
 .narrow { max-width: 34em; }
 .work-text .narrow { max-width: 32em; }
+.work-lines { white-space: pre-line; } /* one sentence per line: the | of admin/site.ini */
 .right { text-align: right; }
 .w46 { width: 46%; }
 .w18 { width: 18%; }

@@ -62,7 +62,7 @@ export function siteValues(s, lang) {
   const values = {
     whatsapp: s.contact.whatsapp.replace(/\D/g, ''), email: s.contact.email, phone: s.contact.telephone, address: s.contact.adresse,
     hours: s.contact[`horaires_${lang}`], city: s.lieu.ville, country: s.lieu[`pays_${lang}`], year: String(new Date().getFullYear()),
-    currency: s.prix.monnaie, slogan: s.site.slogan, site: s.site.adresse_du_site, anndal_text: words(s.anndal[`texte_${lang}`]),
+    currency: s.prix.monnaie, slogan: s.site.slogan, site: s.site.adresse_du_site, anndal_text: words(s.anndal[`texte_${lang}`]).replace(/\s*\|\s*/g, '\n'),
   };
   for (const n of [1, 2, 3]) values[`question_${n}`] = words(s.anndal[`question_${n}_${lang}`]);
   for (const [name, key] of [['diagnostic', 'diagnostic'], ['bootcamp', 'bootcamp'], ['compliance', 'conformite']]) {

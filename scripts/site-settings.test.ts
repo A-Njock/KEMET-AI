@@ -57,3 +57,15 @@ test('no page keeps its own copy of a contact detail or a price', () => {
     assert.doesNotMatch(text, /[57][05]0[\s,.\u00a0]000[\s\u00a0]FCFA/, f);
   }
 });
+
+test('every page ends on the same violet band, written once', () => {
+  for (const page of ['home', 'businesses', 'ai-labs', 'training', 'tools']) {
+    const html = readFileSync(`src/newlook/${page}.html`, 'utf8');
+    assert.equal(html.split('<!--closing-->').length, 2, page);
+    assert.ok(!html.includes('class="contact"'), page);
+  }
+});
+
+test('the sign | in the text about Anndal starts a new line', () => {
+  assert.equal(siteValues(readSettings(set('texte_fr', 'Un. | Deux.')), 'fr').anndal_text, 'Un.\nDeux.');
+});
