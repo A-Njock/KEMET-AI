@@ -47,6 +47,7 @@
   "connections": "connecté",
   "connections_plural": "connectés",
   "chatbot_placeholder": "Dites-le avec vos mots",
+  "chatbot_count": "Anndal a déjà répondu à {n} questions.",
   "chatbot_button": "Utiliser le Chatbot",
   "solutions_title": "Solutions IA sur Mesure",
   "solutions_text": "Contactez-nous pour des solutions IA adaptées: automatisation, analyse de données, chatbots d'entreprise. Chaque entreprise est unique. Nous créons des solutions sur mesure adaptées à vos besoins spécifiques.",

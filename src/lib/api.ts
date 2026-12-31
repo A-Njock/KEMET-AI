@@ -82,6 +82,7 @@ export async function chatbot(
 export interface SiteConfig {
   chat: { default_length: 'short' | 'full'; practice_link: boolean; suggested_fr: string[]; suggested_en: string[] };
   sponsors: { enabled: boolean; rotate_seconds: number; every_n_answers: number; hide_after_seconds: number };
+  stats?: { questions_answered: number };   // the running count Anndal shows on its start screen; absent on an older brain
 }
 
 export async function getConfig(): Promise<SiteConfig | null> {

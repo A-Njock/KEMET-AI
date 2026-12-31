@@ -26,6 +26,7 @@ import { stopReading } from '../components/ListenButton';
 import { type Source } from '../components/SourceList';
 import { TOUCH, useMedia } from '../hooks/useMedia';
 import Balafon, { SUBJECTS } from '../components/Balafon';
+import { AnsweredCount } from '../components/AnsweredCount';
 import './Chatbot.css';
 
 interface Message {
@@ -435,6 +436,7 @@ export default function Chatbot() {
           <div className="animate-fade-in-up">
             <h1 className="anndal-title">{t('chatbot_title')}</h1>
             <Balafon subjects={subjects} chosen={chosen} label={isFr ? 'Choisissez un sujet' : 'Choose a subject'} onChoose={setSubject} />
+            <AnsweredCount total={config?.stats?.questions_answered ?? 0} />
           </div>
         ) : (
         // a scroll box here would keep the open titles from staying pinned

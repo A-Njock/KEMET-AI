@@ -36,6 +36,21 @@
   text-wrap: balance;
 }
 
+/* The one line of social proof on the start screen: how many questions Anndal has answered */
+.anndal-count {
+  margin: 10px auto 2px;
+  max-width: 30rem;
+  text-align: center;
+  font-size: clamp(14px, 2.4vw, 16px);
+  line-height: 1.5;
+  color: var(--soft);
+}
+.anndal-count b {
+  color: var(--brown);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Bars of decreasing length, threaded on two cords */
 .balafon {
   position: relative;

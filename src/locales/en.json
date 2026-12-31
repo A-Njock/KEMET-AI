@@ -47,6 +47,7 @@
   "connections": "connected",
   "connections_plural": "connected",
   "chatbot_placeholder": "Say it in your own words",
+  "chatbot_count": "Anndal has already answered {n} questions.",
   "chatbot_button": "Use Chatbot",
   "solutions_title": "Custom AI Solutions",
   "solutions_text": "Contact us for tailored AI solutions: automation, data analysis, enterprise chatbots. Every business is unique. We build custom solutions tailored to your specific needs.",
