@@ -172,6 +172,7 @@
 .ask-talking .ask-send { width: 42px; height: 42px; }
 
 .ask-warning { margin: 12px auto 0; max-width: 640px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--soft); }
+.ask-note { color: var(--brown); font-weight: 600; }
 .ask-warning button { text-decoration: underline; text-underline-offset: 3px; }
 .ask-warning button:hover { color: var(--brown); }
 
@@ -232,6 +233,8 @@
 /* Answers (components/Answer.tsx) */
 .answer-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-left: 4px; font-weight: 600; color: var(--brown); }
 .answer-head img { width: 34px; height: 34px; object-fit: contain; }
+/* A long pasted text scrolls inside its bubble, and a word without end is cut to the width. */
+.asked { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 .answer-sheet { position: relative; padding: 16px; border: 1px solid #6225041a; border-radius: 16px; background: #fcfaf7; color: var(--ink); }
 
 .reading { font-size: 1.0625rem; line-height: 1.6; overflow-wrap: break-word; }

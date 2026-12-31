@@ -23,7 +23,7 @@ for (const size of [1, 7, 4096]) test(`the lines are read whatever the size of t
 
 test('an answer that stops before its end, or a failure, is an error', async () => {
   await assert.rejects(readLive(stream('{"draft":"Le"}\n', 5), () => {}), /cut off/);
-  await assert.rejects(readLive(stream('{"detail":"Query failed"}\n', 5), () => {}), /Query failed/);
+  await assert.rejects(readLive(stream('{"detail":"Query failed"}\n', 5), () => {}), { code: 'failed' });
 });
 
 const LEAD = 'Oui, le salarié licencié a droit à un préavis, à une indemnité et à son certificat de travail, sauf en cas de faute lourde reconnue par le juge compétent [1].';

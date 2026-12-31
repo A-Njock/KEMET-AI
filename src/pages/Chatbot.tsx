@@ -21,6 +21,7 @@ import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
 import Answer, { AnswerDraft, AnswerHead } from '../components/Answer';
 import { asksBack, draftOf } from '../lib/answerParts';
+import { before, lengthNote, MOST_LETTERS, plainFailures, told } from '../lib/trouble';
 import { type Draft } from '../lib/liveAnswer';
 import { stopReading } from '../components/ListenButton';
 import { type Source } from '../components/SourceList';
@@ -42,6 +43,8 @@ interface Message {
   showBand?: boolean;     // whether this answer carries the band (every Nth answer)
   drafted?: 'whole' | 'titles';   // the reader saw the answer being written
   revised?: boolean;      // the check changed something they had seen
+  failed?: boolean;       // there was no answer: the content says so
+  clarified?: boolean;    // the reader was answering our question
   apiText?: string;       // what was sent to the brain when it differs from what the reader sees (a chosen option)
   clarify?: { question: string; options: string[]; original: string };   // a choice put to the reader: in place of an answer, or under a broad one
 }
@@ -128,7 +131,7 @@ const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).sli
 function loadChats(): Chat[] {
   try {
     const saved = JSON.parse(withoutCopyRemarks(localStorage.getItem(STORE) ?? '[]'));
-    return Array.isArray(saved) ? saved : [];
+    return Array.isArray(saved) ? saved.map((chat) => ({ ...chat, messages: plainFailures(chat.messages ?? []) })) : [];
   } catch {
     return [];
   }
@@ -309,8 +312,8 @@ export default function Chatbot() {
   const send = async (text: string, opts: { shown?: string; clarified?: boolean } = {}) => {
     if (!text.trim() || loading) return;
 
-    const userMessage: Message = { role: 'user', content: (opts.shown ?? text).trim(), apiText: opts.shown ? text.trim() : undefined };
-    const newMessages = [...messages, userMessage];
+    const userMessage: Message = { role: 'user', content: (opts.shown ?? text).trim(), apiText: opts.shown ? text.trim() : undefined, clarified: opts.clarified };
+    const newMessages = [...before(messages, text), userMessage];
     landing.current = 'smooth';
     pageRef.current?.style.removeProperty('--room');
     stopReading();
@@ -318,15 +321,20 @@ export default function Chatbot() {
     setMessages(newMessages);
     setInput('');
     setLoading(true);
-    const french = isFrenchText(userMessage.content, isFr);
+    const french = isFrenchText(text, [...messages].reverse().find((m) => m.role === 'assistant')?.french ?? isFr);
     let written = '';
 
     try {
-      const history = newMessages.map(m => ({ role: m.role, content: m.apiText ?? m.content }));
+      const history = told(newMessages);
       // the laws under the last answer that has some, so that "send me the document" is understood
       const cited = [...messages].reverse().find((m) => m.sources?.length)?.sources?.map((s) => s.law) ?? [];
       const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full', !!opts.clarified, cited,
                                    (d) => { written = d.text; if (d.text) setDraft({ ...d, french }); });
+      if (result.failed) {
+        setMessages([...newMessages, { role: 'assistant', content: result.answer, french, failed: true }]);
+        if (!opts.shown) setInput(text);       // nothing to type again
+        return;
+      }
       const showRating = shouldShowRating(newMessages);
       // the band goes under every Nth answer that rests on sources (the owner sets N)
       const withSources = newMessages.filter(m => m.role === 'assistant' && m.offer).length + 1;
@@ -352,6 +360,7 @@ export default function Chatbot() {
         role: 'assistant',
         content: french ? 'Une erreur est survenue. Veuillez réessayer.' : 'An error occurred. Please try again.',
         french,
+        failed: true,
       }]);
     } finally {
       setDraft(null);
@@ -403,6 +412,7 @@ export default function Chatbot() {
   const useExample = (question: string) => { setInput(question); inputRef.current?.focus(); };
 
   const small = touch && !atStart && !asking;                    // the question box on one line
+  const note = lengthNote(input.length, isFr);
   const warning = (
     <p className="ask-warning">
       {noticeOpen ? t('disclaimer_text') : t('disclaimer_short')}{' '}
@@ -452,7 +462,7 @@ export default function Chatbot() {
                   {msg.role === 'assistant' ? (
                     <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} drafted={msg.drafted} revised={msg.revised} />
                   ) : (
-                    <div className="rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] bg-[#F7E6CD] text-[#3A1A08]">
+                    <div className="asked rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] bg-[#F7E6CD] text-[#3A1A08]">
                       <p>{msg.content}</p>
                     </div>
                   )}
@@ -465,6 +475,18 @@ export default function Chatbot() {
                       onPick={(choice) => send(`${msg.clarify!.original} (${choice})`, { shown: choice, clarified: true })}
                       onOther={(own) => send(`${msg.clarify!.original} (${own})`, { shown: own, clarified: true })}
                     />
+                  )}
+
+                  {msg.failed && idx === messages.length - 1 && idx > 0 && !loading && (
+                    <button
+                      onClick={() => {
+                        const { content, apiText, clarified } = messages[idx - 1];
+                        send(apiText ?? content, { shown: apiText && content, clarified });
+                      }}
+                      className="glass-amber-soft self-start rounded-xl px-4 py-2 text-[15px]"
+                    >
+                      {msg.french ? 'Réessayer' : 'Try again'}
+                    </button>
                   )}
 
                   {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.offer && config?.chat.practice_link !== false && (
@@ -570,6 +592,8 @@ export default function Chatbot() {
               aria-label={isFr ? 'Votre question' : 'Your question'}
               rows={atStart ? 2 : 1}
               disabled={loading}
+              maxLength={MOST_LETTERS}
+              aria-describedby={note ? 'ask-note' : undefined}
             />
             <div className="ask-row">
               <div className="ask-length" role="group" aria-label={isFr ? 'Longueur de la réponse' : 'Answer length'}>
@@ -594,6 +618,7 @@ export default function Chatbot() {
               </button>
             </div>
           </form>
+          {note && <p id="ask-note" className="ask-warning ask-note" role="status">{note}</p>}
           {warning}
         </div>
 

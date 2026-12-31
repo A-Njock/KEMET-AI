@@ -1,5 +1,6 @@
 // Reads an answer while the brain writes it: one JSON object per line, as described at /answer/live in the brain.
 // Author: A.Njock
+import { Trouble } from './trouble.ts';
 
 export interface Draft {
   text: string;
@@ -26,7 +27,7 @@ export async function readLive(body: ReadableStream<Uint8Array>, onDraft: (draft
     for (const line of lines) {
       if (!line.trim()) continue;                      // an empty line only keeps the connection busy
       const event = JSON.parse(line);
-      if (event.detail) throw new Error(event.detail);
+      if (event.detail) throw new Trouble(event.code);
       if (event.final) return { data: event.final, revised: !!event.revised };
       if (typeof event.draft === 'string') draft.text = event.draft;
       if (typeof event.add === 'string') draft.text += event.add;

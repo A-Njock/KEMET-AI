@@ -1,7 +1,8 @@
-import { readLive, type Draft } from './liveAnswer';
+import { readLive, type Draft } from './liveAnswer.ts';
+import { latest, sentenceFor, Trouble, troubleOf } from './trouble.ts';
 
 export function getBackendUrl(): string {
-  const env = import.meta.env.VITE_RAG_BACKEND_URL;
+  const env = import.meta.env?.VITE_RAG_BACKEND_URL;
   return (!env || env === 'proxy' || env === '') ? '' : env;
 }
 
@@ -9,6 +10,7 @@ interface Reply {
   answer: string; sources: any[]; sponsors: any[]; offer: boolean;
   clarify?: { question: string; options: string[] };
   revised?: boolean;     // the check changed something the reader had seen while it was written
+  failed?: boolean;      // no answer: `answer` is a sentence that says so
 }
 
 // Chatbot API. onDraft receives the answer while it is being written
@@ -25,7 +27,7 @@ export async function chatbot(
     const backendUrl = getBackendUrl();
     const body = JSON.stringify({
       question: query,
-      history: conversationHistory,
+      history: latest(conversationHistory),
       top_k: 5,
       language,
       length,
@@ -41,7 +43,9 @@ export async function chatbot(
       try {
         const live = await post('/answer/live');
         if (live.ok && live.body) ({ data, revised } = await readLive(live.body, onDraft));
+        else if (live.status !== 404 && live.status !== 405) throw await troubleOf(live);
       } catch (error) {
+        if (error instanceof Trouble && error.final) throw error;
         // the line broke: the whole answer is asked for below, and the brain may already have it ready
         console.warn('Live answer interrupted:', error);
       }
@@ -53,28 +57,18 @@ export async function chatbot(
       let response = await post('/answer');
       if (response.status === 404 || response.status === 405) response = await post('/query');
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Backend error: ${response.status} - ${errorText}`);
-      }
+      if (!response.ok) throw await troubleOf(response);
       data = await response.json();
     }
-    if (data.detail && !data.answer) throw new Error(`Backend error: ${data.detail}`);
+    if (!data?.answer) throw new Trouble(data?.code);
     // offer: whether the answer carries the professionals line (a brain without the field offers it with sources)
-    return { answer: data.answer || 'Erreur: aucune réponse du serveur.', sources: data.sources || [], sponsors: data.sponsors || [],
+    return { answer: data.answer, sources: data.sources || [], sponsors: data.sponsors || [],
              revised, offer: data.offer ?? (data.sources || []).length > 0,
              // a choice for the reader, when the question can be read several ways and nothing was found
              clarify: data.clarify && Array.isArray(data.clarify.options) && data.clarify.options.length >= 2 ? data.clarify : undefined };
   } catch (error) {
-    console.error('Error calling RAG backend:', error);
-    const msg = error instanceof Error ? error.message : String(error);
-    if (msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed')) {
-      return { answer: language === 'en'
-        ? 'Connection error. Please check that the server is online.'
-        : 'Erreur de connexion au serveur. Veuillez vérifier que le serveur est en ligne.',
-        sources: [], sponsors: [], offer: false };
-    }
-    return { answer: `Erreur: ${msg}`, sources: [], sponsors: [], offer: false };
+    console.error('No answer:', error);      // the reason stays in the browser's console
+    return { answer: sentenceFor(error, language), sources: [], sponsors: [], offer: false, failed: true };
   }
 }
 
