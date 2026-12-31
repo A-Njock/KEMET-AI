@@ -6,6 +6,8 @@ import { flushSync } from 'react-dom';
 import { draftOf, mend, splitAnswer } from '../lib/answerParts';
 import SourceList, { type Source } from './SourceList';
 import ArticleSheet from './ArticleSheet';
+import { LawTable } from './LawText';
+import { tableAt } from '../lib/tables';
 import ListenButton, { type Reading } from './ListenButton';
 
 type Cite = (n: number) => ReactNode;
@@ -39,6 +41,12 @@ function markdown(text: string, cite: Cite, leads = true): ReactNode[] {
     if (!line) continue;
     const first = !begun;
     begun = true;
+    const drawn = tableAt(lines, i);
+    if (drawn) {
+      shown.push(<LawTable key={i} table={drawn.table} cell={(text) => inline(text, cite)} />);
+      i = drawn.end - 1;
+      continue;
+    }
     const kind = [BULLET, NUMBER].find((mark) => mark.test(lines[i]));
     if (kind) {
       const start = i;

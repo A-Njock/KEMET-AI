@@ -1,4 +1,5 @@
 import { Fragment, useId, useState } from 'react';
+import LawText from './LawText';
 
 /** A reference under an answer. Everything after `citation` comes from the brain and may be missing in an old conversation. */
 export interface Source {
@@ -63,7 +64,7 @@ export function Reference({ source, position, french, always = false }: { source
         {source.text && (
           <div id={panel} hidden={!open} className="mt-1 mb-1 border-t border-[#EAD9C6] pt-2.5">
             {source.note && <p className="mb-2 text-[13px] font-semibold text-[#9A3412]">{source.note}</p>}
-            <p lang="fr" className="whitespace-pre-line break-words text-[15px] leading-relaxed text-[#3A1A08]">{source.text}</p>
+            <LawText text={source.text} />
             {source.cut && <p className="mt-2 text-[13px] text-[#6B4A35]">{words.cut}</p>}
           </div>
         )}
