@@ -168,6 +168,26 @@
 
 @media (max-width: 640px) {
   .ask-warning { font-size: 13px; }
+
+  /* The balafon is about half as tall on a phone: the question box comes up, and each bar still answers a finger */
+  .balafon { gap: 4px; max-width: 288px; height: 80px; margin: 24px auto 14px; padding: 0 10px; }
+  .balafon::before,
+  .balafon::after { height: 5px; }
+  .balafon::before { top: 18px; }
+  .balafon::after { bottom: 18px; }
+  .balafon-bar {
+    height: calc(80px - var(--step) * 5px);
+    padding: 0;
+    border-radius: 8px / 6px;
+    font-size: 11px;
+    background:
+      radial-gradient(circle at 50% 11px, var(--hole) 2px, transparent 2.6px),
+      radial-gradient(circle at 50% calc(100% - 11px), var(--hole) 2px, transparent 2.6px),
+      linear-gradient(90deg, var(--grain));
+  }
+  .balafon-bar[aria-pressed='true'] { transform: translateY(-3px); }
+  .balafon-bar[aria-pressed='true']::before { top: -9px; width: 17px; height: 17px; border-width: 2px; }
+  .balafon-bar[aria-pressed='true']::after { top: -15px; width: 30px; height: 30px; border-width: 2px; }
 }
 
 /* While an answer is read on a phone or a tablet, the box keeps to one line */
