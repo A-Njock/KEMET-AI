@@ -10,8 +10,8 @@ function App() {
       <Routes>
         {/* The new look: five pages (the tools are further down). The earlier site is kept in git (tag v-before-new-look): check that tag out to bring it back */}
         <Route path="/" element={<NewLookPage key="home" name="home" />} />
-        <Route path="/businesses" element={<NewLookPage key="businesses" name="businesses" />} />
         <Route path="/ai-labs" element={<NewLookPage key="ai-labs" name="ai-labs" />} />
+        <Route path="/businesses" element={<NewLookPage key="businesses" name="businesses" />} />
         <Route path="/training" element={<NewLookPage key="training" name="training" />} />
         {/* Links to the earlier pages land on their new home */}
         <Route path="/solutions" element={<Navigate to="/businesses" replace />} />

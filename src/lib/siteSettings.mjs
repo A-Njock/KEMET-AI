@@ -48,7 +48,7 @@ export function readSettings(text) {
 
 export function price(amount, currency, lang) {
   const digits = amount.replace(/\D/g, '');
-  if (!Number(digits)) return lang === 'fr' ? 'Sur devis' : 'On quotation';
+  if (!Number(digits)) return lang === 'fr' ? 'Sur devis' : 'Price on request';
   const gap = lang === 'fr' ? '\u00a0' : ',';
   return `${digits.replace(/^0+/, '').replace(/\B(?=(\d{3})+$)/g, gap)}\u00a0${currency}`;
 }
@@ -56,7 +56,8 @@ export function price(amount, currency, lang) {
 /** Every {{name}} a page may use, in one language. */
 export function siteValues(s, lang) {
   const fr = lang === 'fr';
-  const label = (amount) => (Number(amount.replace(/\D/g, '')) ? (fr ? 'à partir de' : 'from') : fr ? 'prix' : 'price');
+  // Only a real amount gets "from" above it: "Price on request" stands alone
+  const label = (amount) => (Number(amount.replace(/\D/g, '')) ? (fr ? 'à partir de' : 'from') : '');
   // French keeps a space before ? ! : ; that never breaks onto the next line; the owner types an ordinary one
   const words = (text) => (fr ? text.replace(/ ([?!:;»])/g, '\u00a0$1') : text);
   const values = {

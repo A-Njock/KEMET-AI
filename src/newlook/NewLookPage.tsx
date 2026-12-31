@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageMeta } from '../lib/seo';
 import { EMAIL } from '../lib/contact';
@@ -11,17 +11,20 @@ import { optional } from '../components/Optional';
 import { useMedia } from '../hooks/useMedia';
 import FR from './fr.json';
 import homeHtml from './home.html?raw';
-import businessesHtml from './businesses.html?raw';
 import aiLabsHtml from './ai-labs.html?raw';
+import businessesHtml from './businesses.html?raw';
 import trainingHtml from './training.html?raw';
 import toolsHtml from './tools.html?raw';
 import closingHtml from './closing.html?raw';
+import DATASETS from 'virtual:donnees';
 
 // The new look: five pages written as plain HTML (src/newlook/*.html) with their own stylesheet (public/new/styles.css).
 // The stylesheet is attached only while one of these pages is on screen, so it never touches Anndal or the older pages.
-const PAGES = { home: homeHtml, businesses: businessesHtml, 'ai-labs': aiLabsHtml, training: trainingHtml, tools: toolsHtml };
+const PAGES = { home: homeHtml, 'ai-labs': aiLabsHtml, businesses: businessesHtml, training: trainingHtml, tools: toolsHtml };
 // Every page ends on the same violet band, cube included: written once, in closing.html
 const withClosing = (html: string) => html.replace('<!--closing-->', () => closingHtml);
+// What we show to AI labs comes from admin/donnees, in both languages. Empty while nothing is published
+const withDatasets = (html: string, lang: 'fr' | 'en') => html.replace('<!--donnees-->', () => DATASETS[lang]);
 export type NewLookName = keyof typeof PAGES;
 
 // The particle logo behind the opening text: loaded after the page, so the words never wait for it
@@ -59,6 +62,7 @@ const LOGO_PLACE = Math.random() < 0.25 ? 'centre' : 'right';
 // And how "votre langue" is drawn in the title: in white, or cut out of the Ndop cloth, one time in two
 const TITLE_LOOK = Math.random() < 0.5 ? 'white' : 'ndop';
 
+let opened = false; // true once the first page of the visit is on screen
 let refocusLang = false; // after a language change the button is a new element: give it the keyboard focus back
 
 export default function NewLookPage({ name }: { name: NewLookName }) {
@@ -72,7 +76,7 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
   const root = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [styled, setStyled] = useState(() => !!sheet?.sheet);
-  const html = useMemo(() => ({ __html: withSettings(isFr ? toFrench(withClosing(PAGES[name])) : withClosing(PAGES[name]), isFr ? 'fr' : 'en') }), [name, isFr]);
+  const html = useMemo(() => ({ __html: withSettings(withDatasets(isFr ? toFrench(withClosing(PAGES[name])) : withClosing(PAGES[name]), isFr ? 'fr' : 'en'), isFr ? 'fr' : 'en') }), [name, isFr]);
   const [sceneSlot, setSceneSlot] = useState<Element | null>(null);
   const [cubeSlot, setCubeSlot] = useState<Element | null>(null);
   const cubeFits = useMedia('(min-width: 701px)');   // same limit as .cube-cloth in styles.css: a phone does not load the cube
@@ -122,6 +126,14 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
       });
     };
   }, []);
+
+  // A link such as /ai-labs#contact opened from an email: the browser looks for its section before we have written the page
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!styled || opened) return;
+    opened = true;
+    if (hash && !window.scrollY) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+  }, [styled, hash]);
 
   // Phone menu, examples tabs, course sign-up, and links inside the site that move without a reload
   useEffect(() => {
