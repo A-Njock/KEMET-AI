@@ -4,6 +4,49 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/ganp-logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // While a new version goes online, a file this page needs may be gone or not there yet, and the page would stay
+      // blank or without its design. Load it again, three times at most (after 1, 3 and 8 seconds), then say so in words.
+      // A page the visitor has started to use is left alone: a text or an answer is never lost to a reload.
+      (function () {
+        var KEY = 'ganp-reload', WAITS = [1000, 3000, 8000], OURS = location.origin + '/assets/', failed = false, used = false, leaving = false;
+        function root() { return document.getElementById('root'); }
+        function drawn() { return !!root() && !!root().firstChild; }
+        function again() { try { sessionStorage.removeItem(KEY); } catch (e) {} location.reload(); }
+        function explain() {
+          if (!root() || drawn()) return;
+          root().innerHTML = '<div style="font:18px/1.5 system-ui,sans-serif;text-align:center;padding:30vh 24px 0;color:#3b1a08">'
+            + '<p>La page n\'a pas pu se charger.<br>The page could not load.</p>'
+            + '<button type="button" style="margin-top:16px;padding:12px 24px;border:0;border-radius:99px;font:inherit;color:#fff;background:#8c2f45">Recharger · Reload</button></div>';
+          root().querySelector('button').onclick = again;
+        }
+        // The first real use keeps the page, even when the reload has begun and the new page is still on its way
+        ['input', 'keydown', 'click'].forEach(function (name) {
+          addEventListener(name, function () {
+            if (!drawn()) return;
+            used = true;
+            if (leaving) { leaving = false; window.stop(); }
+          }, true);
+        });
+        addEventListener('error', function (e) {
+          var file = e.target && (e.target.src || e.target.href);
+          if (failed || !file || String(file).indexOf(OURS) !== 0 || drawn()) return;
+          failed = true;
+          var wait;
+          try {
+            var tries = Number(sessionStorage.getItem(KEY)) || 0;
+            wait = WAITS[tries];
+            if (wait) sessionStorage.setItem(KEY, String(tries + 1));
+          } catch (err) { wait = 0; }
+          if (wait) setTimeout(function () { if (!used) { leaving = true; location.reload(); } }, wait);
+          // without its style file the page can still arrive: wait for the rest before saying that it could not
+          else if (e.target.tagName === 'LINK') addEventListener('load', function () { setTimeout(explain, 500); });
+          else if (document.readyState === 'loading') addEventListener('DOMContentLoaded', explain);
+          else explain();
+        }, true);
+        addEventListener('load', function () { if (!failed) try { sessionStorage.removeItem(KEY); } catch (e) {} });
+      })();
+    </script>
     <title>GANP · L'IA qui parle votre langue, au Cameroun</title>
     <meta name="description" content="GANP conçoit l'IA, la déploie dans votre entreprise et forme vos équipes. Agents IA et chatbots, automatisation, données. Prix en {{currency}}, en français et en anglais." />
     <link rel="canonical" href="{{site}}/" />

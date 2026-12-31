@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
+import { optional } from '../components/Optional';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { withoutCopyRemarks } from '../lib/copyRemarks';
@@ -14,7 +15,7 @@ const slots = (french: boolean) =>
   }));
 const OPEN_SLOTS = { fr: slots(true), en: slots(false) };   // built once so the band is not rebuilt on every render
 const openSlots = (french: boolean) => (french ? OPEN_SLOTS.fr : OPEN_SLOTS.en);
-const SponsorBand = lazy(() => import('../components/sponsor-band/SponsorBand'));
+const SponsorBand = optional(() => import('../components/sponsor-band/SponsorBand'));
 import { usePageMeta } from '../lib/seo';
 import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
@@ -474,15 +475,13 @@ export default function Chatbot() {
                   )}
 
                   {msg.role === 'assistant' && idx === messages.length - 1 && !loading && msg.showBand && (
-                    <Suspense fallback={null}>
-                      <SponsorBand
-                        sponsors={msg.sponsors && msg.sponsors.length > 0 ? msg.sponsors : openSlots(!!msg.french)}
-                        rotateSeconds={config?.sponsors.rotate_seconds ?? 12}
-                        hideAfterSeconds={config?.sponsors.hide_after_seconds ?? 0}
-                        french={!!msg.french}
-                        photoBase={getBackendUrl()}
-                      />
-                    </Suspense>
+                    <SponsorBand
+                      sponsors={msg.sponsors && msg.sponsors.length > 0 ? msg.sponsors : openSlots(!!msg.french)}
+                      rotateSeconds={config?.sponsors.rotate_seconds ?? 12}
+                      hideAfterSeconds={config?.sponsors.hide_after_seconds ?? 0}
+                      french={!!msg.french}
+                      photoBase={getBackendUrl()}
+                    />
                   )}
 
                   {/* Rating prompt — shown on selected assistant messages */}

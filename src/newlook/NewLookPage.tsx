@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { EMAIL } from '../lib/contact';
 import { SITE } from '../lib/site';
 import { escapeHtml, fill } from '../lib/siteSettings.mjs';
 import { attachLens } from '../lib/useLens';
+import { optional } from '../components/Optional';
 import { useMedia } from '../hooks/useMedia';
 import FR from './fr.json';
 import homeHtml from './home.html?raw';
@@ -24,9 +25,9 @@ const withClosing = (html: string) => html.replace('<!--closing-->', () => closi
 export type NewLookName = keyof typeof PAGES;
 
 // The particle logo behind the opening text: loaded after the page, so the words never wait for it
-const HeroScene = lazy(() => import('./HeroScene'));
+const HeroScene = optional(() => import('./HeroScene'));
 // The particle cube (GANP in front, the logo behind) at the left of the violet band
-const Cube = lazy(() => import('../vision/ParticleArt'));
+const Cube = optional(() => import('../vision/ParticleArt'));
 
 
 // The pages are written in English; fr.json gives the French for each piece of text, title and WhatsApp message.
@@ -199,8 +200,8 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
   return (
     <>
       <div ref={root} style={styled ? undefined : { visibility: 'hidden' }} dangerouslySetInnerHTML={html} />
-      {sceneSlot && createPortal(<Suspense fallback={null}><HeroScene /></Suspense>, sceneSlot)}
-      {cubeSlot && cubeFits && createPortal(<Suspense fallback={null}><Cube shape="cube" phones /></Suspense>, cubeSlot)}
+      {sceneSlot && createPortal(<HeroScene />, sceneSlot)}
+      {cubeSlot && cubeFits && createPortal(<Cube shape="cube" phones />, cubeSlot)}
     </>
   );
 }
