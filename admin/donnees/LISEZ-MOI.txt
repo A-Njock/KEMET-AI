@@ -1,97 +1,38 @@
-MONTRER UN JEU DE DONNÉES AUX LABS IA
+LE GRAND NOMBRE TISSÉ DE LA PAGE DES LABS IA
 
-Un lab veut juger un jeu de données en une minute : une fiche, un petit extrait,
-un résultat si vous en avez un, puis un bouton pour vous écrire.
-Vous remplissez deux fichiers. Le site fait la mise en page.
+Il montre combien d'heures et de phrases vous avez, langue par langue. Il vient
+d'un seul fichier : "catalogue.ini", dans ce dossier. Le site fait le dessin.
 
-ATTENTION : dès que ce dossier est envoyé sur GitHub, TOUT LE MONDE PEUT LE LIRE,
-même quand "publier = non". "non" cache seulement le jeu de données sur le site.
-Sur votre ordinateur, vous pouvez remplir le dossier et regarder l'aperçu
-tranquillement. N'envoyez rien sur GitHub avant d'avoir tout relu et réécouté.
-Le reste du jeu, lui, ne vient jamais ici.
+ATTENTION : dès que ce fichier est envoyé sur GitHub, TOUT LE MONDE PEUT LE LIRE,
+même quand "publier = non". "non" cache seulement le dessin sur le site.
+Rien d'autre ne va dans ce dossier : ni enregistrement, ni extrait, ni accord
+signé, ni fiche préparée pour un client.
 
 
-ÉTAPE PAR ÉTAPE
+1. Ouvrez "catalogue.ini" avec le Bloc-notes. Remplacez chaque texte entre
+   crochets [ ], crochets compris. Une quantité que vous n'avez pas encore :
+   effacez ce qui suit le signe "=", la page écrira "Sur commande".
 
-1. Copiez le dossier "modele" à côté de lui, dans admin\donnees, et donnez à la
-   copie un nom court, sans accent : voix-ewondo, par exemple.
-   Un jeu de données = un dossier.
-   Le dossier "modele" reste tel quel pour la prochaine fois.
-
-2. Ouvrez "fiche.ini" avec le Bloc-notes. Remplacez chaque texte entre
-   crochets [ ], crochets compris. Une ligne marquée "Facultatif" peut rester
-   vide : elle ne s'affichera pas.
-
-3. Ouvrez "echantillon.csv" avec Excel. Une ligne = un exemple.
-   Deux sortes d'exemples, à votre choix :
-
-   Une phrase dite ou écrite : remplissez
-     langue, audio, phrase, traduction_fr, traduction_en
-   Une réponse d'IA corrigée : remplissez
-     langue, question, reponse_ia, modele_ia, correction_fr, correction_en
-
-   Laissez vides les autres cases, et supprimez les lignes dont vous n'avez
-   pas besoin. Ne changez pas les titres des colonnes.
-   Copiez la réponse de l'IA sans rien y changer.
-   Si la question ou la réponse n'est pas en anglais, dites ce qu'elles veulent
-   dire dans traduction_fr et traduction_en : le lab ne parle pas la langue.
-   Avant de vendre des réponses d'une IA, lisez ses conditions d'utilisation :
-   plusieurs fournisseurs interdisent de s'en servir pour créer une IA
-   concurrente. Le plus sûr : une IA dont la licence le permet, ou l'IA du lab
-   lui-même.
-
-4. Donnez 5 à 10 exemples, jamais plus de 10. C'est assez pour juger. Le reste
-   doit rester privé : ce qui est public ne se vend plus, et des IA peuvent
-   s'entraîner dessus. Préparez aussi, hors de ce dossier, un échantillon un peu
-   plus grand à envoyer à ceux qui le demandent.
-
-5. Les enregistrements vont dans le même dossier que la fiche, en .mp3, .m4a
-   ou .wav. Écrivez le nom exact du fichier dans la colonne audio.
-   Un message vocal WhatsApp (.ogg ou .opus) doit d'abord être converti en
-   .mp3. Pas de nom de personne dans le nom du fichier.
-   Un téléphone peut aussi écrire un nom ou un lieu dans le fichier lui-même.
-   Clic droit sur le fichier, Propriétés, onglet Détails, puis "Supprimer les
-   propriétés et les informations personnelles". Rouvrez ensuite cet onglet :
-   titre, artiste et commentaires doivent être vides.
-
-6. Dans Excel, enregistrez en "CSV UTF-8" :
-   Fichier, Enregistrer sous (File, Save As), type "CSV UTF-8".
-   Avec un autre type, les lettres comme ɛ, ŋ ou é sont perdues.
-   Si tout s'affiche dans la colonne A, passez par l'onglet Données (Data),
-   "À partir d'un fichier texte/CSV" (From Text/CSV).
-
-7. Regardez l'aperçu sur votre ordinateur. Ouvrez le dossier KEMET-AI (celui
+2. Regardez l'aperçu sur votre ordinateur. Ouvrez le dossier KEMET-AI (celui
    qui contient admin), cliquez dans la barre d'adresse de la fenêtre, tapez cmd
    puis Entrée. Dans la fenêtre noire, tapez : npm run dev
    Elle affiche une adresse qui commence par http://localhost. Ouvrez-la en
-   ajoutant /ai-labs à la fin. La page dit ce qui reste à faire, champ par
-   champ. Les visiteurs ne voient rien. Pour finir, fermez la fenêtre noire.
+   ajoutant /ai-labs à la fin. La page dit ce qui reste à faire.
+   Tant que le fichier ne contient aucune quantité, l'aperçu montre des chiffres
+   et des textes inventés : seul votre ordinateur les voit. Les vôtres
+   apparaissent dès la première quantité. Pour finir, fermez la fenêtre noire.
 
-8. Quand tout est juste, écrivez "publier = oui" dans la fiche. Sur GitHub,
-   ouvrez le dossier admin/donnees, puis Add file, Upload files. Glissez votre
-   dossier entier dans la page, puis cliquez sur Commit changes.
-   Le site se met à jour en une à deux minutes.
-   S'il reste une erreur, le site en ligne ne change pas et le journal de
-   Vercel dit quel fichier et quel champ corriger.
+3. Quand tout est juste, écrivez "publier = oui" dans catalogue.ini. Sur GitHub,
+   ouvrez le dossier admin/donnees, puis Add file, Upload files. Glissez dans la
+   page le fichier catalogue.ini seul, sans le dossier, puis cliquez sur Commit
+   changes. Il remplace l'ancien, et le site change en une à deux minutes.
+   S'il reste une erreur, le site en ligne ne change pas et le journal de Vercel
+   dit quelle ligne corriger.
 
-Pour cacher un jeu de données sur le site : "publier = non". Les fichiers
-restent lisibles sur GitHub.
-Si une personne retire son accord : supprimez son enregistrement et sa ligne sur
-GitHub, puis demandez à votre développeur de les effacer aussi de l'historique
-GitHub. Une copie déjà téléchargée ne se rattrape pas : dites-le à la personne
-avant qu'elle signe.
-Pour en montrer un deuxième : recommencez à l'étape 1. Ils s'affichent dans
-l'ordre alphabétique des dossiers.
+Pour cacher le dessin : "publier = non", puis l'étape 3 de nouveau.
 
 
-CE QU'IL NE FAUT JAMAIS METTRE ICI
+CE QU'IL NE FAUT JAMAIS ÉCRIRE ICI
 
-- Le nom d'une personne, un téléphone, une adresse, un e-mail,
-  y compris à l'intérieur d'un enregistrement.
-- Une voix, une phrase ou une correction sans l'accord écrit de la personne.
-  Cet accord doit dire que l'exemple sera public sur Internet.
-- Les accords signés, le fichier Excel de travail, les enregistrements entiers.
-- Les textes de loi d'Anndal.
-- Un texte copié d'un dictionnaire ou d'une traduction de la Bible.
-- Un chiffre ou un résultat que vous n'avez pas mesuré.
-- Le jeu de données complet.
+- Le nom d'une personne, un téléphone, une adresse, un e-mail.
+- Une quantité que vous ne pouvez pas livrer : un lab peut demander à vérifier.

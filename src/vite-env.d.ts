@@ -1,9 +1,11 @@
 /// <reference types="vite/client" />
 
-// The datasets of admin/donnees, already written as HTML (scripts/datasets-plugin.ts)
-declare module 'virtual:donnees' {
+// The woven number of the AI labs page, already written as HTML (scripts/catalogue-plugin.ts)
+declare module 'virtual:catalogue' {
   const html: Record<'fr' | 'en', string>
   export default html
+  /** Draws the woven number in its section. null while it is not published */
+  export const draw: null | ((section: HTMLElement) => () => void)
 }
 
 interface ImportMetaEnv {

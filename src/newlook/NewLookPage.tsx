@@ -16,15 +16,16 @@ import businessesHtml from './businesses.html?raw';
 import trainingHtml from './training.html?raw';
 import toolsHtml from './tools.html?raw';
 import closingHtml from './closing.html?raw';
-import DATASETS from 'virtual:donnees';
+import CATALOGUE, { draw } from 'virtual:catalogue';
 
 // The new look: five pages written as plain HTML (src/newlook/*.html) with their own stylesheet (public/new/styles.css).
 // The stylesheet is attached only while one of these pages is on screen, so it never touches Anndal or the older pages.
 const PAGES = { home: homeHtml, 'ai-labs': aiLabsHtml, businesses: businessesHtml, training: trainingHtml, tools: toolsHtml };
-// Every page ends on the same violet band, cube included: written once, in closing.html
-const withClosing = (html: string) => html.replace('<!--closing-->', () => closingHtml);
-// What we show to AI labs comes from admin/donnees, in both languages. Empty while nothing is published
-const withDatasets = (html: string, lang: 'fr' | 'en') => html.replace('<!--donnees-->', () => DATASETS[lang]);
+// Every page ends on the same violet band, cube included: written once, in closing.html. The AI labs page asks its own question there
+const LABS_CLOSING = closingHtml.replace(/<h2[^]*<\/h2>\s*<p class="contact-intro">[^]*?<\/p>/, '<h2 class="section-title">Tell us which Cameroonian language to collect for you</h2>');
+const withClosing = (name: NewLookName) => PAGES[name].replace('<!--closing-->', () => (name === 'ai-labs' ? LABS_CLOSING : closingHtml));
+// The woven number shown to AI labs comes from admin/donnees/catalogue.ini, in both languages. Empty while it is not published
+const withCatalogue = (html: string, lang: 'fr' | 'en') => html.replace('<!--catalogue-->', () => CATALOGUE[lang]);
 export type NewLookName = keyof typeof PAGES;
 
 // The particle logo behind the opening text: loaded after the page, so the words never wait for it
@@ -76,7 +77,7 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
   const root = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const [styled, setStyled] = useState(() => !!sheet?.sheet);
-  const html = useMemo(() => ({ __html: withSettings(withDatasets(isFr ? toFrench(withClosing(PAGES[name])) : withClosing(PAGES[name]), isFr ? 'fr' : 'en'), isFr ? 'fr' : 'en') }), [name, isFr]);
+  const html = useMemo(() => ({ __html: withSettings(withCatalogue(isFr ? toFrench(withClosing(name)) : withClosing(name), isFr ? 'fr' : 'en'), isFr ? 'fr' : 'en') }), [name, isFr]);
   const [sceneSlot, setSceneSlot] = useState<Element | null>(null);
   const [cubeSlot, setCubeSlot] = useState<Element | null>(null);
   const cubeFits = useMedia('(min-width: 701px)');   // same limit as .cube-cloth in styles.css: a phone does not load the cube
@@ -126,6 +127,18 @@ function Page({ name, isFr, setLang }: { name: NewLookName; isFr: boolean; setLa
       });
     };
   }, []);
+
+  // The woven number of the AI labs page, drawn once its stylesheet is in. If it cannot be drawn, the page shows its table
+  useEffect(() => {
+    const woven = styled && root.current?.querySelector<HTMLElement>('.woven');
+    if (!woven || !draw) return;
+    try {
+      return draw(woven);
+    } catch (error) {
+      console.error(error);
+      woven.classList.add('plain');
+    }
+  }, [styled, name, isFr]);
 
   // A link such as /ai-labs#contact opened from an email: the browser looks for its section before we have written the page
   const { hash } = useLocation();

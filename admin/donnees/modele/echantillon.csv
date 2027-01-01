@@ -1,4 +1,0 @@
-﻿langue,audio,phrase,traduction_fr,traduction_en,question,reponse_ia,modele_ia,correction_fr,correction_en
-[langue],[nom du fichier.mp3],[phrase en ewondo],[traduction en français],[traduction en anglais],,,,,
-[langue],[nom du fichier.mp3],[phrase en douala],[traduction en français],[traduction en anglais],,,,,
-[langue],,,"[question et réponse, traduites en français]","[question et réponse, traduites en anglais]",[question posée à l’IA],"[réponse de l’IA, copiée sans rien changer]","[nom de l’IA et date, comme 2026-05]","[ce que le locuteur natif corrige, en français]",[la même chose en anglais]
