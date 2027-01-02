@@ -4,7 +4,9 @@
 // Vercel serves these real files before its catch-all rewrite to index.html, so search engines and link previews
 // see each page's own tags without running JavaScript.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { loadEnv } from 'vite';
 import { fill, readSettings, siteValues } from '../src/lib/siteSettings.mjs';
+import { fingerprints, pageRules } from './page-rules.mjs';
 
 const seo = JSON.parse(readFileSync('src/lib/seoPages.json', 'utf8'));
 const settings = readSettings(readFileSync('admin/site.ini', 'utf8'));
@@ -16,6 +18,15 @@ const swap = (html, re, value) => {
   if (!re.test(html)) throw new Error(`seo-pages: tag not found in dist/index.html: ${re}`);
   return html.replace(re, value);
 };
+
+// What the browser would refuse without a word stops the build here, and the site stays online as it was
+const rules = pageRules();
+const unknown = fingerprints(base).filter((mark) => !rules['script-src'].includes(mark));
+if (unknown.length) throw new Error(`seo-pages: a script of index.html has changed. Put its new fingerprint in script-src of vercel.json, in place of the old one: ${unknown.join(' ')}`);
+const service = loadEnv('production', '.').VITE_RAG_BACKEND_URL;
+if (/^https?:/.test(service) && !rules['connect-src'].includes(new URL(service).origin)) {
+  throw new Error(`seo-pages: the address of the chatbot service has changed. Put it in connect-src of vercel.json: ${new URL(service).origin}`);
+}
 
 // Pages kept only for the older code (marked "legacy") now redirect to the new ones: no file, no sitemap line
 const live = Object.values(seo.pages).filter((p) => !p.legacy);

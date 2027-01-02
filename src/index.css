@@ -32,6 +32,11 @@ body {
   color: var(--navy);
 }
 
+/* The Anndal page in dark mode, from its first instant on the screen: the grey of pages/Chatbot.css */
+html[data-anndal='dark'] { color-scheme: dark; }
+html[data-anndal='dark'],
+html[data-anndal='dark'] body { background-color: #1e1d1c; }
+
 /* Subtle noise texture overlay */
 body::before {
   content: '';
@@ -710,7 +715,7 @@ html.snap-screens { scroll-snap-type: y mandatory; }
   pointer-events: none;
   background: conic-gradient(from var(--rim-angle),
     transparent calc(50% - var(--rim-arc)), #EBA01C 50%,
-    transparent 50% calc(100% - var(--rim-arc)), #622504 100%);
+    transparent 50% calc(100% - var(--rim-arc)), rgb(var(--c-rim)) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;

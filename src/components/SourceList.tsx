@@ -9,6 +9,7 @@ export interface Source {
   citation: string;
   text?: string;                                  // the article, word for word
   note?: string;                                  // set when the article was repealed or replaced
+  later?: boolean;                                // the text is held back until tomorrow: the daily number of articles is reached
   cut?: boolean;                                  // only the beginning of a very long article is given
   official?: { url: string; site: string } | null;
 }
@@ -16,15 +17,17 @@ export interface Source {
 const WORDS = {
   fr: {
     read: "Lire l'article", close: "Fermer l'article", official: 'Voir le texte officiel',
-    cut: 'Article très long : seul le début est affiché ici.', newTab: ' (nouvel onglet)',
+    cut: 'Article très long : seul le début est affiché ici.',
+    later: 'Texte non affiché : beaucoup d’articles ont été demandés aujourd’hui depuis votre connexion, peut-être partagée. Reposez la question demain.', newTab: ' (nouvel onglet)',
   },
   en: {
     read: 'Read the article', close: 'Close the article', official: 'See the official text',
-    cut: 'Very long article: only its beginning is shown here.', newTab: ' (new tab)',
+    cut: 'Very long article: only its beginning is shown here.',
+    later: 'Text not shown: many articles have been requested today from your connection, which may be shared. Ask again tomorrow.', newTab: ' (new tab)',
   },
 };
 
-const quiet = 'inline-flex min-h-11 sm:min-h-8 items-center text-[13px] font-semibold text-[#AC571C] hover:text-[#622504] underline underline-offset-2';
+const quiet = 'inline-flex min-h-11 sm:min-h-8 items-center text-[13px] font-semibold text-ann-wood hover:text-ann-brown underline underline-offset-2';
 
 /** One reference. `always` shows its article at once, without the button that opens it. */
 export function Reference({ source, position, french, always = false }: { source: Source; position: number; french: boolean; always?: boolean }) {
@@ -36,16 +39,16 @@ export function Reference({ source, position, french, always = false }: { source
   const official = source.official && /^https:\/\//.test(source.official.url) ? source.official : null;
   return (
     <>
-      <p className="flex items-start gap-2.5 text-[15px] leading-6 font-semibold text-[#3A1A08]">
-        <span className="shrink-0 min-w-6 h-6 px-1.5 rounded-full bg-[#F7E6CD] flex items-center justify-center text-xs font-bold text-[#622504] border border-[#AC571C]/20">
+      <p className="flex items-start gap-2.5 text-[15px] leading-6 font-semibold text-ann-ink">
+        <span className="shrink-0 min-w-6 h-6 px-1.5 rounded-full bg-ann-pale flex items-center justify-center text-xs font-bold text-ann-brown border border-ann-wood/20">
           {source.num ?? position}
         </span>
         <span className="min-w-0 break-words">{source.article}</span>
       </p>
       <div className="sm:pl-[2.125rem]">
         {/* shown whole: a long title goes on to the next line, and a number such as 0001/R/SG/2016 may only turn at a slash */}
-        <p className="mt-1 text-sm leading-normal text-[#6B4A35] break-words">
-          {source.law.split('/').map((part, n) => <Fragment key={n}>{n > 0 && <>/<wbr /></>}{part}</Fragment>)}
+        <p className="mt-1 text-sm leading-normal text-ann-note break-words">
+          {(source.law ?? '').split('/').map((part, n) => <Fragment key={n}>{n > 0 && <>/<wbr /></>}{part}</Fragment>)}
         </p>
         {((source.text && !always) || official) && (
           <div className="flex flex-wrap gap-x-5 mt-0.5">
@@ -62,12 +65,13 @@ export function Reference({ source, position, french, always = false }: { source
           </div>
         )}
         {source.text && (
-          <div id={panel} hidden={!open} className="mt-1 mb-1 border-t border-[#EAD9C6] pt-2.5">
-            {source.note && <p className="mb-2 text-[13px] font-semibold text-[#9A3412]">{source.note}</p>}
+          <div id={panel} hidden={!open} className="mt-1 mb-1 border-t border-ann-line pt-2.5">
+            {source.note && <p className="mb-2 text-[13px] font-semibold text-ann-warn">{source.note}</p>}
             <LawText text={source.text} />
-            {source.cut && <p className="mt-2 text-[13px] text-[#6B4A35]">{words.cut}</p>}
+            {source.cut && <p className="mt-2 text-[13px] text-ann-note">{words.cut}</p>}
           </div>
         )}
+        {source.later && !source.text && <p className="mt-1 text-[13px] leading-normal text-ann-note">{words.later}</p>}
       </div>
     </>
   );
@@ -87,7 +91,7 @@ export default function SourceList({ sources, french }: { sources: Source[]; fre
       </button>
       <ol id={list} hidden={!opened} className="space-y-2">
         {sources.map((source, i) => (
-          <li key={i} className="px-3 py-2.5 bg-[#FCF8F2] rounded-lg border border-[#EAD9C6]">
+          <li key={i} className="px-3 py-2.5 bg-ann-page rounded-lg border border-ann-line">
             <Reference source={source} position={i + 1} french={french} />
           </li>
         ))}

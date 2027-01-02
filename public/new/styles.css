@@ -25,7 +25,6 @@
   --slate: #8fa8b0;
   --plum: #5f4864;
   --on-teal: #dbe7ea;
-  --on-plum: #f0e6f1;
   --white: #ffffff;
   --sand: #d3a57d;
   --field: #6f7f86;
@@ -668,7 +667,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 }
 /* Every page closes on the cube and the invitation to write to us, side by side; phones show the invitation alone.
    The band keeps its usual small height: the cube fits the band, not the other way round. */
-.closing { background: var(--plum); }
+.closing { background: var(--teal); }
 @media (max-width: 700px) { .closing .cube-cloth { display: none; } }
 @media (min-width: 701px) {
   .closing { display: grid; grid-template-columns: auto minmax(0, 1fr); }
@@ -723,7 +722,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 
 /* ---------- Contact and footer ---------- */
 .contact {
-  background: var(--plum);
+  background: var(--teal);
   color: var(--white);
 }
 .contact-row {
@@ -746,7 +745,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 .contact-intro {
   margin: 0;
   max-width: 34em;
-  color: var(--on-plum);
+  color: var(--on-teal);
 }
 .contact-actions {
   display: flex;
@@ -1173,7 +1172,7 @@ a { text-decoration: underline; text-underline-offset: 4px; }
 .phone-link[aria-current="page"] { padding-left: 16px; padding-right: 16px; }
 .button-light:hover { background: var(--on-teal); }
 .button-dark:hover, .button-header:hover, .signup-button:hover, .menu-button:hover { background: var(--teal-light); }
-.button-outline:hover { background: var(--white); color: var(--plum); }
+.button-outline:hover { background: var(--white); color: var(--teal); }
 
 /* ---------- Phone ---------- */
 .phone-menu { display: none; }

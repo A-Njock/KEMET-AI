@@ -3,22 +3,74 @@
 @font-face { font-family: Onest; src: url(/new/fonts/onest-latin.woff2) format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
 
 .anndal {
-  --brown: #622504;
-  --wood: #ac571c;
-  --amber: #eba01c;
-  --ink: #3a1a08;
-  --soft: #80604b;
-  --line: #ead9c6;
-  --pale: #f7e6cd;
-  background: #fcf8f2;
+  /* Each colour once, as red green blue, so that it can also be used half transparent. Text: ink, brown, deep, wood and
+     amber, then the quieter soft, note, hint (in an empty box) and warn. Surfaces: page, sheet (an answer), card, key
+     (the line to remember), group (a row of titles in a table). Then the lines and the tinted surfaces, the buttons and
+     the writing on them, the band of announcements, the line of light round an answer, the shadows. The names are also in tailwind.config.js. */
+  --c-ink: 58 26 8; --c-brown: 98 37 4; --c-deep: 77 24 6; --c-wood: 172 87 28; --c-amber: 235 160 28;
+  --c-soft: 128 96 75; --c-note: 107 74 53; --c-hint: 143 116 96; --c-warn: 154 52 18;
+  --c-page: 252 248 242; --c-sheet: 252 250 247; --c-card: 255 255 255; --c-key: 255 246 229; --c-group: 252 243 230;
+  --c-line: 234 217 198; --c-pale: 247 230 205; --c-lit: 240 213 174;
+  --c-fill: 98 37 4; --c-hover: 125 52 8; --c-onfill: 255 255 255; --c-badge: 98 37 4;
+  --c-ad: 243 236 225; --c-adhead: 234 223 207;
+  --c-rim: 98 37 4; --c-shadow: 98 37 4; --c-veil: 42 16 3;
+  --brown: rgb(var(--c-brown));
+  --wood: rgb(var(--c-wood));
+  --amber: rgb(var(--c-amber));
+  --ink: rgb(var(--c-ink));
+  --soft: rgb(var(--c-soft));
+  --line: rgb(var(--c-line));
+  --pale: rgb(var(--c-pale));
+  background: rgb(var(--c-page));
   color: var(--ink);
   font-family: Onest, system-ui, sans-serif;
 }
+
+/* Dark mode: a dark grey with a little warmth. It is chosen with the button of the header (src/lib/theme.ts) */
+html[data-anndal='dark'] .anndal {
+  --c-ink: 244 239 233; --c-brown: 246 226 196; --c-deep: 255 240 219; --c-wood: 233 169 77; --c-amber: 235 160 28;
+  --c-soft: 184 174 164; --c-note: 201 189 177; --c-hint: 168 152 138; --c-warn: 245 165 131;
+  --c-page: 30 29 28; --c-sheet: 38 37 35; --c-card: 43 42 40; --c-key: 58 46 31; --c-group: 51 48 44;
+  --c-line: 64 61 58; --c-pale: 74 50 25; --c-lit: 92 64 34;
+  --c-fill: 235 160 28; --c-hover: 246 181 64; --c-onfill: 36 18 6; --c-badge: 74 50 25;
+  --c-ad: 43 42 40; --c-adhead: 54 51 47;
+  --c-rim: 172 87 28; --c-shadow: 0 0 0; --c-veil: 0 0 0;
+}
+html[data-anndal='dark'] .site-header[data-solid='true'] { background: rgb(var(--c-page) / 0.94); box-shadow: 0 1px 0 var(--line); }
+html[data-anndal='dark'] .glass-amber-soft {
+  color: var(--brown);
+  background: linear-gradient(180deg, #ffffff1f, #ffffff0d);
+  box-shadow: inset 0 1px 0 #ffffff2e, inset 0 0 0 1px #ffffff1a, 0 8px 18px -12px #000c;
+}
+html[data-anndal='dark'] .glass-amber-soft:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff2e, #eba01c26);
+  box-shadow: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #eba01c8c, 0 10px 20px -12px #000c;
+}
+html[data-anndal='dark'] .balafon::before,
+html[data-anndal='dark'] .balafon::after { background: linear-gradient(#a85a22, #7d3408); }
 .anndal .font-display,
 .anndal .site-header { font-family: inherit; }
 .anndal .site-header { --sh-ink: var(--ink); }
 /* A phone turned sideways shrinks the header's own measure: the buttons keep a size a finger can use */
 .anndal .sh-pill { display: inline-flex; align-items: center; min-height: 36px; padding-inline: max(14px, calc(var(--sh-pad-x) - 1px)); font-size: max(14px, var(--sh-body)); }
+/* Light or dark: a round button as high as its neighbours */
+.anndal .sh-theme { justify-content: center; flex: none; width: max(36px, 1.3em + 2 * var(--sh-pad-y) - 2px); height: max(36px, 1.3em + 2 * var(--sh-pad-y) - 2px); padding: 0; }
+.sh-theme svg { width: 18px; height: 18px; }
+/* Three buttons and the logo on one line of a phone. On the narrowest ones "by GANP.AI" is the way back to the site */
+@media (max-width: 479px) {
+  .anndal .site-header { gap: 8px; }
+  .anndal .sh-right { gap: 5px; }
+  .anndal .sh-pill { padding-inline: 11px; }
+  .anndal .sh-theme { padding: 0; }
+}
+@media (max-width: 379px) {
+  .anndal .sh-brand { gap: 6px; }
+  .anndal .sh-brand > img { height: 28px; }
+  .anndal .sh-brand div img { height: 14px; }
+}
+@media (max-width: 349px) {
+  .anndal .sh-right a { display: none; }
+}
 /* Small links: the area that answers the finger is larger than the words */
 .anndal .site-header a:not(.sh-pill),
 .ask-warning button { position: relative; }
@@ -72,7 +124,7 @@
   right: 0;
   height: 9px;
   border-radius: 9px;
-  background: linear-gradient(#7d3408, var(--brown));
+  background: linear-gradient(#7d3408, #622504);
 }
 .balafon::before { top: 34px; transform: rotate(1.6deg); }
 .balafon::after { bottom: 34px; transform: rotate(-1.6deg); }
@@ -127,11 +179,11 @@
   position: relative;
   padding: 20px 20px 14px;
   border-radius: 24px;
-  background: #fff;
-  box-shadow: 0 18px 44px -22px #62250466, 0 0 0 1px var(--line);
+  background: rgb(var(--c-card));
+  box-shadow: 0 18px 44px -22px rgb(var(--c-shadow) / 0.4), 0 0 0 1px var(--line);
   transition: box-shadow 0.18s;
 }
-.ask:focus-within { box-shadow: 0 18px 44px -20px #62250480, 0 0 0 2px var(--amber); }
+.ask:focus-within { box-shadow: 0 18px 44px -20px rgb(var(--c-shadow) / 0.502), 0 0 0 2px var(--amber); }
 .ask textarea {
   display: block;
   width: 100%;
@@ -145,7 +197,7 @@
   font-size: 18px;
   line-height: 1.5;
 }
-.ask textarea::placeholder { color: #8f7460; opacity: 1; }
+.ask textarea::placeholder { color: rgb(var(--c-hint)); opacity: 1; }
 .ask-row { display: flex; align-items: center; gap: 18px; margin-top: 10px; }
 .ask-length { display: flex; gap: 4px; margin-left: -8px; font-size: 15px; }
 .ask-length button { padding: 7px 12px; border-radius: 99px; color: var(--soft); }
@@ -159,11 +211,11 @@
   height: 48px;
   margin-left: auto;
   border-radius: 50%;
-  background: var(--brown);
-  color: #fff;
+  background: rgb(var(--c-fill));
+  color: rgb(var(--c-onfill));
   transition: background-color 0.2s, color 0.2s;
 }
-.ask-send:hover { background: #7d3408; }
+.ask-send:hover { background: rgb(var(--c-hover)); }
 .ask-send:disabled { background: var(--pale); color: var(--wood); cursor: default; }
 
 /* During a conversation the box is a little tighter, to leave the room to the answers */
@@ -235,7 +287,7 @@
 .answer-head img { width: 34px; height: 34px; object-fit: contain; }
 /* A long pasted text scrolls inside its bubble, and a word without end is cut to the width. */
 .asked { max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
-.answer-sheet { position: relative; padding: 16px; border: 1px solid #6225041a; border-radius: 16px; background: #fcfaf7; color: var(--ink); }
+.answer-sheet { position: relative; padding: 16px; border: 1px solid rgb(var(--c-brown) / 0.102); border-radius: 16px; background: rgb(var(--c-sheet)); color: var(--ink); }
 
 .reading { font-size: 1.0625rem; line-height: 1.6; overflow-wrap: break-word; }
 .reading > * + * { margin-top: 0.8em; }
@@ -245,7 +297,7 @@
 .reading-title { font-weight: 600; color: var(--brown); }
 .reading > * + .reading-title { margin-top: 1.4em; }
 .reading > .reading-title + * { margin-top: 0.4em; }
-.reading-key { padding: 12px 14px; border-left: 4px solid var(--amber); border-radius: 12px; background: #fff6e5; color: var(--brown); }
+.reading-key { padding: 12px 14px; border-left: 4px solid var(--amber); border-radius: 12px; background: rgb(var(--c-key)); color: var(--brown); }
 
 /* The number of a source: small to the eye, larger to the finger */
 .cite {
@@ -265,22 +317,22 @@
 
 /* An answer being written: the light turns round it, and its next titles wait their turn */
 .answer-writing::before { --rim-arc: 50%; animation: rim-turn 3.6s linear infinite; }
-.writing-now { margin-top: 14px; font-size: 0.9375rem; color: #6b4a35; }
+.writing-now { margin-top: 14px; font-size: 0.9375rem; color: rgb(var(--c-note)); }
 .writing-now span { animation: writing 1.4s ease-in-out infinite; }
 @keyframes writing { 50% { opacity: 0.2; } }
-.part-coming { padding-block: 12px; font-weight: 600; color: #80604b; }
-.answer-revised { margin-top: 14px; font-size: 0.9375rem; color: #6b4a35; }
+.part-coming { padding-block: 12px; font-weight: 600; color: var(--soft); }
+.answer-revised { margin-top: 14px; font-size: 0.9375rem; color: rgb(var(--c-note)); }
 
 .parts { margin-top: 20px; border-bottom: 1px solid var(--line); }
-.parts-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9375rem; color: #6b4a35; }
+.parts-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9375rem; color: rgb(var(--c-note)); }
 .parts-head button { min-height: 44px; font-weight: 600; color: var(--wood); }
 .part { border-top: 1px solid var(--line); scroll-margin-top: var(--head, 64px); }
 /* an open title stays in sight while its part is read */
-.part-title[data-open='true'] { position: sticky; top: var(--head, 64px); z-index: 5; background: #fcfaf7; }
+.part-title[data-open='true'] { position: sticky; top: var(--head, 64px); z-index: 5; background: rgb(var(--c-sheet)); }
 .fold { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding-block: 12px; text-align: left; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; color: var(--brown); }
 @media (hover: hover) {
   .fold:hover, .parts-head button:hover, .listen:hover { color: var(--wood); }
-  .cite:hover, .part-next:hover { background: #f0d5ae; }
+  .cite:hover, .part-next:hover { background: rgb(var(--c-lit)); }
 }
 .fold-sign { position: relative; flex: none; width: 14px; height: 14px; margin-left: auto; margin-right: 4px; color: var(--wood); }
 .fold-sign::before, .fold-sign::after { content: ''; position: absolute; inset: 6px 0; border-radius: 2px; background: currentColor; }
@@ -294,20 +346,22 @@
 .sources-line .fold { font-size: 0.9375rem; }
 
 .listen { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding-inline: 12px; font-size: 0.9375rem; font-weight: 600; color: var(--wood); }
-.player { position: fixed; z-index: 35; bottom: calc(var(--ask, 72px) - 4px); left: 50%; display: flex; align-items: center; gap: 4px; width: min(100vw - 24px, 30rem); padding: 4px 8px 4px 18px; border-radius: 99px; background: var(--brown); color: #fff; font-size: 0.9375rem; font-weight: 400; transform: translateX(-50%); box-shadow: 0 12px 28px -12px #622504; }
+.player { position: fixed; z-index: 35; bottom: calc(var(--ask, 72px) - 4px); left: 50%; display: flex; align-items: center; gap: 4px; width: min(100vw - 24px, 30rem); padding: 4px 8px 4px 18px; border-radius: 99px; background: rgb(var(--c-badge)); color: #fff; font-size: 0.9375rem; font-weight: 400; transform: translateX(-50%); box-shadow: 0 12px 28px -12px rgb(var(--c-shadow)); }
 .player-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .player button { min-height: 44px; padding-inline: 10px; font-weight: 600; }
 
 /* The article behind a number, in a panel that rises from the bottom */
-.sheet { width: 100%; max-width: 44rem; max-height: 85vh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: #fcfaf7; color: var(--ink); overflow: hidden; animation: sheet-rise 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sheet { width: 100%; max-width: 44rem; max-height: 85vh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: rgb(var(--c-sheet)); color: var(--ink); overflow: hidden; animation: sheet-rise 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .sheet::backdrop { background: #2a10036b; }
+html[data-anndal='dark'] .sheet::backdrop { background: #0009; }
 .sheet-body { max-height: 85vh; padding: 20px 20px calc(28px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
 .sheet-close { position: sticky; top: -8px; z-index: 1; display: grid; place-items: center; float: right; width: 44px; height: 44px; margin: -8px -8px 0 8px; border-radius: 50%; background: var(--pale); color: var(--brown); }
 html:has(.sheet[open]) { overflow: hidden; }
 /* on a computer it comes from the left, over the conversations: the answer stays in sight beside it and still scrolls */
 @media (min-width: 1024px) and (pointer: fine) {
-  .sheet { width: clamp(22rem, var(--beside, 30rem), 32rem); height: 100vh; max-height: none; margin: 0 auto 0 0; border-radius: 0 22px 22px 0; box-shadow: 0 0 60px -12px #62250466; animation-name: sheet-slide; }
-  .sheet::backdrop { background: none; }
+  .sheet { width: clamp(22rem, var(--beside, 30rem), 32rem); height: 100vh; max-height: none; margin: 0 auto 0 0; border-radius: 0 22px 22px 0; box-shadow: 0 0 60px -12px rgb(var(--c-shadow) / 0.4); animation-name: sheet-slide; }
+  .sheet::backdrop,
+  html[data-anndal='dark'] .sheet::backdrop { background: none; }
   .sheet-body { height: 100%; max-height: none; padding: 32px 32px 40px; }
   html:has(.sheet[open]) { overflow: visible; }
 }

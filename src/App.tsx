@@ -26,6 +26,8 @@ function App() {
         <Route path="/about" element={<Navigate to="/#about" replace />} />
         {/* "Pourquoi nous ?" is hidden until there are real client stories; the page is kept in archive/src/pages/WhyUs.tsx */}
         <Route path="/pourquoi-nous" element={<Navigate to="/businesses" replace />} />
+        {/* An address we do not know, mistyped or very old */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );

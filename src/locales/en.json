@@ -44,6 +44,7 @@
   "error_generic": "Error during search. Please try again.",
   "disclaimer_short": "Anndal can make mistakes. For a decision, consult a professional.",
   "disclaimer_text": "Disclaimer: This generated content is provided for educational purposes only and may contain inaccuracies or omissions. It is not intended as professional advice. For any decisions or actions, please consult a qualified professional.",
+  "privacy_text": "Your questions are processed by an AI service outside Cameroon, and GANP records them, without knowing who asks, to improve Anndal. Do not write names, numbers or secrets. You may quote the answers; mass copying of the text library is not allowed.",
   "connections": "connected",
   "connections_plural": "connected",
   "chatbot_placeholder": "Say it in your own words",

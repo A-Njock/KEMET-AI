@@ -56,9 +56,10 @@ kemet-ai/
 Create a `.env` file:
 
 ```env
-VITE_GROQ_API_KEY=your_groq_api_key_here
-VITE_GITHUB_TOKEN=your_github_token
+VITE_RAG_BACKEND_URL=https://address-of-the-chatbot-service
 ```
+
+Never put a secret (a key, a token, a password) in a variable whose name starts with `VITE_`: its value is copied into the pages, where visitors can read it.
 
 ### Legal Documents
 

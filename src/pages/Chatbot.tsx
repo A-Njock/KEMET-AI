@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useSyncExternalStore } from 'react';
 import Header from '../components/Header';
 import ChatSidebar from '../components/ChatSidebar';
-import { optional } from '../components/Optional';
+import { optional, Quiet } from '../components/Optional';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { withoutCopyRemarks } from '../lib/copyRemarks';
+import { KEPT, savedChats, type Message } from '../lib/savedChats';
+import { remember, remembered } from '../lib/device';
 import { chatbot, submitFeedback, getConfig, getBackendUrl, type SiteConfig } from '../lib/api';
 
 // three.js loads only when a recommendation is shown
@@ -17,37 +18,18 @@ const OPEN_SLOTS = { fr: slots(true), en: slots(false) };   // built once so the
 const openSlots = (french: boolean) => (french ? OPEN_SLOTS.fr : OPEN_SLOTS.en);
 const SponsorBand = optional(() => import('../components/sponsor-band/SponsorBand'));
 import { usePageMeta } from '../lib/seo';
+import { useDarkPage } from '../lib/theme';
 import { waitingWords } from '../lib/waitingWords';
 import LocalLanguageButton from '../components/LocalLanguageButton';
 import Answer, { AnswerDraft, AnswerHead } from '../components/Answer';
 import { asksBack, draftOf } from '../lib/answerParts';
-import { before, lengthNote, MOST_LETTERS, plainFailures, told } from '../lib/trouble';
+import { before, lengthNote, MOST_LETTERS, told } from '../lib/trouble';
 import { type Draft } from '../lib/liveAnswer';
 import { stopReading } from '../components/ListenButton';
-import { type Source } from '../components/SourceList';
 import { TOUCH, useMedia } from '../hooks/useMedia';
 import Balafon, { SUBJECTS } from '../components/Balafon';
 import { AnsweredCount } from '../components/AnsweredCount';
 import './Chatbot.css';
-
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-  sources?: Source[];
-  showRating?: boolean;   // whether to display the thumbs prompt
-  rated?: 'up' | 'down'; // locked once voted
-  french?: boolean;       // the labels under an answer follow the question's language
-  brief?: boolean;        // the answer was asked in its short form
-  sponsors?: any[];       // recommended professionals sent with the answer
-  offer?: boolean;        // whether the answer carries the practice link and the professionals line
-  showBand?: boolean;     // whether this answer carries the band (every Nth answer)
-  drafted?: 'whole' | 'titles';   // the reader saw the answer being written
-  revised?: boolean;      // the check changed something they had seen
-  failed?: boolean;       // there was no answer: the content says so
-  clarified?: boolean;    // the reader was answering our question
-  apiText?: string;       // what was sent to the brain when it differs from what the reader sees (a chosen option)
-  clarify?: { question: string; options: string[]; original: string };   // a choice put to the reader: in place of an answer, or under a broad one
-}
 
 // Options put to the reader when a question can be read several ways: A, B, C ... or their own words
 function ClarifyChoices({ lead, options, french, onPick, onOther }: {
@@ -56,28 +38,28 @@ function ClarifyChoices({ lead, options, french, onPick, onOther }: {
   const [own, setOwn] = useState('');
   return (
     <div className="flex flex-col gap-2 pl-1" role="group" aria-label={french ? 'Précisez votre question' : 'Clarify your question'}>
-      {lead && <p className="font-semibold text-[15px] text-[#622504]">{lead}</p>}
+      {lead && <p className="font-semibold text-[15px] text-ann-brown">{lead}</p>}
       {options.map((option, i) => (
         <button
           key={option}
           onClick={() => onPick(option)}
           className="glass-amber-soft self-start max-w-full text-left rounded-xl px-4 py-2 text-[15px]"
         >
-          <span className="mr-2 font-bold text-[#AC571C]">{String.fromCharCode(65 + i)}</span>{option}
+          <span className="mr-2 font-bold text-ann-wood">{String.fromCharCode(65 + i)}</span>{option}
         </button>
       ))}
       <form
         onSubmit={(e) => { e.preventDefault(); if (own.trim()) onOther(own.trim()); }}
         className="flex gap-2 items-center"
       >
-        <span className="font-bold text-[#AC571C]">{String.fromCharCode(65 + options.length)}</span>
+        <span className="font-bold text-ann-wood">{String.fromCharCode(65 + options.length)}</span>
         <input
           value={own}
           onChange={(e) => setOwn(e.target.value)}
           placeholder={french ? 'Autre : écrivez ce que vous voulez dire' : 'Other: write what you mean'}
-          className="flex-1 min-w-0 rounded-xl border border-[#622504]/20 bg-white px-3 py-2 text-[15px] text-[#3A1A08] focus:outline-none focus:border-[#AC571C]"
+          className="flex-1 min-w-0 rounded-xl border border-ann-brown/20 bg-ann-card px-3 py-2 text-[15px] text-ann-ink focus:outline-none focus:border-ann-wood"
         />
-        <button type="submit" disabled={!own.trim()} className="text-[14px] text-[#AC571C] underline underline-offset-2 disabled:opacity-40">
+        <button type="submit" disabled={!own.trim()} className="text-[14px] text-ann-wood underline underline-offset-2 disabled:opacity-40">
           {french ? 'Envoyer' : 'Send'}
         </button>
       </form>
@@ -93,7 +75,7 @@ function WaitingWord() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <span className="text-sm text-[#80604B] font-medium ml-1">{words[step % words.length]}...</span>
+    <span className="text-sm text-ann-soft font-medium ml-1">{words[step % words.length]}...</span>
   );
 }
 
@@ -116,35 +98,19 @@ function shouldShowRating(messages: Message[]): boolean {
   return Math.random() < 0.4;
 }
 
-// Conversations kept on this device, newest first. Storage can be full or blocked: the chat works without it
-interface Chat {
-  id: string;
-  title: string;
-  updated: number;
-  messages: Message[];
-}
-
-const STORE = 'anndal.conversations';
-const KEPT = 50;
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-
-function loadChats(): Chat[] {
-  try {
-    const saved = JSON.parse(withoutCopyRemarks(localStorage.getItem(STORE) ?? '[]'));
-    return Array.isArray(saved) ? saved.map((chat) => ({ ...chat, messages: plainFailures(chat.messages ?? []) })) : [];
-  } catch {
-    return [];
-  }
-}
 
 export default function Chatbot() {
   const { t, i18n } = useTranslation();
   usePageMeta('chatbot');
+  useDarkPage();
   const isFr = i18n.language.startsWith('fr');
 
   const [messages, setMessages] = useState<Message[]>([]);
-  const [chats, setChats] = useState<Chat[]>(loadChats);
+  const [list] = useState(savedChats);
+  const chats = useSyncExternalStore(list.follow, list.all);
   const [chatId, setChatId] = useState(newId);
+  const [unkept, setUnkept] = useState(false);                   // the reader asked us not to keep the conversation on screen
   // Open beside the chat on a wide screen, closed on a phone
   const [panelOpen, setPanelOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const [input, setInput] = useState('');
@@ -153,16 +119,16 @@ export default function Chatbot() {
   const [subject, setSubject] = useState<number | null>(null);   // the bar of the balafon the reader touched
   const [noticeOpen, setNoticeOpen] = useState(false);           // the full legal notice under the question box
   // Short or detailed answers: the choice stays on this device
-  const [brief, setBrief] = useState(() => localStorage.getItem('anndal.brief') === '1');
+  const [brief, setBrief] = useState(() => remembered('anndal.brief') === '1');
   // The owner's settings from the brain (admin/settings.ini); the site keeps its own defaults when they are not there
   const [config, setConfig] = useState<SiteConfig | null>(null);
   useEffect(() => {
     getConfig().then((c) => {
       setConfig(c);
-      if (c && localStorage.getItem('anndal.brief') === null) setBrief(c.chat.default_length === 'short');
+      if (c && remembered('anndal.brief') === null) setBrief(c.chat.default_length === 'short');
     });
   }, []);
-  const chooseLength = (short: boolean) => { setBrief(short); localStorage.setItem('anndal.brief', short ? '1' : '0'); };
+  const chooseLength = (short: boolean) => { setBrief(short); remember('anndal.brief', short ? '1' : '0'); };
   const touch = useMedia(TOUCH);
   const [asking, setAsking] = useState(false);                   // on a phone or a tablet: the question box is open, to write in it
   const [readingOn, setReadingOn] = useState(false);             // the reader is going down the answer
@@ -248,30 +214,31 @@ export default function Chatbot() {
     wasLoading.current = loading;
   }, [loading]);
 
-  // Keep the conversation on screen in the saved list
+  // Keep the conversation on screen in the saved list, or take it out when the reader does not want it kept
   useEffect(() => {
     if (messages.length === 0) return;
-    setChats((all) => {
-      const before = all.find((c) => c.id === chatId);
-      const changed = !before || before.messages !== messages;
-      if (!changed) return all;
-      const chat = { id: chatId, title: messages[0].content.slice(0, 60), updated: Date.now(), messages };
-      return [chat, ...all.filter((c) => c.id !== chatId)].slice(0, KEPT);
+    const before = list.all().find((c) => c.id === chatId);
+    if (unkept ? !before : before?.messages === messages) return;
+    list.change((all) => {
+      const others = all.filter((c) => c.id !== chatId);
+      return unkept ? others : [{ id: chatId, title: messages[0].content.slice(0, 60), updated: Date.now(), messages }, ...others].slice(0, KEPT);
     });
-  }, [messages, chatId]);
+  }, [messages, chatId, unkept, list]);
 
+  // Erased from another tab while it is on screen here: it leaves the screen too, or the next question would bring it back.
+  // A full list drops its oldest conversation by itself: that one stays on screen
+  const listed = useRef('');
   useEffect(() => {
-    try {
-      localStorage.setItem(STORE, JSON.stringify(chats));
-    } catch {
-      // storage full: the articles go first, the conversations stay
-      try {
-        localStorage.setItem(STORE, JSON.stringify(chats, (key, value) => (key === 'text' ? undefined : value)));
-      } catch {
-        // storage refused: the conversations last as long as the page
-      }
+    if (list.all().some((c) => c.id === chatId)) listed.current = chatId;
+    else if (listed.current === chatId) {
+      listed.current = '';
+      if (unkept || list.all().length >= KEPT) return;
+      setChatId(newId());
+      setMessages([]);
     }
-  }, [chats]);
+  }, [chats, chatId, unkept, list]);
+  const onScreen = useRef(chatId);
+  useLayoutEffect(() => { onScreen.current = chatId; }, [chatId]);
 
   const closeOnPhone = () => {
     if (!window.matchMedia('(min-width: 1024px)').matches) setPanelOpen(false);
@@ -279,6 +246,7 @@ export default function Chatbot() {
   const startNew = () => {
     setChatId(newId());
     setMessages([]);
+    setUnkept(false);
     setInput('');
     closeOnPhone();
     inputRef.current?.focus();
@@ -289,17 +257,18 @@ export default function Chatbot() {
     landing.current = 'instant';
     setChatId(id);
     setMessages(chat.messages);
+    setUnkept(false);
     setAsking(false);
     closeOnPhone();
   };
   const deleteChat = (id: string) => {
-    setChats((all) => all.filter((c) => c.id !== id));
+    list.change((all) => all.filter((c) => c.id !== id));
     if (id === chatId) startNew();
   };
   const clearChats = () => {
     const sure = window.confirm(isFr ? 'Effacer toutes les conversations de cet appareil ?' : 'Erase every conversation on this device?');
     if (!sure) return;
-    setChats([]);
+    list.change(() => []);
     startNew();
   };
 
@@ -327,9 +296,10 @@ export default function Chatbot() {
     try {
       const history = told(newMessages);
       // the laws under the last answer that has some, so that "send me the document" is understood
-      const cited = [...messages].reverse().find((m) => m.sources?.length)?.sources?.map((s) => s.law) ?? [];
+      const cited = [...messages].reverse().find((m) => m.sources?.length)?.sources?.map((s) => s.law).filter(Boolean) ?? [];
       const result = await chatbot(text.trim(), history, french ? 'fr' : 'en', brief ? 'short' : 'full', !!opts.clarified, cited,
                                    (d) => { written = d.text; if (d.text) setDraft({ ...d, french }); });
+      if (onScreen.current !== chatId) return;   // the conversation was erased from another tab
       if (result.failed) {
         setMessages([...newMessages, { role: 'assistant', content: result.answer, french, failed: true }]);
         if (!opts.shown) setInput(text);       // nothing to type again
@@ -356,6 +326,7 @@ export default function Chatbot() {
         clarify: result.clarify ? { ...result.clarify, original: text.trim() } : undefined,
       }]);
     } catch {
+      if (onScreen.current !== chatId) return;
       setMessages([...newMessages, {
         role: 'assistant',
         content: french ? 'Une erreur est survenue. Veuillez réessayer.' : 'An error occurred. Please try again.',
@@ -415,7 +386,7 @@ export default function Chatbot() {
   const note = lengthNote(input.length, isFr);
   const warning = (
     <p className="ask-warning">
-      {noticeOpen ? t('disclaimer_text') : t('disclaimer_short')}{' '}
+      {noticeOpen ? <>{t('disclaimer_text')}<br />{t('privacy_text')}</> : t('disclaimer_short')}{' '}
       <button type="button" onClick={() => setNoticeOpen(o => !o)} aria-expanded={noticeOpen}>
         {noticeOpen ? (isFr ? 'Réduire' : 'Show less') : (isFr ? 'En savoir plus' : 'Learn more')}
       </button>
@@ -437,6 +408,8 @@ export default function Chatbot() {
         onPick={openChat}
         onDelete={deleteChat}
         onClear={clearChats}
+        unkept={unkept}
+        onKeep={(keep) => setUnkept(!keep)}
       />
 
       <div className={`flex-1 flex flex-col transition-[padding] duration-200 ${panelOpen ? 'lg:pl-[18.5rem]' : ''}`}>
@@ -460,21 +433,25 @@ export default function Chatbot() {
               >
                 <div className={`flex flex-col gap-2 min-w-0 ${msg.role === 'user' ? 'max-w-[85vw] sm:max-w-xl' : 'w-full'}`}>
                   {msg.role === 'assistant' ? (
-                    <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} drafted={msg.drafted} revised={msg.revised} />
+                    <Quiet instead={<p className="answer-sheet">{msg.french ? "Cette réponse n'a pas pu être affichée. Posez la question à nouveau." : 'This answer could not be shown. Please ask the question again.'}</p>}>
+                      <Answer text={msg.content} sources={msg.sources ?? []} french={!!msg.french} last={idx === messages.length - 1} drafted={msg.drafted} revised={msg.revised} />
+                    </Quiet>
                   ) : (
-                    <div className="asked rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] bg-[#F7E6CD] text-[#3A1A08]">
+                    <div className="asked rounded-2xl px-4 py-3 sm:px-5 sm:py-4 text-base sm:text-[17px] leading-[1.65] bg-ann-pale text-ann-ink">
                       <p>{msg.content}</p>
                     </div>
                   )}
 
                   {msg.role === 'assistant' && msg.clarify && idx === messages.length - 1 && !loading && (
-                    <ClarifyChoices
-                      lead={msg.clarify.question !== msg.content ? msg.clarify.question : undefined}
-                      options={msg.clarify.options}
-                      french={!!msg.french}
-                      onPick={(choice) => send(`${msg.clarify!.original} (${choice})`, { shown: choice, clarified: true })}
-                      onOther={(own) => send(`${msg.clarify!.original} (${own})`, { shown: own, clarified: true })}
-                    />
+                    <Quiet>
+                      <ClarifyChoices
+                        lead={msg.clarify.question !== msg.content ? msg.clarify.question : undefined}
+                        options={msg.clarify.options}
+                        french={!!msg.french}
+                        onPick={(choice) => send(`${msg.clarify!.original} (${choice})`, { shown: choice, clarified: true })}
+                        onOther={(own) => send(`${msg.clarify!.original} (${own})`, { shown: own, clarified: true })}
+                      />
+                    </Quiet>
                   )}
 
                   {msg.failed && idx === messages.length - 1 && idx > 0 && !loading && (
@@ -492,7 +469,7 @@ export default function Chatbot() {
                   {msg.role === 'assistant' && idx === messages.length - 1 && idx > 0 && !loading && msg.offer && config?.chat.practice_link !== false && (
                     <button
                       onClick={() => send(msg.french ? 'Testez-moi sur cette réponse' : 'Test me on this answer')}
-                      className="self-start pl-1 text-[13px] text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
+                      className="self-start pl-1 text-[13px] text-ann-wood hover:text-ann-brown underline underline-offset-2"
                     >
                       {msg.french ? 'Testez-vous sur cette réponse' : 'Test yourself on this answer'}
                     </button>
@@ -512,19 +489,19 @@ export default function Chatbot() {
                   {msg.role === 'assistant' && msg.showRating && (
                     <div className="flex items-center gap-2 pl-1 min-h-7">
                       {msg.rated ? (
-                        <span className="text-[13px] text-[#80604B] italic">
+                        <span className="text-[13px] text-ann-soft italic">
                           {msg.rated === 'up'
                             ? (msg.french ? 'Merci pour votre retour !' : 'Thanks for your feedback!')
                             : (msg.french ? 'Noté, nous allons améliorer cela.' : 'Noted, we\'ll work on improving this.')}
                         </span>
                       ) : (
                         <>
-                          <span className="text-[13px] text-[#80604B]">
-                            {msg.french ? 'Cette réponse vous a-t-elle aidé ?' : 'Was this response helpful?'}
+                          <span className="text-[13px] text-ann-soft">
+                            {msg.french ? 'Cette réponse vous a-t-elle aidé ? Votre avis nous envoie cet échange.' : 'Was this response helpful? Your vote sends us this exchange.'}
                           </span>
                           <button
                             onClick={() => handleRate(idx, 'up')}
-                            className="p-1.5 rounded-lg hover:bg-green-50 hover:text-green-600 text-[#80604B]/70 transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-400/15 dark:hover:text-green-300 text-ann-soft/70 transition-colors"
                             title={msg.french ? 'Utile' : 'Helpful'}
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -533,7 +510,7 @@ export default function Chatbot() {
                           </button>
                           <button
                             onClick={() => handleRate(idx, 'down')}
-                            className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 text-[#80604B]/70 transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-400/15 dark:hover:text-red-300 text-ann-soft/70 transition-colors"
                             title={msg.french ? 'Pas utile' : 'Not helpful'}
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -547,7 +524,7 @@ export default function Chatbot() {
                 </div>
 
                 {msg.role === 'user' && (
-                  <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#622504] flex items-center justify-center">
+                  <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-ann-badge flex items-center justify-center">
                     <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -557,18 +534,18 @@ export default function Chatbot() {
             ))}
 
             {loading && draft && (
-              <div className="last-row"><AnswerDraft text={draft.text} checking={draft.checking} french={draft.french} /></div>
+              <div className="last-row"><Quiet><AnswerDraft text={draft.text} checking={draft.checking} french={draft.french} /></Quiet></div>
             )}
             {loading && !draft && (
               <div className="animate-fade-in last-row">
                 <AnswerHead waiting />
                 {/* the waiting pill slowly takes the shape of the answer box */}
                 <div>
-                  <div className="answer-rim answer-waiting bg-white shadow-card flex items-center justify-center gap-2 px-6">
+                  <div className="answer-rim answer-waiting bg-ann-card shadow-card flex items-center justify-center gap-2 px-6">
                     <div className="flex space-x-1">
-                      <div className="w-1.5 h-1.5 bg-[#622504] rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
-                      <div className="w-1.5 h-1.5 bg-[#AC571C] rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
-                      <div className="w-1.5 h-1.5 bg-[#EBA01C] rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
+                      <div className="w-1.5 h-1.5 bg-ann-brown rounded-full animate-bounce" style={{ animationDelay: '0s' }} />
+                      <div className="w-1.5 h-1.5 bg-ann-wood rounded-full animate-bounce" style={{ animationDelay: '0.15s' }} />
+                      <div className="w-1.5 h-1.5 bg-ann-amber rounded-full animate-bounce" style={{ animationDelay: '0.3s' }} />
                     </div>
                     <WaitingWord />
                   </div>
@@ -580,7 +557,7 @@ export default function Chatbot() {
         )}
 
         {/* The question box: in the middle of the start screen, then at the bottom of the window while the answers scroll */}
-        <div ref={boxRef} className={atStart ? 'relative z-30' : `sticky bottom-0 z-30 w-full bg-gradient-to-t from-[#FCF8F2] from-80% to-transparent pb-2.5 pt-4 ask-dock`}>
+        <div ref={boxRef} className={atStart ? 'relative z-30' : `sticky bottom-0 z-30 w-full bg-gradient-to-t from-ann-page from-80% to-transparent pb-2.5 pt-4 ask-dock`}>
           <form onSubmit={handleSubmit} className={`ask ${atStart ? '' : touch ? 'ask-talking' : 'ask-line'} ${small ? 'ask-small' : ''}`}>
             <textarea
               ref={inputRef}

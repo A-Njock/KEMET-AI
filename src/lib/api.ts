@@ -60,10 +60,11 @@ export async function chatbot(
       if (!response.ok) throw await troubleOf(response);
       data = await response.json();
     }
-    if (!data?.answer) throw new Trouble(data?.code);
+    if (!data?.answer || typeof data.answer !== 'string') throw new Trouble(data?.code);
     // offer: whether the answer carries the professionals line (a brain without the field offers it with sources)
-    return { answer: data.answer, sources: data.sources || [], sponsors: data.sponsors || [],
-             revised, offer: data.offer ?? (data.sources || []).length > 0,
+    const list = (x: unknown) => (Array.isArray(x) ? x.filter(Boolean) : []);
+    return { answer: data.answer, sources: list(data.sources), sponsors: list(data.sponsors),
+             revised, offer: data.offer ?? list(data.sources).length > 0,
              // a choice for the reader, when the question can be read several ways and nothing was found
              clarify: data.clarify && Array.isArray(data.clarify.options) && data.clarify.options.length >= 2 ? data.clarify : undefined };
   } catch (error) {
@@ -83,7 +84,8 @@ export async function getConfig(): Promise<SiteConfig | null> {
   try {
     const backendUrl = getBackendUrl();
     const response = await fetch(backendUrl ? `${backendUrl}/config` : '/config');
-    return response.ok ? await response.json() : null;
+    const config = response.ok ? await response.json() : null;
+    return config?.chat && config.sponsors ? config : null;
   } catch {
     return null;
   }

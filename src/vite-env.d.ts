@@ -10,7 +10,6 @@ declare module 'virtual:catalogue' {
 
 interface ImportMetaEnv {
   readonly VITE_RAG_BACKEND_URL?: string
-  readonly VITE_GITHUB_TOKEN?: string
   readonly DEV: boolean
   readonly PROD: boolean
   readonly MODE: string

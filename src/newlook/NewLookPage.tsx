@@ -21,7 +21,7 @@ import CATALOGUE, { draw } from 'virtual:catalogue';
 // The new look: five pages written as plain HTML (src/newlook/*.html) with their own stylesheet (public/new/styles.css).
 // The stylesheet is attached only while one of these pages is on screen, so it never touches Anndal or the older pages.
 const PAGES = { home: homeHtml, 'ai-labs': aiLabsHtml, businesses: businessesHtml, training: trainingHtml, tools: toolsHtml };
-// Every page ends on the same violet band, cube included: written once, in closing.html. The AI labs page asks its own question there
+// Every page ends on the same green band, cube included: written once, in closing.html. The AI labs page asks its own question there
 const LABS_CLOSING = closingHtml.replace(/<h2[^]*<\/h2>\s*<p class="contact-intro">[^]*?<\/p>/, '<h2 class="section-title">Tell us which Cameroonian language to collect for you</h2>');
 const withClosing = (name: NewLookName) => PAGES[name].replace('<!--closing-->', () => (name === 'ai-labs' ? LABS_CLOSING : closingHtml));
 // The woven number shown to AI labs comes from admin/donnees/catalogue.ini, in both languages. Empty while it is not published
@@ -30,7 +30,7 @@ export type NewLookName = keyof typeof PAGES;
 
 // The particle logo behind the opening text: loaded after the page, so the words never wait for it
 const HeroScene = optional(() => import('./HeroScene'));
-// The particle cube (GANP in front, the logo behind) at the left of the violet band
+// The particle cube (GANP in front, the logo behind) at the left of the green band
 const Cube = optional(() => import('../vision/ParticleArt'));
 
 

@@ -52,11 +52,11 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
     return (
       <button
         onClick={() => setOpen(true)}
-        className="self-start pl-1 text-left text-[13px] text-[#80604B] hover:text-[#622504] animate-fade-in"
+        className="self-start pl-1 text-left text-[13px] text-ann-soft hover:text-ann-brown animate-fade-in"
         style={{ animationDelay: '1.2s', animationFillMode: 'backwards' }}
       >
         {french ? 'Besoin d’un professionnel pour ce dossier ? ' : 'Need a professional for this matter? '}
-        <span className="text-[#AC571C] underline underline-offset-2">{french ? 'Voir les professionnels recommandés' : 'See recommended professionals'}</span>
+        <span className="text-ann-wood underline underline-offset-2">{french ? 'Voir les professionnels recommandés' : 'See recommended professionals'}</span>
       </button>
     );
   }
@@ -65,38 +65,38 @@ export default function SponsorBand({ sponsors, rotateSeconds, hideAfterSeconds,
   return (
     <aside
       aria-label={french ? 'Annonce : professionnel recommandé' : 'Advertisement: recommended professional'}
-      className="relative mt-3 rounded-xl border border-[#622504]/10 bg-[#F3ECE1] shadow-sm overflow-hidden opacity-90 hover:opacity-100 transition-opacity duration-500 animate-fade-in"
+      className="relative mt-3 rounded-xl border border-ann-brown/10 bg-ann-ad shadow-sm overflow-hidden opacity-90 hover:opacity-100 transition-opacity duration-500 animate-fade-in"
       style={{ animationDelay: '1.5s', animationFillMode: 'backwards' }}
     >
-      <div key={s.name + s.category} className="flex items-center gap-2 px-3 py-1.5 bg-[#EADFCF]/70 text-[12px] leading-tight text-[#80604B] animate-fade-in">
-        <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-[#80604B]">{french ? 'Annonce' : 'Ad'}</span>
+      <div key={s.name + s.category} className="flex items-center gap-2 px-3 py-1.5 bg-ann-adhead/70 text-[12px] leading-tight text-ann-soft animate-fade-in">
+        <span className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-ann-soft">{french ? 'Annonce' : 'Ad'}</span>
         <span className="min-w-0 truncate">
           {s.placeholder ? (
-            <span className="font-medium text-[#622504]/80">{french ? 'Espace réservé aux professionnels recommandés' : 'Space for recommended professionals'}</span>
+            <span className="font-medium text-ann-brown/80">{french ? 'Espace réservé aux professionnels recommandés' : 'Space for recommended professionals'}</span>
           ) : (
-            <span className="font-medium text-[#622504]/90">{s.name}</span>
+            <span className="font-medium text-ann-brown/90">{s.name}</span>
           )}
           {!s.placeholder && s.category && <span> · {s.category}</span>}
           {!s.placeholder && (s.address || s.phone) && <span className="hidden sm:inline"> · {[s.address, s.phone].filter(Boolean).join(' · ')}</span>}
         </span>
         <span className="ml-auto flex shrink-0 gap-3">
-          <button onClick={() => setOpen(false)} className="text-[#80604B] hover:text-[#622504]" aria-label={french ? 'Masquer' : 'Hide'}>×</button>
+          <button onClick={() => setOpen(false)} className="text-ann-soft hover:text-ann-brown" aria-label={french ? 'Masquer' : 'Hide'}>×</button>
           {s.tel && (
             <a
               href={`tel:${s.tel}`}
               onPointerEnter={() => setCheer(true)}
               onPointerLeave={() => setCheer(false)}
-              className="text-[#AC571C] hover:text-[#622504] underline underline-offset-2"
+              className="text-ann-wood hover:text-ann-brown underline underline-offset-2"
             >
               {french ? 'Appeler' : 'Call'}
             </a>
           )}
-          {s.website && (
+          {/^https?:\/\//i.test(s.website) && (   // only a web address may become a link
             <a
               href={s.website}
               target="_blank"
               rel="noopener noreferrer sponsored"
-              className="text-[#80604B] hover:text-[#622504] underline underline-offset-2"
+              className="text-ann-soft hover:text-ann-brown underline underline-offset-2"
             >
               {french ? 'Site' : 'Web'}
             </a>

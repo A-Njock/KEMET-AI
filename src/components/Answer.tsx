@@ -8,6 +8,7 @@ import SourceList, { type Source } from './SourceList';
 import ArticleSheet from './ArticleSheet';
 import { LawTable } from './LawText';
 import { tableAt } from '../lib/tables';
+import { useDark } from '../lib/theme';
 import ListenButton, { type Reading } from './ListenButton';
 
 type Cite = (n: number) => ReactNode;
@@ -20,7 +21,7 @@ function inline(text: string, cite: Cite): ReactNode {
   // in the short lines of a phone, a sign or a full stop must not start a line on its own
   const kept = text.replace(/ (?=[;:?!»])/g, '\u00a0');
   return kept.split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^\s*](?:[^*\n]*[^\s*])?\*|(?:\[\d+\])+[.,;)]*)/g).map((part, i) => {
-    if (/^(\*\*|__).+\1$/.test(part)) return <strong key={i} className="font-semibold text-[#3A1A08]">{inline(part.slice(2, -2), cite)}</strong>;
+    if (/^(\*\*|__).+\1$/.test(part)) return <strong key={i} className="font-semibold text-ann-ink">{inline(part.slice(2, -2), cite)}</strong>;
     if (/^\*[^*]+\*$/.test(part)) return <em key={i}>{inline(part.slice(1, -1), cite)}</em>;
     if (!/^\[\d+\]/.test(part)) return <span key={i}>{part}</span>;
     return (
@@ -59,7 +60,7 @@ function markdown(text: string, cite: Cite, leads = true): ReactNode[] {
         : <ol key={start} start={from} className="list-decimal">{entries}</ol>);
       i--;
     } else if (/^---+$/.test(line)) {
-      shown.push(<hr key={i} className="border-[#EAD9C6]" />);
+      shown.push(<hr key={i} className="border-ann-line" />);
     } else if (/^#{1,6}\s/.test(line)) {
       shown.push(<p key={i} className="reading-title">{inline(line.replace(/^#+\s/, ''), cite)}</p>);
     } else if (/^\*\*(À retenir|Key point)\s*:?\s*\*\*/i.test(line)) {
@@ -74,9 +75,10 @@ function markdown(text: string, cite: Cite, leads = true): ReactNode[] {
 
 /** The logo and the name above an answer: beside the text, a logo would narrow it. */
 export function AnswerHead({ waiting = false, children }: { waiting?: boolean; children?: ReactNode }) {
+  const symbol = useDark() ? '/tools/anndal-symbol-dark.svg' : '/tools/anndal-symbol.svg';
   return (
     <div className="answer-head">
-      <img src="/tools/anndal-symbol.svg" alt="" className={waiting ? 'animate-pulse' : ''} />
+      <img src={symbol} alt="" className={waiting ? 'animate-pulse' : ''} />
       <span>Anndal</span>
       {children}
     </div>

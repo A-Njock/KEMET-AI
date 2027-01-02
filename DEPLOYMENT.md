@@ -18,9 +18,10 @@ npm install
 Create a `.env` file in the root directory:
 
 ```env
-VITE_GROQ_API_KEY=your_groq_api_key_here
-VITE_GITHUB_TOKEN=your_github_token_here
+VITE_RAG_BACKEND_URL=https://address-of-the-chatbot-service
 ```
+
+Never put a secret (a key, a token, a password) in a variable whose name starts with `VITE_`: its value is copied into the pages, where visitors can read it.
 
 ## Step 3: Local Development
 
@@ -68,8 +69,7 @@ vercel --prod
    - Install Command: `npm install`
 
 4. Add Environment Variables:
-   - `VITE_GROQ_API_KEY`: Your Groq API key
-   - `VITE_GITHUB_TOKEN`: Your GitHub token
+   - `VITE_RAG_BACKEND_URL`: the address of the chatbot service (not a secret). No key and no token here: visitors can read every `VITE_` variable
 
 5. Deploy
 
@@ -161,7 +161,7 @@ Create the following repositories:
 
 ### Environment Variables Not Working
 
-- Ensure variables are prefixed with `VITE_`
+- The site reads only `VITE_RAG_BACKEND_URL`
 - Restart dev server after adding variables
 - In Vercel, ensure variables are set in project settings
 

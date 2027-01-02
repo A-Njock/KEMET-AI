@@ -47,6 +47,12 @@
         addEventListener('load', function () { if (!failed) try { sessionStorage.removeItem(KEY); } catch (e) {} });
       })();
     </script>
+    <script>
+      // Anndal in dark mode is dark at once, without a white flash (src/lib/theme.ts takes over)
+      try {
+        if (/^\/chatbot\/?$/.test(location.pathname) && localStorage.getItem('anndal.theme') === 'dark') document.documentElement.dataset.anndal = 'dark';
+      } catch (e) {}
+    </script>
     <title>GANP · L'IA qui parle votre langue, au Cameroun</title>
     <meta name="description" content="Pour les labs IA, GANP fournit des données en langues africaines, évalue les modèles et les met en production. Pour les entreprises et les services publics, nous concevons des agents et assistants IA." />
     <link rel="canonical" href="{{site}}/" />

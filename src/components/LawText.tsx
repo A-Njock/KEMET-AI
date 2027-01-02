@@ -7,23 +7,23 @@ import { isFigure, isGroup, textAndTables, type TextTable } from '../lib/tables'
 /** `cell` draws the words of a cell: in an answer they hold numbers of sources that open. */
 export function LawTable({ table, cell: draw = (text) => text }: { table: TextTable; cell?: (text: string) => ReactNode }) {
   return (
-    <div className="law-table my-3 overflow-x-auto rounded-lg border border-[#EAD9C6]" tabIndex={0}>
-      <table className="w-full border-collapse text-[13px] leading-snug text-[#3A1A08]">
-        <thead className="bg-[#F7E6CD]">
+    <div className="law-table my-3 overflow-x-auto rounded-lg border border-ann-line" tabIndex={0}>
+      <table className="w-full border-collapse text-[13px] leading-snug text-ann-ink">
+        <thead className="bg-ann-pale">
           {table.head.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
                 <th key={j} colSpan={cell.cols} rowSpan={cell.rows} scope={cell.cols > 1 ? 'colgroup' : 'col'}
-                  className="border border-[#EAD9C6] px-2.5 py-1.5 text-left align-bottom font-semibold">{draw(cell.text)}</th>
+                  className="border border-ann-line px-2.5 py-1.5 text-left align-bottom font-semibold">{draw(cell.text)}</th>
               ))}
             </tr>
           ))}
         </thead>
         <tbody>
           {table.rows.map((row, i) => (
-            <tr key={i} className={isGroup(row) ? 'bg-[#FCF3E6] font-semibold' : undefined}>
+            <tr key={i} className={isGroup(row) ? 'bg-ann-group font-semibold' : undefined}>
               {row.map((cell, j) => (
-                <td key={j} className={`border border-[#EAD9C6] px-2.5 py-1.5 align-top ${isFigure(cell) ? `whitespace-nowrap tabular-nums ${j ? 'text-right' : ''}` : cell.length > 14 ? 'min-w-[8rem]' : ''}`}>{draw(cell)}</td>
+                <td key={j} className={`border border-ann-line px-2.5 py-1.5 align-top ${isFigure(cell) ? `whitespace-nowrap tabular-nums ${j ? 'text-right' : ''}` : cell.length > 14 ? 'min-w-[8rem]' : ''}`}>{draw(cell)}</td>
               ))}
             </tr>
           ))}
@@ -35,7 +35,7 @@ export function LawTable({ table, cell: draw = (text) => text }: { table: TextTa
 
 export default function LawText({ text }: { text: string }) {
   return (
-    <div lang="fr" className="break-words text-[15px] leading-relaxed text-[#3A1A08]">
+    <div lang="fr" className="break-words text-[15px] leading-relaxed text-ann-ink">
       {textAndTables(text).map((part, i) => (typeof part === 'string'
         ? <p key={i} className="whitespace-pre-line">{part}</p>
         : <LawTable key={i} table={part} />))}

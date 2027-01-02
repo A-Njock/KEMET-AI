@@ -1,5 +1,12 @@
 /** @type {import('tailwindcss').Config} */
+// Anndal's colours have a light and a dark value each: both sets are in src/pages/Chatbot.css
+const anndal = Object.fromEntries(
+  ['ink', 'brown', 'deep', 'wood', 'amber', 'soft', 'note', 'warn', 'line', 'pale', 'page', 'sheet', 'card', 'group', 'badge', 'ad', 'adhead', 'veil']
+    .map((name) => [name, `rgb(var(--c-${name}) / <alpha-value>)`]),
+);
+
 export default {
+  darkMode: ['selector', 'html[data-anndal="dark"]'],   // set on the Anndal page only (src/lib/theme.ts)
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -12,6 +19,7 @@ export default {
     },
     extend: {
       colors: {
+        ann: anndal,
         ivory: '#F9F7F3',
         'ivory-dark': '#EDE8DF',
         navy: '#0C1B4A',
